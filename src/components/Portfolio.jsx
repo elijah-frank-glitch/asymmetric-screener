@@ -9,7 +9,7 @@ import { calOutcomes, RF_ANNUAL } from "../calcore.js";
 import { commonShock, simulatedRisk, simulationMatrix } from "../correlations.js";
 import CorrelationMatrix from "./CorrelationMatrix.jsx";
 
-const PAL = ["#34d399", "#22d3ee", "#60a5fa", "#a78bfa", "#f472b6", "#fbbf24", "#fb923c", "#4ade80", "#38bdf8", "#e879f9"];
+const PAL = ["var(--s-green)", "var(--s-cyan)", "var(--s-blue)", "var(--s-violet)", "var(--s-pink)", "var(--s-amber)", "var(--s-orange)", "var(--s-lime)", "var(--s-sky)", "var(--s-magenta)"];
 const chance = (p, test) => Math.round(100 * p.outcomes.reduce((s, [prob, x]) => s + (test(x) ? prob : 0), 0)) + "%";
 
 export default function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, cal }) {

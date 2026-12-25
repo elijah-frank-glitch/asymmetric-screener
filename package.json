@@ -13,7 +13,7 @@
     "pit:study": "node scripts/backtest/pit-test.mjs",
     "pit:check": "node scripts/backtest/pit-test.mjs --check",
     "audit": "node scripts/audit-universe.mjs",
-    "test:search": "node scripts/test-search.mjs",
+    "test:search": "node scripts/test-search.mjs && node scripts/test-ui.mjs",
     "test:security": "node scripts/test-security.mjs",
     "test": "node scripts/test-security.mjs && node scripts/test-search.mjs && node scripts/ml/test.mjs && node scripts/test-pit.mjs && node scripts/test-benchmark.mjs && node scripts/test-correlations.mjs && node scripts/test-evidence.mjs && node scripts/audit-universe.mjs",
     "adaptive:fit": "node scripts/fit-experts.mjs && node scripts/backtest/adaptive-walk.mjs",
