@@ -1,0 +1,129 @@
+import React,{useMemo,useState} from "react";
+import {fmtUsd} from "../format.js";
+import {useResearch,duration,num,pct,originNames,universeNames} from "../ml/research.js";
+import {liveRows,order,sizeMatch} from "../ml/live.js";
+import {horizons,targets} from "../ml/features.js";
+import {countryEs} from "../countries.js";
+import {calibrated} from "../ml/calibrate.js";
+import {riskScore} from "../ml/robust.js";
+import MLStudy,{Choice,Picker,MLReturns} from "./MLStudy.jsx";
+import {MLPortfolio,MLTrack} from "./MLPortfolio.jsx";
+
+const tabs=[["list","Explorador"],["study","Prueba histórica"],["portfolio","Cartera robusta"],["track","Seguimiento"]];
+const covers={"":"Todas las coberturas",known:"Mercados con prueba",US:"EE. UU.",CN:"Acciones A",IN:"India · NSE",other:"Extrapolación"};
+function Gauge({p,type}) {
+  return <div className={"ml-gauge "+type}><div><i style={{width:Math.max(.4,p*100)+"%"}}/></div><b>{pct(p,p<.01?2:1)}</b></div>;
+}
+function Ranking({D,ml,study,h,rows,meta,setSel,state,sort,setSort,query,cmpSet,toggleCmp,full}) {
+  const [limit,setLimit]=useState(50),[raw,setRaw]=useState(false);
+  const {j}=state;
+  const extras=useMemo(()=>{
+    if(query.length<2||rows.length>8)return [];
+    const ids=new Set(ml.rows.map(r=>r[0])),q=query.toLowerCase();
+    const result=[];
+    for(let i=0;i<D.n&&result.length<6;i++)if(!ids.has(i)&&(D.sym[i].toLowerCase().includes(q)||D.name[i].toLowerCase().includes(q)))result.push(i);
+    return result;
+  },[query,D,rows.length,ml]);
+  return <>
+    {!!extras.length&&<div className="ml-note">También hay empresas sin pronóstico. Abre su ficha para ver el motivo. {extras.map(i=><button key={i} className="ml-link" onClick={()=>setSel(i)}>{D.sym[i]}</button>)}</div>}
+    {!rows.length?<div className="ml-panel">No hay pronósticos que coincidan con estos filtros.</div>:<>
+      <div className="ml-listbox">
+        <div className="ml-row ml-count">
+          <span><b>{num(rows.length)} empresas</b> · {num(rows.filter(r=>r.market==="other").length)} en mercados sin prueba local</span>
+          <Choice title="Tipo de probabilidad" choices={[[false,"Ajustada a lo ocurrido"],[true,"Directa del modelo"]]} value={raw} set={setRaw}/>
+          <label className="ml-select"><span>Orden</span><select value={sort} onChange={e=>setSort(e.target.value)}>
+            <option value="goal">Mayor probabilidad de {targets[j]}×</option><option value="balanced">Retorno y riesgo</option>
+            <option value="loss">Menor riesgo de pérdida</option><option value="uncertainty">Menor desacuerdo</option>
+            <option value="cap">Mayor capitalización</option></select></label>
+        </div>
+        <div className="ml-scroll">
+          <table className="ml-table ml-stocks">
+            <thead><tr><th>Empresa</th><th>País · referencia</th><th>Tamaño USD</th>
+              {targets.map((t,k)=><th key={k} className={k===j?"ml-good":""}>≥ {t}×</th>)}
+              <th>Perder dinero</th><th title="Probabilidad de terminar con menos de la mitad">Perder &gt;50 %</th>
+              <th title="Diferencia entre los dos clasificadores en puntos porcentuales">Desacuerdo</th><th>Comparar</th></tr></thead>
+            <tbody>{rows.slice(0,limit).map(({i,p,d,sym,country,market,size},k)=>{
+              const active=cmpSet.has(sym),show=raw?p:calibrated(study,market,h,p);
+              return <tr key={sym} onClick={()=>setSel(i)}>
+                <td><button className="ml-stock" title={D.name[i]} onClick={()=>setSel(i)}><span>{k+1}</span>
+                  <span><strong>{D.ticker[i]}</strong> <em>{D.exchanges[D.exchange[i]]}</em><small>{D.name[i]}</small></span>
+                </button></td>
+                <td><span>{countryEs(country)}</span><small className={market==="other"?"ml-caution":""}>{originNames[market]}{ml.fiscal[i]?" · FY":""}</small></td>
+                <td>{fmtUsd(D.cols.mcap[i])}<small>{{micro:"Micro",small:"Small",mid:"Mid",large:"Grande"}[size]}</small></td>
+                {show.map((v,t)=><td key={t} title={raw?undefined:"Salida directa del modelo: "+pct(p[t])} className={j===t?"ml-active":""}><Gauge p={v} type={t>2?"loss":t===j?"goal":""}/></td>)}
+                <td><span title="Diferencia absoluta, en puntos porcentuales">{(100*d[j]).toFixed(1).replace(".",",")} pp</span></td>
+                <td><button className="ml-add" aria-label={(active?"Quitar ":"Comparar ")+sym} aria-pressed={active} disabled={!active&&full} onClick={e=>{e.stopPropagation();toggleCmp(sym)}}>{active?"✓":"+"}</button></td>
+              </tr>
+            })}</tbody>
+          </table>
+        </div>
+        {limit<rows.length&&<button className="ml-more" onClick={()=>setLimit(limit+50)}>Mostrar 50 más · {limit} de {num(rows.length)}</button>}
+      </div>
+      <p className="ml-source"><b>Ajustada a lo ocurrido</b> corrige el exceso de optimismo con las pruebas fuera de muestra: conserva el orden y cambia el nivel. {h===5&&"A cinco años casi todas quedan cerca de la tasa base para 2×, porque ahí el modelo apenas distingue. El riesgo de pérdida sí muestra diferencias. "}«Extrapolación» señala mercados sin prueba local. FY identifica el uso del flujo anual cuando falta la cifra móvil. El desacuerdo mide la diferencia entre regresión logística y árboles en puntos porcentuales. Los intervalos de tamaño están en millones de USD. Puedes abrir una empresa para ver qué datos influyen más.</p>
+    </>}
+  </>;
+}
+export default function MLResearch({D,meta,state,patch,setSel,cmpSet,toggleCmp,full}) {
+  const {ml,study,error}=useResearch(meta);
+  const [filterOpen,setFilterOpen]=useState(false);
+  const [q,setQ]=useState(""),[sort,setSort]=useState("goal");
+  const {view,h,j,country,size,coverage}=state;
+  const list=useMemo(()=>ml&&ml.rows.every(r=>D.sym[r[0]]===r[1])?liveRows(D,ml,h):[],[ml,D,h]);
+  const countries=useMemo(()=>({"":"Todos los países",...Object.fromEntries([...new Set(list.map(r=>r.country))].sort((a,b)=>countryEs(a).localeCompare(countryEs(b),"es")).map(c=>[c,countryEs(c)]))}),[list]);
+  const rows=useMemo(()=>{
+    const query=view==="list"?q.trim().toLowerCase():"";
+    const a=list.filter(r=>(!country||country===r.country)&&sizeMatch(r.size,size)&&(!coverage||
+      (coverage==="known"?r.market!=="other":r.market===coverage))&&(!query||
+      (r.sym+" "+D.name[r.i]+" "+meta.industryEs[r.sector]).toLowerCase().includes(query)));
+    const score=r=>sort==="loss"?-r.p[3]:sort==="uncertainty"?-r.d[j]:sort==="balanced"?riskScore(r.p):D.cols.mcap[r.i];
+    return a.sort((x,y)=>(view!=="list"||sort==="goal"?0:score(y)-score(x))||order(x,y,j));
+  },[list,D,meta,q,sort,size,country,coverage,j,view]);
+  if(error||!ml||!study||!list.length)return <div className="ml-loader">{error||(!ml||!study?"Cargando pronósticos y validación…":"Los cortes de datos han cambiado. Recarga la web.")}</div>;
+  const goal=targets[j],test=study.results["US-all-"+h],metric="ml"+goal,summary=test.scores[metric];
+  const changeGoal=j=>{setSort("goal");patch({j})};
+  const reset=()=>{setQ("");setSort("goal");patch({country:"",size:"all",coverage:""})};
+  return <main className="main ml-main">
+    <div className={"ml-wrap ml-view-"+view}>
+      <div className="ml-hero">
+        <section>
+          <div className="ml-cap"><i/> ML EXPERIMENTAL <span>·</span> {num(list.length)} EMPRESAS <span>·</span> {ml.countries} PAÍSES</div>
+          <h2>Probabilidad de <strong>{goal}×</strong> en {duration(h)}</h2>
+          <p>Probabilidad estimada de convertir 1 USD en al menos {goal} USD al finalizar el plazo.</p>
+          <div className="ml-toolbar">
+            <Choice title="Múltiplo objetivo" choices={targets.map((t,k)=>[k,t+"×"])} value={j} set={changeGoal}/>
+            <Choice title="Plazo en años" choices={horizons.map(y=>[y,duration(y)])} value={h} set={h=>patch({h})}/>
+          </div>
+        </section>
+        <section className="ml-summary">
+          <div className="ml-row"><span>S&amp;P 500 histórico · retorno anual neto</span>
+            <button className="ml-link" onClick={()=>patch({view:"study",market:"US",studySize:"all",method:"target"})}>Ver prueba ↗</button>
+          </div>
+          <MLReturns result={test} method={metric} compact/>
+          <p>Top 20 · {test.periods.length} ventanas · {pct(summary.expected[j])} previsto y <b>{pct(summary.hits[j])} observado</b> para {goal}×.</p>
+        </section>
+      </div>
+      <nav className="ml-nav" aria-label="Investigación ML">
+        {tabs.map(([id,label])=><button key={id} aria-pressed={id===view} onClick={()=>patch({view:id})}>{label}</button>)}
+      </nav>
+      {(view==="list"||view==="portfolio")&&<>
+        <div className={"ml-tools ml-filters"+(filterOpen?" expanded":"")}>
+          {view==="list"&&<label className="ml-select ml-search"><span>Buscar</span><input type="search" value={q} placeholder="Empresa, símbolo o industria" onChange={e=>setQ(e.target.value)} /></label>}
+          <button className="btn ml-filter-button" aria-expanded={filterOpen} onClick={()=>setFilterOpen(v=>!v)}>{filterOpen?"Cerrar filtros":"Filtros"} {[country,coverage,size!=="all"].filter(Boolean).length||""}</button>
+          <Picker label="Tamaño · millones USD" value={size} options={universeNames} set={size=>patch({size})}/>
+          <Picker label="País" value={country} options={countries} set={country=>patch({country})}/>
+          <Picker label="Evidencia disponible" value={coverage} options={covers} set={coverage=>patch({coverage})}/>
+          <button className="btn" onClick={reset}>Restablecer</button>
+        </div>
+        {view==="list"&&<div className="ml-hint">
+          <button aria-pressed={size==="small"} onClick={()=>patch({size:size==="small"?"all":"small"})}><b>{num(ml.counts.small)}</b> small caps</button>
+          <button aria-pressed={size==="mid"} onClick={()=>patch({size:size==="mid"?"all":"mid"})}><b>{num(ml.counts.mid)}</b> mid caps</button>
+          <span>Las probabilidades son experimentales. El modelo principal no superó a SPY, a los pesos fijos ni al dinámico a cinco años.</span>
+        </div>}
+      </>}
+      {view==="list"&&<Ranking {...{D,ml,study,h,meta,rows,state,setSel,sort,setSort,cmpSet,toggleCmp,full}} query={q.trim()}/>}
+      {view==="study"&&<MLStudy {...{study,state,patch}}/>}
+      {view==="portfolio"&&<MLPortfolio {...{D,meta,rows,setSel,state}}/>}
+      {view==="track"&&<MLTrack {...{D,meta,state,setSel}}/>}
+    </div>
+  </main>;
+}

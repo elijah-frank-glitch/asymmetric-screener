@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from "react";
-import { PRESETS } from "../model.js";
+import { countryEs } from "../countries.js";
+import { fold } from "../search/text.js";
+import { strategies as PRESETS } from "../adaptive.js";
 import { DEFAULT_FILTERS, ACCESSIBLE_EXCHANGES, confidenceAll } from "../engine.js";
 import { loadCustomModel } from "../customModel.js";
 
@@ -30,9 +32,9 @@ export default function Sidebar({ D, meta, settings, update }) {
       // recupera el modelo personalizado de esta sesión (si lo hubo) en lugar de quedarse con los pesos de la teoría actual
       // si ya armaste un modelo en esta sesión, vuelve a él; si no, empieza en limpio (ninguna métrica en el modelo)
       const saved = loadCustomModel();
-      update(saved ? { preset: "custom", weights: { ...saved.weights }, params: { ...saved.params } } : { preset: "custom", weights: {}, params: { ...PRESETS.adn.params } });
+      update(saved ? { preset: "custom", rankBy:"elog", weights: { ...saved.weights }, params: { ...saved.params } } : { preset: "custom", rankBy:"elog", weights: {}, params: { ...PRESETS.adn.params } });
     }
-    else update({ preset: k, weights: { ...PRESETS[k].weights }, params: { ...PRESETS[k].params } });
+    else update({ preset: k, rankBy: k === "adaptive" ? "score" : "elog", weights: { ...PRESETS[k].weights }, params: { ...PRESETS[k].params } });
   };
   const toggle = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
@@ -47,7 +49,7 @@ export default function Sidebar({ D, meta, settings, update }) {
             <button key={h} className={`chip ${settings.horizon === h ? "on" : ""}`} onClick={() => update({ horizon: h })}>{h}a</button>
           ))}
         </div>
-        <div className="hint small" style={{ marginTop: 6 }}>Invertir hoy y no tocar el portafolio hasta el final del plazo.</div>
+        <div className="hint small" style={{ marginTop: 6 }}>Plazo de la simulación. Rendimientos en USD antes de impuestos y costos.</div>
       </div>
 
       <div className="sec">
@@ -69,10 +71,10 @@ export default function Sidebar({ D, meta, settings, update }) {
         <div className="field" style={{ marginTop: 8 }}>
           <label>Ordenar ranking por</label>
           <select value={settings.rankBy} onChange={(e) => update({ rankBy: e.target.value })} style={{ width: "100%" }}>
-            <option value="elog">Crecimiento esperado (geométrico) · recomendado</option>
+            <option value="elog">Crecimiento esperado (geométrico)</option>
             <option value="cagr">Retorno esperado anual (CAGR)</option>
             <option value="kelly">Kelly × retorno (asimetría)</option>
-            <option value="score">Score ADN Multibagger</option>
+            <option value="score">{settings.preset==="adaptive" ? "Score adaptativo" : "Score de factores"}</option>
           </select>
         </div>
       </div>
@@ -136,8 +138,8 @@ export default function Sidebar({ D, meta, settings, update }) {
           <label>Países {F.countries.length ? <b>{F.countries.length}</b> : <span className="small">todos ({meta.countries.length})</span>}</label>
           <input placeholder="Buscar país…" value={cq} onChange={(e) => setCq(e.target.value)} style={{ width: "100%", marginBottom: 6 }} />
           <div className="chips" style={{ maxHeight: 150, overflowY: "auto" }}>
-            {countryCounts.filter(([n]) => n !== "—" && (!cq || n.toLowerCase().includes(cq.toLowerCase()))).slice(0, cq ? 60 : 24).map(([n, c]) => (
-              <button key={n} className={`chip ${F.countries.includes(n) ? "on" : ""}`} onClick={() => setF({ countries: toggle(F.countries, n) })}>{n} <span className="small">{c}</span></button>
+            {countryCounts.filter(([n]) => n !== "—" && (!cq || fold(countryEs(n) + " " + n).includes(fold(cq)))).slice(0, cq ? 60 : 24).map(([n, c]) => (
+              <button key={n} className={`chip ${F.countries.includes(n) ? "on" : ""}`} onClick={() => setF({ countries: toggle(F.countries, n) })}>{countryEs(n)} <span className="small">{c}</span></button>
             ))}
           </div>
         </div>

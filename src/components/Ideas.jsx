@@ -1,0 +1,297 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import "./ideas.css";
+import { ensureMetrics } from "../data.js";
+import { DEFAULT_FILTERS, passesFilters } from "../engine.js";
+import { fmtUsd, fmtMetric } from "../format.js";
+import { useResearch, useFile, originNames, num } from "../ml/research.js";
+import { liveRows } from "../ml/live.js";
+import { calibrated } from "../ml/calibrate.js";
+import { riskScore } from "../ml/robust.js";
+import { targets, horizons } from "../ml/features.js";
+import { parseIdea, conditionLabel, METRICS, MAX_QUERY } from "../search/parse.js";
+import { runIdea, relevance, themesOf, textHits, similarTo } from "../search/run.js";
+import { loadHistory, historyMask, evaluate, inHistory } from "../search/history.js";
+import { generateTheses, hash } from "../search/generate.js";
+import { shardOf } from "../search/text.js";
+import { toEnglish } from "../search/glossary.js";
+import { countryEs } from "../countries.js";
+import { Choice } from "./MLStudy.jsx";
+import { avColor } from "./Screener.jsx";
+
+const EXAMPLES = [
+  "Small caps de robótica en Japón sin deuda",
+  "Software en Europa creciendo más de 20% y rentable",
+  "Mineras de oro en Canadá que generen caja",
+  "Dirigidas por su fundador, con recompras y P/E menor a 15",
+  "Parecidas a Nvidia pero más pequeñas y baratas",
+  "Centros de datos y refrigeración para servidores, small y mid caps",
+];
+const pc = (x, d = 0) => (Number.isFinite(x) ? (100 * x).toFixed(x > 0 && x < 0.1 ? 1 : d).replace(".", ",") + "%" : "—");
+const pp = (x) => (Number.isFinite(x) ? (x > 0 ? "+" : "") + (100 * x).toFixed(1).replace(".", ",") + " pp" : "—");
+const shards = new Map();
+
+function useThemes(meta) {
+  const { data, error } = useFile("/data/search/themes.json", meta.builtAt);
+  return data?.builtAt === meta.builtAt ? { themes: data } : { error: error || (data ? "versión" : null) };
+}
+const fetchShard = (meta) => (k) => {
+  const url = `/data/search/t/${k}.json?v=${encodeURIComponent(meta.builtAt)}`;
+  if (!shards.has(url)) shards.set(url, fetch(url).then((r) => (r.ok && /json/.test(r.headers.get("content-type") || "") ? r.json() : null)).catch(() => null));
+  return shards.get(url);
+};
+
+// ---------- criterios como fichas editables
+const unitOf = Object.fromEntries(METRICS.map((m) => [m.id, m.unit]));
+function Chip({ c, onRemove, onEdit }) {
+  const [edit, setEdit] = useState(false);
+  const input = useRef(null);
+  useEffect(() => { if (edit) input.current?.select(); }, [edit]);
+  const numeric = c.kind === "metric" && c.op !== "between" && c.id !== "founder" && unitOf[c.id] !== "$";
+  const text = c.kind === "metric" ? conditionLabel(c) : c.label;
+  const kind = { metric: "Dato", theme: "Tema", industry: "Industria", place: "Lugar", exchange: "Bolsa", text: "Texto" }[c.kind];
+  const commit = (v) => { const x = Number(String(v).replace(",", ".")); if (v !== "" && Number.isFinite(x)) onEdit(x); setEdit(false); };
+  return (
+    <span className={`idea-chip k-${c.kind} ${c.neg ? "neg" : ""}`} title={c.src ? `Leído de: “${c.src}”` : ""}>
+      <small>{c.neg ? "Excluir" : kind}</small>
+      {edit ? <label>{text.replace(/[≥≤].*$/, c.op === ">=" ? "≥ " : "≤ ")}<input ref={input} type="number" step="any" defaultValue={c.a} aria-label={"Umbral de " + text}
+        onKeyDown={(e) => { if (e.key === "Enter") commit(e.currentTarget.value); if (e.key === "Escape") setEdit(false); }} onBlur={(e) => commit(e.currentTarget.value)} /></label>
+        : numeric ? <button className="idea-edit" onClick={() => setEdit(true)} title="Cambiar el umbral">{text}</button> : <span>{text}</span>}
+      <button className="idea-x" aria-label={"Quitar " + text} onClick={onRemove}>✕</button>
+    </span>
+  );
+}
+
+// ---------- evidencia histórica: una barra por año frente a la tasa base de ese año
+function YearBars({ rows }) {
+  const used = rows.filter((r) => r.N), max = Math.max(0.05, ...used.flatMap((r) => [r.p ?? 0, r.base]));
+  return (
+    <div className="year-bars" role="img" aria-label={used.map((r) => `${r.year}: ${pc(r.p)} frente a ${pc(r.base)}`).join("; ")}>
+      {used.map((r) => (
+        <div key={r.year} title={`Compra en abril de ${r.year}\n${r.n} acciones con estas condiciones: ${pc(r.p)} alcanzó la meta\nTodo el mercado: ${pc(r.base)}`} className={r.n < 5 ? "few" : ""}>
+          <span><i className={r.p > r.base ? "up" : "down"} style={{ height: `${(100 * (r.p ?? 0)) / max}%` }} /><b style={{ bottom: `${(100 * r.base) / max}%` }} /></span>
+          <small>{String(r.year).slice(2)}</small>
+        </div>
+      ))}
+    </div>
+  );
+}
+function Evidence({ H, conds, skipped, h, goal, error }) {
+  const e = useMemo(() => (H && conds.length ? evaluate(H, historyMask(H, conds), h, goal) : null), [H, conds, h, goal]);
+  if (error) return <section className="idea-evidence"><p>No se pudo cargar el historial para comprobar esta idea.</p></section>;
+  if (!conds.length) return <section className="idea-evidence muted"><h3>¿Funcionó antes?</h3><p>Agrega una condición numérica (crecimiento, margen, precio, deuda…) para comprobar la idea con el historial de EE. UU. Un tema o un país no se pueden probar hacia atrás con estos datos.</p></section>;
+  if (!e) return <section className="idea-evidence"><p>Comprobando con el historial…</p></section>;
+  const thin = e.n < 40 || e.issuers < 20, edge = e.hit - e.base, risk = e.loss - e.baseLoss;
+  return (
+    <section className="idea-evidence">
+      <div>
+        <h3>¿Funcionó antes?</h3>
+        {thin ? <p><b>Muestra insuficiente.</b> Solo {num(e.n)} casos de {num(e.issuers)} empresas cumplían estas condiciones. No alcanza para sacar conclusiones.</p> : <>
+          <p className="idea-say">En EE. UU., <b>{pc(e.hit)}</b> de las acciones con estas condiciones llegó a <b>{goal}×</b> en {h} {h === 1 ? "año" : "años"}. Comprando cualquiera de ese año habría sido <b>{pc(e.base)}</b>.</p>
+          <div className="idea-kpis">
+            <span className={edge > 0.01 ? "good" : edge < -0.01 ? "bad" : ""}><small>Ventaja en aciertos</small><b>{pp(edge)}</b></span>
+            <span className={risk < -0.01 ? "good" : risk > 0.01 ? "bad" : ""}><small>Terminó en pérdida</small><b>{pc(e.loss)}</b><em>mercado {pc(e.baseLoss)}</em></span>
+            <span><small>Ganó al mercado en</small><b>{e.wins} de {e.measured}</b><em>años de compra</em></span>
+            <span><small>Casos</small><b>{num(e.n)}</b><em>{num(e.issuers)} empresas</em></span>
+          </div>
+        </>}
+        <p className="idea-fine">Sin costos. Solo incluye empresas que aún cotizan, así que <b>ambas cifras son más altas que la realidad</b>: fíjate en la diferencia, no en el nivel. {h > 1 && "Los años se solapan y no son pruebas independientes. "}{skipped.length > 0 && <>No se pudo probar: {skipped.join(", ")}.</>}</p>
+      </div>
+      {!thin && <figure><YearBars rows={e.years} /><figcaption><i className="up" /> tu idea · <i className="line" /> todo el mercado, por año de compra</figcaption></figure>}
+    </section>
+  );
+}
+
+const verdicts = {
+  held: ["Se sostuvo", "good", "Mantuvo ventaja en los años de examen."], flat: ["Sin ventaja clara", "mid", "En los años de examen rindió casi igual que el mercado."],
+  failed: ["No se sostuvo", "bad", "En los años de examen le fue peor que al mercado."], thin: ["Pocos casos", "mid", "Muestra insuficiente en los años de examen."],
+};
+function Generator({ D, H, pool, fixed, fixedCriteria, h, goal, onUse, setSel, seedBase }) {
+  const [result, setResult] = useState(null), [seed, setSeed] = useState(0), [busy, setBusy] = useState(false), [free, setFree] = useState(false);
+  const { data: study } = useFile("/generator-study.json", "1");
+  useEffect(() => { setResult(null); setSeed(0); }, [pool, fixed, h, goal]);
+  const run = (s, open = free) => {
+    setBusy(true); setSeed(s); setFree(open);
+    setTimeout(() => { // deja pintar el estado "generando" antes del cálculo
+      try { setResult(generateTheses(H, D, pool, open ? [] : fixed, { h, target: goal, seed: hash(seedBase + "|" + h + goal) + s, minLive: Math.min(4, Math.max(1, Math.floor(pool.length / 40))) })); }
+      finally { setBusy(false); }
+    }, 30);
+  };
+  const row = study?.rows.find((r) => r.h === h && r.target === goal) ?? study?.rows.find((r) => r.h === h);
+  return (
+    <section className="idea-gen">
+      <div className="idea-gen-head">
+        <div><h3>Generar tesis a partir de tu idea</h3>
+          <p>Un algoritmo evolutivo combina condiciones entre {num(pool.length)} empresas candidatas{fixedCriteria.length > 0 && !free && <> respetando <b>{fixedCriteria.length === 1 ? "tu condición" : "tus condiciones"}</b></>}. Aprende con años antiguos y luego se <b>examina con años que no vio</b>.</p></div>
+        <button className="btn primary" disabled={!H || busy || pool.length < 5} onClick={() => run(result ? seed + 1 : 0)}>{busy ? "Generando…" : result ? "Generar otras" : "✦ Generar tesis"}</button>
+      </div>
+      {pool.length < 5 && <p className="idea-fine">Hay muy pocas empresas candidatas para combinar. Quita alguna condición de lugar, tema o industria.</p>}
+      {result && !result.theses.length && <p>No encontró combinaciones con ventaja y suficientes casos. Es un resultado válido: con estas restricciones no hay una señal que probar. {fixed.length > 0 && !free && <button className="btn small" onClick={() => run(0, true)}>Probar sin mis condiciones numéricas</button>}</p>}
+      {result?.theses.length > 0 && <>
+        <div className="thesis-grid">
+          {result.theses.map((t, k) => {
+            const [label, tone, tip] = verdicts[t.verdict], max = Math.max(t.learn.hit, t.learn.base, t.exam.hit ?? 0, t.exam.base ?? 0, 0.01);
+            const bar = (name, v, cls) => <div className="tb"><span>{name}</span><div><i className={cls} style={{ width: `${(100 * (v || 0)) / max}%` }} /></div><b>{pc(v)}</b></div>;
+            return (
+              <article key={t.id} className="thesis">
+                <header><span className={"verdict " + tone} title={tip}>{label}</span><small>{num(t.rows.length)} hoy</small></header>
+                <h4>Empresas que {t.genes.map((g) => g.text).join(", ").replace(/, ([^,]*)$/, " y $1")}</h4>
+                <div className="tb-group"><small>Al aprender · {result.train[0]}–{result.train.at(-1)}</small>{bar("Tesis", t.learn.hit, "dim")}{bar("Mercado", t.learn.base, "ref")}</div>
+                <div className="tb-group"><small>En el examen · {result.test[0]}–{result.test.at(-1)}{t.exam.n ? ` · ${num(t.exam.n)} casos` : ""}</small>{bar("Tesis", t.exam.hit, tone)}{bar("Mercado", t.exam.base, "ref")}</div>
+                <p>Pérdidas en el examen: <b>{pc(t.exam.loss)}</b> frente a {pc(t.exam.baseLoss)}.</p>
+                <div className="thesis-foot">
+                  <span>{t.rows.slice().sort((a, b) => D.cols.mcap[b] - D.cols.mcap[a]).slice(0, 4).map((i) => <button key={i} title={D.name[i]} onClick={() => setSel(i)}>{D.ticker[i]}</button>)}</span>
+                  <button className="btn small" onClick={() => onUse(t)}>Explorar →</button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+        <p className="idea-fine">Se probaron {num(result.evaluated)} combinaciones; con tantas, alguna siempre parece buena por casualidad. {row && row.h === h && <><b>Qué tan confiable es este generador a {h} {h === 1 ? "año" : "años"}:</b> al medirlo {row.generated} veces, sus tesis ganaban por {pp(row.learnEdge / 100)} al aprender y por <b>{pp(row.examEdge / 100)}</b> en los años de examen (condiciones al azar: {pp(row.randomEdge / 100)}). {row.examEdge > row.randomEdge + 1 ? "Aporta algo, mucho menos de lo que promete al aprender." : "No supera de forma clara a elegir condiciones al azar en aciertos."} En pérdidas, {pp(row.examLoss / 100)} frente al mercado.</>}</p>
+      </>}
+    </section>
+  );
+}
+
+export default function Ideas({ D, meta, R, query, setQuery, setSel, cmpSet, toggleCmp, full, openTab }) {
+  const [text, setText] = useState(query), [idea, setIdea] = useState(null), [revision, setRevision] = useState(0), [busy, setBusy] = useState(false);
+  const [goal, setGoal] = useState(2), [h, setH] = useState(5), [sort, setSort] = useState("match"), [limit, setLimit] = useState(25);
+  const { ml, study } = useResearch(meta), { themes, error: themeError } = useThemes(meta);
+  const [H, setHist] = useState(null), [histError, setHistError] = useState(false);
+  const input = useRef(null), job = useRef(0);
+
+  const submit = useCallback(async (value) => {
+    const q = value.trim().slice(0, MAX_QUERY), id = ++job.current;
+    setText(q); setQuery(q); setLimit(25);
+    if (!q) { setIdea(null); return; }
+    const p = parseIdea(q, D, meta);
+    if (p.goal) setGoal(p.goal);
+    if (p.horizon) setH(p.horizon);
+    setBusy(true);
+    // palabras que la gramática no conoce → índice de texto (traducidas si hace falta)
+    const get = fetchShard(meta), left = [];
+    for (const w of p.unknown.slice(0, 6)) {
+      const en = toEnglish(w), r = (en && await textHits(en, get, shardOf)) || await textHits(w, get, shardOf);
+      if (r) p.criteria.push({ kind: "text", key: "t:" + w, label: en && en !== w ? `${w} (${en})` : w, ...r }); else left.push(w);
+    }
+    p.unknown = left;
+    await ensureMetrics(D, [...new Set(p.criteria.filter((c) => c.kind === "metric").map((c) => c.id))]).catch(() => {});
+    if (id !== job.current) return;
+    setIdea(p); setRevision((r) => r + 1); setBusy(false);
+    setSort(p.criteria.some((c) => c.kind === "theme" || c.kind === "text") || p.similar != null ? "match" : "balance");
+  }, [D, meta, setQuery]);
+  useEffect(() => { if (query) submit(query); else input.current?.focus({ preventScroll: true }); }, []); // consulta que llega por link o desde la cabecera
+  useEffect(() => { if (query && query !== text) submit(query); }, [query]);
+  useEffect(() => { if (idea && !H) loadHistory().then(setHist).catch(() => setHistError(true)); }, [idea, H]);
+
+  const forecasts = useMemo(() => {
+    if (!ml || !study) return null;
+    const m = new Map();
+    for (const r of liveRows(D, ml, h)) m.set(r.i, { ...r, adj: calibrated(study, r.market, h, r.p) });
+    return m;
+  }, [D, ml, study, h]);
+  const cap = idea?.criteria.find((c) => c.kind === "metric" && c.id === "mcap");
+  const base = useMemo(() => {
+    const small = cap && (cap.op === "<=" ? cap.a < 3e8 : cap.a < 1e8);
+    const F = { ...DEFAULT_FILTERS, ...(small ? { mcapMin: 1e7, liqMin: 1e4 } : {}) }, m = new Uint8Array(D.n);
+    for (let i = 0; i < D.n; i++) m[i] = passesFilters(D, i, F) ? 1 : 0;
+    return m;
+  }, [D, cap]);
+  const alike = useMemo(() => (idea?.similar != null ? new Map(similarTo(D, idea.similar, base, themes, idea.criteria.length ? 400 : 40).map((r) => [r.i, r])) : null), [D, idea?.similar, base, themes, idea?.criteria.length]);
+  const run = useMemo(() => (idea ? runIdea(D, meta, idea, base, themes) : null), [D, meta, idea, base, themes, revision]);
+  const j = targets.indexOf(goal);
+  const rows = useMemo(() => {
+    if (!run) return [];
+    const list = (alike ? run.hits.filter((i) => alike.has(i)) : run.hits).map((i) => ({ i, f: forecasts?.get(i), rel: alike ? alike.get(i).match : relevance(D, idea, i, themes) }));
+    const key = {
+      match: (r) => r.rel, balance: (r) => (r.f ? riskScore(r.f.p) : -9), goal: (r) => r.f?.p[j] ?? -1, loss: (r) => (r.f ? -r.f.p[3] : -9), size: (r) => D.cols.mcap[r.i], small: (r) => -D.cols.mcap[r.i],
+    }[sort];
+    return list.sort((a, b) => key(b) - key(a) || (b.f ? 1 : 0) - (a.f ? 1 : 0) || D.cols.mcap[b.i] - D.cols.mcap[a.i]);
+  }, [run, alike, forecasts, idea, themes, sort, j, D]);
+
+  const conds = useMemo(() => (idea ? idea.criteria.filter((c) => c.kind === "metric" && inHistory(c.id)) : []), [idea]);
+  const skipped = idea ? idea.criteria.filter((c) => !(c.kind === "metric" && inHistory(c.id))).map((c) => (c.kind === "metric" ? conditionLabel(c) : c.label)) : [];
+  // el generador parte de lo que no puede aprender (tema, lugar, industria…) y combina el resto
+  const pool = useMemo(() => {
+    if (!run) return [];
+    const keep = idea.criteria.map((c, k) => (c.kind === "metric" && inHistory(c.id) ? null : run.masks[k])).filter(Boolean), out = [];
+    for (let i = 0; i < D.n; i++) if (base[i] && (!alike || alike.has(i)) && keep.every((m) => m[i])) out.push(i);
+    return out;
+  }, [run, idea, base, alike, D]);
+  const [genReady, setGenReady] = useState(false);
+  useEffect(() => { if (idea) ensureMetrics(D, ["net_cash_pct"]).then(() => setGenReady(true)).catch(() => {}); }, [D, idea]);
+
+  const change = async (criteria) => { await ensureMetrics(D, criteria.filter((c) => c.kind === "metric").map((c) => c.id)).catch(() => {}); setIdea((x) => ({ ...x, criteria })); setLimit(25); };
+  const removeAt = (k) => change(idea.criteria.filter((_, n) => n !== k));
+  const editAt = (k, a) => change(idea.criteria.map((c, n) => (n === k ? { ...c, a, label: null } : c)));
+  const useThesis = (t) => { const ids = new Set(t.conds.map((c) => c.id)); change([...idea.criteria.filter((c) => !ids.has(c.id)), ...t.conds.map((c) => ({ kind: "metric", key: "g:" + c.id, ...c }))]); setSort("balance"); window.requestAnimationFrame(() => document.querySelector(".idea-results")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
+
+  const shown = idea?.criteria.filter((c) => c.kind === "metric" && c.id !== "mcap" && c.id !== "founder").slice(0, 3) ?? [];
+  const cat = useMemo(() => Object.fromEntries(meta.catalog.map((m) => [m.id, m])), [meta]);
+  const empty = idea && !idea.criteria.length && idea.similar == null;
+
+  return (
+    <main className="main ml-main ideas">
+      <div className={"ml-wrap" + (idea ? " has-idea" : "")}>
+        <section className="idea-hero">
+          {!idea && <><div className="ml-cap"><i /> BUSCADOR DE IDEAS <span>·</span> {num(D.n)} ACCIONES <span>·</span> {meta.countries.length} PAÍSES</div>
+            <h2>¿Qué tipo de empresa <strong>estás buscando?</strong></h2>
+            <p>Escríbelo como se lo contarías a un amigo. Lo convierto en condiciones que puedes ver y cambiar, y compruebo si esa idea funcionó en el pasado.</p></>}
+          <form className="idea-form" role="search" onSubmit={(e) => { e.preventDefault(); submit(text); }}>
+            <input ref={input} type="search" value={text} maxLength={MAX_QUERY} onChange={(e) => setText(e.target.value)} aria-label="Describe la empresa que buscas" placeholder="Ej.: small caps de robótica en Japón sin deuda y con margen bruto mayor a 40%" />
+            <button className="btn primary" type="submit" disabled={busy}>{busy ? "Buscando…" : "Buscar"}</button>
+          </form>
+          {!idea && <div className="idea-examples">{EXAMPLES.map((x) => <button key={x} onClick={() => submit(x)}>{x}</button>)}</div>}
+          {!idea && <div className="idea-how">
+            <div><b>1</b><span><strong>Describe</strong> Tamaño, país, tema, crecimiento, deuda, precio, o “parecidas a…”.</span></div>
+            <div><b>2</b><span><strong>Comprueba</strong> Qué pasó con acciones así en EE. UU. desde 2011, año por año.</span></div>
+            <div><b>3</b><span><strong>Genera</strong> Deja que un algoritmo proponga tesis y las examine con años que no vio.</span></div>
+          </div>}
+          {!idea && <p className="idea-fine">Funciona dentro de tu navegador, con reglas y no con un chat: lo que escribes no se envía a ningún servidor. Herramienta educativa, no es asesoría de inversión. <button className="ml-link" onClick={() => openTab("ml")}>Ver el ranking de probabilidades</button></p>}
+        </section>
+
+        {idea && <>
+          <section className="idea-understood" aria-live="polite">
+            <div className="idea-chips"><span className="idea-label">Así lo entendí</span>
+              {idea.similar != null && <span className="idea-chip k-similar"><small>Parecidas a</small><button className="idea-edit" onClick={() => setSel(idea.similar)}>{D.name[idea.similar]}</button><button className="idea-x" aria-label="Quitar empresa de referencia" onClick={() => setIdea({ ...idea, similar: null })}>✕</button></span>}
+              {idea.criteria.map((c, k) => <Chip key={c.key + k} c={c} onRemove={() => removeAt(k)} onEdit={(a) => editAt(k, a)} />)}
+              {empty && <span className="idea-fine">Ninguna condición. Se muestran todas las empresas con liquidez y datos suficientes.</span>}
+            </div>
+            {idea.unknown.length > 0 && <p className="idea-warn">No encontré cómo usar: {idea.unknown.map((w) => <b key={w}>{w}</b>)}. Prueba con otra palabra o con el nombre en inglés.</p>}
+            {themeError && idea.criteria.some((c) => c.kind === "theme") && <p className="idea-warn">No se pudo cargar el índice de temas. Recarga la página.</p>}
+            <div className="idea-goal"><span>Meta</span><Choice title="Múltiplo objetivo" choices={targets.map((t) => [t, t + "×"])} value={goal} set={setGoal} /><span>en</span><Choice title="Plazo" choices={horizons.map((y) => [y, y + (y === 1 ? " año" : " años")])} value={h} set={setH} /></div>
+          </section>
+
+          <Evidence H={H} conds={conds} skipped={skipped} h={h} goal={goal} error={histError} />
+
+          <section className="idea-results">
+            <div className="idea-results-head"><h3>{num(rows.length)} {rows.length === 1 ? "empresa cumple" : "empresas cumplen"} todo</h3>
+              <label className="ml-select row"><span>Ordenar por</span><select value={sort} onChange={(e) => setSort(e.target.value)}>
+                <option value="match">{alike ? "Más parecidas" : "Mejor coincidencia"}</option><option value="balance">Equilibrio retorno y riesgo</option><option value="goal">Mayor probabilidad de {goal}×</option><option value="loss">Menor riesgo de pérdida</option><option value="size">Más grandes</option><option value="small">Más pequeñas</option></select></label></div>
+            {rows.length < 8 && run.relax.length > 0 && <div className="idea-relax"><span>{rows.length ? "Pocas opciones." : "Ninguna cumple todo a la vez."} Si quitas una condición:</span>
+              {run.relax.slice(0, 4).map(({ c, k, gain }) => <button key={k} onClick={() => removeAt(k)}><s>{c.kind === "metric" ? conditionLabel(c) : c.label}</s> <b>+{num(gain)}</b></button>)}</div>}
+            {rows.length > 0 && <div className="ml-listbox"><div className="ml-scroll"><table className="ml-table ml-stocks idea-table">
+              <thead><tr><th>Empresa</th><th className="l">Por qué aparece</th><th>Tamaño</th>{shown.map((c) => <th key={c.key}>{cat[c.id]?.label.replace(/ \(.*\)/, "") ?? c.id}</th>)}
+                <th title={`Probabilidad de terminar en ${goal}× o más a ${h} años, corregida con lo que ocurrió de verdad en las pruebas`}>≥ {goal}× ajustada</th><th title="Probabilidad ajustada de terminar con menos dinero">Perder dinero</th><th>Comparar</th></tr></thead>
+              <tbody>{rows.slice(0, limit).map(({ i, f }, k) => {
+                const tags = alike ? [...alike.get(i).shared] : idea.criteria.filter((c) => !c.neg && c.kind === "theme").map((c) => ({ id: c.id, label: c.label }));
+                const more = themesOf(themes, i).filter((t) => !tags.some((x) => x.id === t.id)).slice(0, Math.max(0, 3 - tags.length)), active = cmpSet.has(D.sym[i]);
+                return <tr key={D.sym[i]} onClick={() => setSel(i)}>
+                  <td><button className="ml-stock" title={D.name[i]} onClick={(e) => { e.stopPropagation(); setSel(i); }}><span>{k + 1}</span><span className="av" style={{ background: avColor(D.ticker[i]) }}>{D.ticker[i].slice(0, 2)}</span><span><strong>{D.ticker[i]}</strong> <em>{D.exchanges[D.exchange[i]]}</em><small>{D.name[i]}</small></span></button></td>
+                  <td className="l"><span>{meta.industryEs[D.industry[i]]} · {countryEs(meta.countries[D.country[i]])}</span><small>{tags.map((t) => <i key={t.id} className="tag-hit">{t.label}</i>)}{more.map((t) => <i key={t.id}>{t.label}</i>)}</small></td>
+                  <td>{fmtUsd(D.cols.mcap[i])}</td>
+                  {shown.map((c) => <td key={c.key}>{fmtMetric(D.cols[c.id]?.[i], c.id, cat[c.id]?.unit)}</td>)}
+                  {f ? <><td className="ml-good"><b>{pc(f.adj[j])}</b>{f.market === "other" && <small className="ml-caution" title="Mercado sin prueba histórica propia">extrapolada</small>}</td><td>{pc(f.adj[3])}</td></> : <td colSpan={2} className="ml-caution"><small title="Datos incompletos o tipo de negocio que el modelo no cubre (bancos, seguros). Abre la ficha para ver el motivo.">sin pronóstico</small></td>}
+                  <td><button className="ml-add" aria-label={(active ? "Quitar " : "Comparar ") + D.sym[i]} aria-pressed={active} disabled={!active && full} onClick={(e) => { e.stopPropagation(); toggleCmp(D.sym[i]); }}>{active ? "✓" : "+"}</button></td>
+                </tr>;
+              })}</tbody></table></div>
+              {limit < rows.length && <button className="ml-more" onClick={() => setLimit(limit + 25)}>Mostrar 25 más · {limit} de {num(rows.length)}</button>}
+            </div>}
+            {rows.length > 0 && <p className="idea-fine">Las probabilidades están <b>ajustadas a lo que ocurrió</b> en las pruebas históricas. A 5 años el modelo casi no distingue qué empresa duplicará, pero sí distingue mejor el riesgo de pérdida. {originNames.other}: mercados sin prueba propia.</p>}
+          </section>
+
+          <Generator key={revision} D={D} H={genReady ? H : null} pool={pool} fixed={conds} fixedCriteria={conds} h={h} goal={goal} onUse={useThesis} setSel={setSel} seedBase={idea.raw} />
+        </>}
+      </div>
+    </main>
+  );
+}

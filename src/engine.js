@@ -1,6 +1,8 @@
 // Orquestación del modelo sobre todo el universo. Compartido por el navegador y el build.
 import { percentileRanks, computeScores, evaluate, PRESETS, INFLATION } from "./model.js";
 
+import { adaptiveContext, adaptiveEvaluation, reviewFlags } from "./adaptive.js";
+
 // Métricas que el modelo necesita siempre (además de las de los pesos)
 export const MODEL_INPUTS = [
   "mcap", "revenue", "rev_g", "rev_g_q", "rev_cagr5", "rev_fwd_g", "gm", "nm", "fcf_m", "ebitda_m",
@@ -38,7 +40,9 @@ export const ACCESSIBLE_EXCHANGES = new Set([
 
 // D: { n, cols: {id: array}, industry: Int array, industries: [name], indNM: [median %], dirs: {id: ±1} }
 const rankCache = new Map();
+let rankData;
 export function getRank(D, id) {
+  if(rankData !== D) { rankCache.clear(); rankData=D; }
   if (!rankCache.has(id)) rankCache.set(id, percentileRanks(D.cols[id], D.dirs[id] || 1));
   return rankCache.get(id);
 }
@@ -47,6 +51,7 @@ export function clearRankCache() { rankCache.clear(); }
 export function companyInputs(D, i, quality) {
   const c = { quality };
   for (const id of MODEL_INPUTS) c[id] = D.cols[id]?.[i];
+  c.bm = D.cols.bm?.[i];
   c.ind_nm = D.indNM[D.industry[i]];
   c.infl = INFLATION[D.countries[D.country[i]]] || 2.5;
   c.pe = D.cols.pe?.[i];
@@ -108,11 +113,12 @@ export function confidence(D, i) {
   if (D.sectors[D.sector[i]] === "Finance") pen(0.1, "financiera (proyección por ventas menos fiable)");
   return { conf: Math.max(0, Math.min(1, s)), why };
 }
-let confCache = null;
+let confCache = null, confData;
 // La caché se invalida solo si cambia D.n; el backtest corre varios D del mismo tamaño y la limpia entre fechas.
 export function clearConfidenceCache() { confCache = null; }
 export function confidenceAll(D) {
-  if (!confCache || confCache.length !== D.n) {
+  if (!confCache || confData !== D || confCache.length !== D.n) {
+    confData=D;
     confCache = new Float32Array(D.n);
     for (let i = 0; i < D.n; i++) confCache[i] = confidence(D, i).conf;
   }
@@ -146,7 +152,10 @@ export function passesFilters(D, i, F) {
 }
 
 // Corre todo: scores, retornos esperados, Kelly. Devuelve arrays tipados.
-export function runModel(D, { weights, params, horizon }) {
+export function runModel(D, { weights, params, horizon, preset, training }) {
+  const adaptive=preset==="adaptive";
+  const ctx=adaptive ? adaptiveContext(D,horizon,getRank,training) : null;
+  const flagged=new Uint8Array(D.n);
   const ranks = {};
   for (const id of Object.keys(weights)) if (weights[id] > 0 && D.cols[id]) ranks[id] = getRank(D, id);
   const score = computeScores(D.n, ranks, weights);
@@ -160,15 +169,22 @@ export function runModel(D, { weights, params, horizon }) {
   const base = new Float32Array(D.n).fill(NaN);
   const bear = new Float32Array(D.n).fill(NaN);
   for (let i = 0; i < D.n; i++) {
-    const r = evaluate(companyInputs(D, i, quality[i]), horizon, params, score[i]);
+    const c=companyInputs(D,i,quality[i]);
+    flagged[i]=reviewFlags(c).length>0 ? 1 : 0;
+    const r=ctx ? adaptiveEvaluation(D,i,c,horizon,params,ctx) : evaluate(c,horizon,params,score[i]);
+    if(ctx) score[i]=NaN;
     if (!r) continue;
     // Filtro de cordura: múltiplos absurdos casi siempre son errores de datos
-    if (!(r.E < 500)) continue;
+    if (!(r.E>0 && r.E<500 && Number.isFinite(r.elog))) { flagged[i]=1; continue; }
+    if(ctx) score[i]=r.score;
     elog[i] = r.elog; cagr[i] = r.cagr; E[i] = r.E; kelly[i] = r.kelly; kellyRaw[i] = r.kellyRaw; bull[i] = r.bull; base[i] = r.base; bear[i] = r.bear;
   }
-  return { score, quality, elog, cagr, E, kelly, kellyRaw, bull, base, bear, conf: confidenceAll(D) };
+  return { score, quality, flagged, ctx, elog, cagr, E, kelly, kellyRaw, bull, base, bear, conf: confidenceAll(D) };
 }
 
-export function detail(D, i, settings, score, quality) {
-  return evaluate(companyInputs(D, i, quality[i]), settings.horizon, settings.params, score[i], true);
+export function detail(D, i, settings, R) {
+  if(!Number.isFinite(R.E[i])) return null;
+  const c=companyInputs(D,i,R.quality[i]);
+  if (R.ctx) return adaptiveEvaluation(D,i,c,settings.horizon,settings.params,R.ctx,true);
+  return evaluate(c,settings.horizon,settings.params,R.score[i],true);
 }

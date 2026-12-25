@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { PRESETS, WEIGHTING, RUIN_MULT } from "../model.js";
+import { WEIGHTING, RUIN_MULT } from "../model.js";
+import { strategies as PRESETS } from "../adaptive.js";
+import { RF_ANNUAL } from "../calcore.js";
 import { loadCompany } from "../data.js";
 import { confidence } from "../engine.js";
-import { fmtUsd, fmtPct, fmtX, fmtMetric } from "../format.js";
+import { fmtMoney as fmtUsd, fmtPct, fmtX, fmtMetric } from "../format.js";
 import "../print.css";
 
 // ============================================================================
@@ -39,10 +41,15 @@ function presetInfo(settings) {
   return { name: p.name, desc: p.desc };
 }
 
-export default function PrintReport({ D, meta, portfolio, settings, C, calC, calPort, autoPrint, onClose }) {
-  const { picks, w, dist, path, pathBull, pathBase, pathBear } = portfolio;
+export default function PrintReport({ D, meta, portfolio, settings, calC, calPort, results, autoPrint, onClose }) {
+  const { picks, w, dist, path, pathBull, pathBase, pathBear, cash } = portfolio;
   const H = settings.horizon;
   const cap = settings.capital;
+  const adaptive = settings.preset === "adaptive";
+  const isCal = portfolio.mode === "cal";
+  const lines = isCal ? ["Percentil 90", "Mediana", "Percentil 10"] : ["Todo alcista", "Todo base", "Todo bajista"];
+  const weightedModel = key => picks.reduce((s, p, i) => s + w[i] * p[key], cash * Math.pow(1 + RF_ANNUAL, H));
+  const modelCagr = cg(weightedModel("E"), H);
   const E = path[path.length - 1] || 1;
   const cagr = cg(E, H);
   const medCagr = cg(Math.max(dist.median, 1e-6), H);
@@ -93,7 +100,7 @@ export default function PrintReport({ D, meta, portfolio, settings, C, calC, cal
     @bottom-left { content: "asymmetric-screener.vercel.app · No es asesoría de inversión"; font: 7.5pt system-ui, sans-serif; color: #64748b; }
     @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 7.5pt system-ui, sans-serif; color: #64748b; } }`;
 
-  const gapPP = calPort != null ? (cagr - calPort) * 100 : null;
+
 
   const body = !cos ? (
     <div className="pr-loading"><div className="pr-spin" />Preparando reporte… cargando {picks.length} {picks.length === 1 ? "ficha" : "fichas"} de empresa</div>
@@ -114,6 +121,7 @@ export default function PrintReport({ D, meta, portfolio, settings, C, calC, cal
             <tr><th>Empresas</th><td>{picks.length}</td></tr>
             <tr><th>Capital inicial</th><td>{cap.toLocaleString("es-EC", { maximumFractionDigits: 0 })} USD</td></tr>
             <tr><th>Teoría</th><td><b>{preset.name}</b></td></tr>
+            <tr><th>Distribución simulada</th><td>{isCal ? "Calibración por posición en el ranking de EE. UU." : "Escenarios del modelo sin calibrar"}</td></tr>
             <tr><th>Ponderación</th><td>{wt.label}{settings.maxW < 1 ? ` · máx. ${Math.round(settings.maxW * 100)}% por posición` : ""}{settings.maxPerIndustry ? ` · máx. ${settings.maxPerIndustry} por industria` : ""}</td></tr>
           </tbody>
         </table>
@@ -136,22 +144,17 @@ export default function PrintReport({ D, meta, portfolio, settings, C, calC, cal
           <tbody><tr><td>Portafolio completo (6,000 simulaciones con correlación)</td><td>{pct0(dist.p2x)}</td><td>{pct0(dist.p5x)}</td><td>{pct0(dist.p10x)}</td><td>{pct0(dist.pLoss)}</td></tr></tbody>
         </table>
 
-        <h3>Retorno anual: modelo vs. calibrado</h3>
+        <p className="pr-fine">El 95% central de las simulaciones abarca {fmtX(results.risk.low)} a {fmtX(results.risk.high)}. Es un rango condicionado a los supuestos y no mide la confianza estadística.
+          {results.shock && <> Al alinear de peor a mejor los resultados de cada empresa, con iguales pesos y efectivo, la pérdida aparece en {pct0(results.shock.pLoss)} de las simulaciones y la duplicación o más en {pct0(results.shock.p2x)}.</>}</p>
+        <h3>Retorno anual según la distribución</h3>
         <div className="pr-cmp">
-          <div><small>Retorno esperado del modelo</small><b className={tone(cagr)}>{fmtPct(cagr * 100)}</b><em>anual a {yrs(H)}</em></div>
-          <div><small>Retorno calibrado (backtest EE.UU.)</small><b className={tone(calPort)}>{calPort != null ? fmtPct(calPort * 100) : "n/d"}</b><em>{C ? `mediana histórica a ${yrs(C.H)}` : "backtest no disponible"}</em></div>
+          <div><small>Escenarios del modelo</small><b className={tone(modelCagr)}>{fmtPct(modelCagr * 100)}</b><em>Media final anualizada a {yrs(H)}</em></div>
+          <div><small>Calibración de EE. UU.</small><b className={tone(calPort)}>{calPort != null ? fmtPct(calPort * 100) : "n/d"}</b><em>{calPort != null ? "Mediana simulada anualizada" : "Sin calibración compatible"}</em></div>
         </div>
         <p className="pr-p">
-          {calPort == null ? (
-            <>No se pudo cargar la calibración del backtest, así que solo se muestra el retorno del modelo. Tómalo como una cota optimista.</>
-          ) : gapPP > 0.5 ? (
-            <>El modelo espera <b>{fmtPct(cagr * 100)}</b> anual, pero en el backtest las acciones de EE.UU. a las que el modelo asignaba un retorno esperado parecido realizaron en mediana <b>{fmtPct(calPort * 100)}</b> anual: unos <b>{gapPP.toFixed(1)} puntos menos</b>. La brecha es normal y esperable: el modelo proyecta escenarios con supuestos de crecimiento y múltiplo que en la práctica se cumplen solo en parte, y al elegir las mejores de miles de estimaciones con ruido se seleccionan justamente las más sobreestimadas (la "maldición del ganador"). El calibrado es la lectura más realista; aun así, viene de empresas de NYSE/Nasdaq que siguen cotizando (sesgo de supervivencia){H !== C.H ? `, a ${yrs(C.H)} aunque tu horizonte es de ${yrs(H)}` : ""}, y fuera de EE.UU. puede no aplicar.</>
-          ) : gapPP < -0.5 ? (
-            <>En este caso el calibrado (<b>{fmtPct(calPort * 100)}</b>) supera al modelo (<b>{fmtPct(cagr * 100)}</b>): históricamente las acciones con un esperado similar rindieron algo más de lo proyectado. No lo tomes como un piso: el backtest es solo de EE.UU., con sesgo de supervivencia{H !== C.H ? ` y a ${yrs(C.H)} aunque tu horizonte es de ${yrs(H)}` : ""}.</>
-          ) : (
-            <>El modelo (<b>{fmtPct(cagr * 100)}</b>) y el calibrado (<b>{fmtPct(calPort * 100)}</b>) prácticamente coinciden. Recuerda que el calibrado viene de un backtest solo de EE.UU. con sesgo de supervivencia{H !== C.H ? ` y a ${yrs(C.H)} aunque tu horizonte es de ${yrs(H)}` : ""}.</>
-          )}
-          {" "}La calibración no cambia el ranking ni los pesos.
+          {calPort == null ? "El ranking seleccionado carece de calibración disponible para estos ajustes. Las probabilidades son supuestos."
+            : "Las dos cifras usan los mismos pesos. El modelo anualiza la media final y la calibración anualiza la mediana de una simulación con distribuciones de EE. UU. por puesto en el ranking."}
+          {" "}Las frecuencias simuladas dependen de los supuestos y no garantizan rendimientos.
         </p>
 
         <h3>Asignación</h3>
@@ -159,6 +162,7 @@ export default function PrintReport({ D, meta, portfolio, settings, C, calC, cal
           {picks.map((p, j) => w[j] > 0.001 && (
             <div key={p.i} style={{ width: `${w[j] * 100}%`, background: PAL[j % PAL.length] }}>{w[j] > 0.07 ? `${D.ticker[p.i]} ${Math.round(w[j] * 100)}%` : ""}</div>
           ))}
+          {cash > 0.001 && <div style={{ width: 100 * cash + "%", background: "#64748b" }}>{cash > 0.12 ? "Efectivo" : ""}</div>}
         </div>
         <table className="pr-t pr-num">
           <thead><tr><th>Empresa</th><th>Peso</th><th>Monto</th><th>Ret. anual esp.</th><th>Ret. calibrado</th><th>Alcista</th><th>Base</th><th>Bajista</th><th>P(ruina)</th></tr></thead>
@@ -176,23 +180,27 @@ export default function PrintReport({ D, meta, portfolio, settings, C, calC, cal
                 <td>{pct0(p.probs.ruin)}</td>
               </tr>
             ))}
-            <tr className="pr-tot"><td>Portafolio</td><td>100%</td><td>{fmtUsd(cap)}</td><td className={tone(cagr)}>{fmtPct(cagr * 100)}</td><td className={tone(calPort)}>{calPort != null ? fmtPct(calPort * 100) : "—"}</td><td style={{ color: COL.bull }}>{fmtX(pathBull[pathBull.length - 1], 1)}</td><td style={{ color: COL.base }}>{fmtX(pathBase[pathBase.length - 1], 1)}</td><td style={{ color: COL.bear }}>{fmtX(pathBear[pathBear.length - 1], 1)}</td><td></td></tr>
+            {cash > 1e-6 && <tr>
+              <td>Efectivo</td><td>{(cash * 100).toFixed(1)}%</td><td>{fmtUsd(cap * cash)}</td><td>{fmtPct(RF_ANNUAL * 100)}</td>
+              <td>{calC ? fmtPct(RF_ANNUAL * 100) : "—"}</td>{[0, 1, 2].map(k => <td key={k}>{fmtX(Math.pow(1 + RF_ANNUAL, H), 1)}</td>)}<td>0%</td>
+            </tr>}
+            <tr className="pr-tot"><td>Portafolio</td><td>100%</td><td>{fmtUsd(cap)}</td><td className={tone(modelCagr)}>{fmtPct(modelCagr * 100)}</td><td className={tone(calPort)}>{calPort != null ? fmtPct(calPort * 100) : "—"}</td><td style={{ color: COL.bull }}>{fmtX(weightedModel("bull"), 1)}</td><td style={{ color: COL.base }}>{fmtX(weightedModel("base"), 1)}</td><td style={{ color: COL.bear }}>{fmtX(weightedModel("bear"), 1)}</td><td></td></tr>
           </tbody>
         </table>
-        <p className="pr-fine">Alcista / Base / Bajista: múltiplo del capital a {yrs(H)} en cada escenario. P(ruina): probabilidad de pérdida casi total (−90%) por quiebra, fraude, dilución masiva o dato erróneo. Retorno calibrado: retorno anual mediano que realizaron en el backtest de EE.UU. las acciones con un esperado similar.</p>
+        <p className="pr-fine">Los tres escenarios y el riesgo de ruina (−90%) provienen del modelo sin calibrar. La columna calibrada, si existe, muestra la mediana anualizada. El efectivo supone 3% anual.</p>
       </section>
 
       {/* ---------------- Trayectoria ---------------- */}
       <section className="pr-sheet">
         <h2>Valor del portafolio año por año</h2>
         <PrintPathChart H={H} series={[
-          { name: "Todo alcista", color: COL.bull, data: pathBull, dash: "5 3" },
-          { name: "Todo base", color: COL.base, data: pathBase, dash: "5 3" },
-          { name: "Todo bajista", color: COL.bear, data: pathBear, dash: "5 3" },
+          { name: lines[0], color: COL.bull, data: pathBull, dash: "5 3" },
+          { name: lines[1], color: COL.base, data: pathBase, dash: "5 3" },
+          { name: lines[2], color: COL.bear, data: pathBear, dash: "5 3" },
           { name: "Esperado", color: COL.exp, data: path, bold: true },
         ]} />
         <table className="pr-t pr-num">
-          <thead><tr><th>Año</th><th>Valor esperado</th><th>Múltiplo acumulado</th><th>Retorno del año</th><th>Todo alcista</th><th>Todo base</th><th>Todo bajista</th></tr></thead>
+          <thead><tr><th>Año</th><th>Valor esperado</th><th>Múltiplo acumulado</th><th>Cambio de la media</th>{lines.map(name => <th key={name}>{name}</th>)}</tr></thead>
           <tbody>
             <tr><td>Hoy</td><td>{fmtUsd(cap)}</td><td>1.00x</td><td></td><td>{fmtUsd(cap)}</td><td>{fmtUsd(cap)}</td><td>{fmtUsd(cap)}</td></tr>
             {path.map((v, t) => {
@@ -211,7 +219,8 @@ export default function PrintReport({ D, meta, portfolio, settings, C, calC, cal
             })}
           </tbody>
         </table>
-        <p className="pr-fine">"Todo alcista/base/bajista" supone que todas las empresas caen en el mismo escenario a la vez (correlación perfecta). La mediana, el rango 10–90% y las probabilidades del resumen sí modelan correlación entre empresas (ρ≈0.6 en la misma industria, ≈0.3 en el mismo sector, ≈0.15 con el resto); el valor esperado no depende de la correlación.</p>
+        <p className="pr-fine">{isCal ? "Cada horizonte usa su propia distribución por puesto en el ranking." : "Cada línea de escenario supone que todas las acciones siguen ese escenario a la vez."}
+          {" "}La distribución usa factores de riesgo con correlación supuesta de 0,60 en una misma industria, 0,30 en un mismo sector y 0,15 en otros casos. La matriz mensual histórica de la aplicación es descriptiva.</p>
       </section>
 
       {/* ---------------- Una página por empresa ---------------- */}
@@ -224,17 +233,17 @@ export default function PrintReport({ D, meta, portfolio, settings, C, calC, cal
         <h2>Metodología, limitaciones y aviso legal</h2>
         <h3>Cómo se construye</h3>
         <ol>
-          <li><b>Score ADN.</b> Cada empresa del universo (~49,000 acciones listadas) se ordena por percentil en cada métrica de la teoría elegida ("{preset.name}") y se combinan con sus pesos.</li>
-          <li><b>Escenarios.</b> Para cada empresa se proyectan tres escenarios a {yrs(H)} (alcista, base y bajista) a partir de crecimiento, márgenes y múltiplo de salida, con reversión a la media, más un escenario de ruina (−90%). Las probabilidades dependen del score y de la calidad de los datos.</li>
-          <li><b>Retorno esperado.</b> Es el promedio de los escenarios ponderado por sus probabilidades, mezclado con el retorno histórico del mercado (escepticismo) para no confiar ciegamente en el modelo.</li>
+          <li><b>Puntuación.</b> {adaptive ? "El modelo combina cinco enfoques por negocio y escenario. El múltiplo esperado, el riesgo de pérdida y la calidad de los datos determinan la puntuación." : "Se ponderan percentiles de las métricas de la teoría seleccionada."}</li>
+          <li><b>Escenarios.</b> Se proyecta el crecimiento, los márgenes y el múltiplo de salida a {yrs(H)} en escenarios alcista, base y bajista. Se añade un supuesto de pérdida del 90% por ruina.</li>
+          <li><b>Retorno esperado.</b> El modelo pondera los múltiplos de cada escenario por sus probabilidades. La distribución calibrada, cuando se selecciona, usa los resultados históricos por posición en el ranking.</li>
           <li><b>Pesos.</b> {wt.label}: {wt.desc}</li>
           <li><b>Distribución del portafolio.</b> 6,000 simulaciones de escenarios correlacionados entre empresas dan la mediana, el rango 10–90% y las probabilidades.</li>
-          <li><b>Calibración.</b> Un backtest sobre acciones de EE.UU. compara, por deciles, el retorno esperado del modelo con el realizado. Con una regresión isotónica se traduce el esperado de cada empresa a su retorno histórico mediano.</li>
+          <li><b>Calibración.</b> {calPort == null ? "Sin calibración compatible en este informe." : "Se simula la cartera con cuantiles por puesto en el ranking de EE. UU. a igual plazo."}</li>
         </ol>
         <h3>Limitaciones</h3>
         <ul>
           <li><b>Maldición del ganador:</b> elegir las mejores de miles de estimaciones con ruido sobreestima sistemáticamente el resultado. Estas cifras ordenan candidatos para investigar; no son una promesa.</li>
-          <li><b>Backtest solo de EE.UU. y con sesgo de supervivencia:</b> se calibró con NYSE/Nasdaq y solo con empresas que siguen cotizando hoy; las que quebraron o dejaron de cotizar no están, lo que infla los retornos realizados. Fuera de EE.UU. la calibración puede no aplicar.</li>
+          <li><b>Alcance histórico.</b> La muestra de EE. UU. puede omitir empresas que dejaron de cotizar y sobrestimar rendimientos. La extrapolación a otros mercados implica incertidumbre.</li>
           <li><b>Datos públicos con errores:</b> los datos pueden estar incompletos, desactualizados o mal reportados (monedas, adquisiciones, partidas extraordinarias). Revisa las alertas de calidad de datos de cada empresa.</li>
           <li><b>Señales cualitativas</b> (insiders, fundador, revisiones de analistas, short interest) solo existen con su valor de hoy y no están validadas en el backtest.</li>
           <li><b>No incluye</b> impuestos, comisiones, tipo de cambio, liquidez real ni el riesgo de no poder comprar ciertas bolsas desde tu bróker.</li>
@@ -247,7 +256,7 @@ export default function PrintReport({ D, meta, portfolio, settings, C, calC, cal
             <tr><th>Teoría</th><td>{preset.name}</td></tr>
             <tr><th>Horizonte</th><td>{yrs(H)}</td></tr>
             <tr><th>Empresas / ponderación</th><td>{picks.length} · {wt.label} · máx. {Math.round(settings.maxW * 100)}% por posición{settings.maxPerIndustry ? ` · máx. ${settings.maxPerIndustry} por industria` : ""}</td></tr>
-            {settings.params && <tr><th>Parámetros</th><td>Crec. terminal {settings.params.gT}% · P/E máx. de salida {settings.params.peCap} · escepticismo {Math.round((settings.params.shrink || 0) * 100)}% · persistencia base {settings.params.persistBase}</td></tr>}
+            {settings.params && <tr><th>Parámetros</th><td>{adaptive ? "Varían por empresa y escenario. Consúltalos en las fichas de la aplicación." : <>Crec. terminal {settings.params.gT}% · P/E máx. de salida {settings.params.peCap} · escepticismo {Math.round((settings.params.shrink || 0) * 100)}% · persistencia base {settings.params.persistBase}</>}</td></tr>}
             {settings.excluded?.length > 0 && <tr><th>Excluidas a mano</th><td>{settings.excluded.join(", ")}</td></tr>}
           </tbody>
         </table>

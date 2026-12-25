@@ -5,13 +5,16 @@
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { loadData } from "./load-node.mjs";
-import { runModel, passesFilters, DEFAULT_FILTERS, companyInputs } from "../src/engine.js";
-import { PRESETS, evaluate, buildWeights } from "../src/model.js";
+import { runModel, passesFilters, DEFAULT_FILTERS, detail } from "../src/engine.js";
+import { strategies as PRESETS } from "../src/adaptive.js";
+import { buildWeights } from "../src/model.js";
 import { calDist, rankPercentiles } from "../src/calcore.js";
 import { readFileSync } from "node:fs";
 import { BENCHMARKS, fetchCloses, fetchFx, rnd, sig, predictionsDir } from "./tv-prices.mjs";
 
 const root = new URL("../", import.meta.url);
+import {freeze} from "./ml/freeze.mjs";
+await freeze();
 const H = 5, TOP = 20, NPORT = 5;
 const now = new Date();
 const date = now.toISOString().slice(0, 10);
@@ -35,15 +38,15 @@ const theories = {};
 let universe = null;
 for (const [id, P] of Object.entries(PRESETS)) {
   if (id === "custom") continue;
-  const R = runModel(D, { weights: P.weights, params: P.params, horizon: H });
+  const R = runModel(D, { preset:id, weights: P.weights, params: P.params, horizon: H });
   const ranked = [];
   let passing = 0;
   for (let i = 0; i < D.n; i++) {
     if (!passesFilters(D, i, DEFAULT_FILTERS)) continue;
     passing++;
-    if (!Number.isNaN(R.cagr[i])) ranked.push(i);
+    if (!R.flagged[i] && Number.isFinite(R.cagr[i])) ranked.push(i);
   }
-  ranked.sort((a, b) => R.elog[b] - R.elog[a]);
+  ranked.sort((a,b)=>id==="adaptive" ? R.score[b]-R.score[a] : R.elog[b]-R.elog[a]);
   if (id === "adn") {
     const c = ranked.map((i) => R.cagr[i]).sort((a, b) => a - b);
     const med = c.length ? (c.length % 2 ? c[(c.length - 1) / 2] : (c[c.length / 2 - 1] + c[c.length / 2]) / 2) : null;
@@ -51,27 +54,35 @@ for (const [id, P] of Object.entries(PRESETS)) {
   }
   const topIdx = ranked.slice(0, TOP);
   const pct = CT ? rankPercentiles(D, R, passesFilters, DEFAULT_FILTERS) : null;
-  const calOf = (i) => { if (!CT || Number.isNaN(pct[i])) return {}; const c = calDist(CT, id, H, pct[i]); return c ? { calPct: rnd(pct[i]), calMedCagr: rnd(c.cagrMed), calP2x: rnd(c.p2x), calPLoss: rnd(c.pLoss) } : {}; };
-  const top = topIdx.map((i, k) => ({
+  const calOf = (i) => { if (!CT?.tables[id] || Number.isNaN(pct[i])) return {}; const c = calDist(CT, id, H, pct[i]); return c ? { calPct: rnd(pct[i]), calMedCagr: rnd(c.cagrMed), calP2x: rnd(c.p2x), calPLoss: rnd(c.pLoss) } : {}; };
+  const toRow = (i, k) => ({
     rank: k + 1, sym: D.sym[i], ticker: D.ticker[i], name: D.name[i], country: meta.countries[D.country[i]],
     industry: meta.industries[D.industry[i]], currency: core.cur[i] || null, price: D.cols.price?.[i] ?? null,
     mcap: D.cols.mcap[i] != null ? Math.round(D.cols.mcap[i]) : null,
     cagr: rnd(R.cagr[i]), E: rnd(R.E[i]), bull: rnd(R.bull[i]), base: rnd(R.base[i]), bear: rnd(R.bear[i]),
     score: rnd(R.score[i]), conf: rnd(R.conf[i]), kelly: rnd(R.kelly[i]), ...calOf(i),
-  }));
+  });
+  const top=topIdx.map(toRow);
   // Portafolio: top 5 evaluadas con trayectorias, pesos Kelly de portafolio con tope 40%
-  const picks = topIdx.slice(0, NPORT).map((i) => ({ i, ind: D.industry[i], sec: D.sector[i], ...evaluate(companyInputs(D, i, R.quality[i]), H, P.params, R.score[i], true), score: R.score[i] }));
-  const w = buildWeights(picks, "kelly", 0.4);
+  const perIndustry=new Map();
+  const selected=ranked.filter(i=>{
+    const n=perIndustry.get(D.industry[i])||0;
+    if(n>=2) return false;
+    perIndustry.set(D.industry[i],n+1);
+    return true;
+  }).slice(0,NPORT);
+  const extras=selected.filter(i=>!topIdx.includes(i)).map(i=>toRow(i,ranked.indexOf(i)));
+  const picks = selected.map((i) => ({ i, ind: D.industry[i], sec: D.sector[i], ...detail(D,i,{...P,horizon:H},R), score: R.score[i] }));
+  const w = buildWeights(picks, "kelly", 0.4, {cash:1.03**H});
   const portfolio = picks.map((p, j) => ({ sym: D.sym[p.i], weight: rnd(w[j]) }));
-  // Ajuste de redondeo para que los pesos sumen exactamente 1
+  // El efectivo queda separado de la primera posición.
   const s = portfolio.reduce((a, p) => a + p.weight, 0);
-  if (portfolio.length) portfolio[0].weight = rnd(portfolio[0].weight + (1 - s));
-  theories[id] = { name: P.name, top, portfolio };
+  theories[id] = { name: P.name, top, extras, portfolio, cash:rnd(Math.max(0,1-s)) };
   console.log(`${id}: ${ranked.length} con CAGR, top ${top.length}, portafolio ${portfolio.map((p) => p.sym).join(", ")}`);
 }
 
 // Precio de entrada = último cierre de TradingView al momento del snapshot (si falla, el del universo descargado)
-const syms = [...new Set(Object.values(theories).flatMap((t) => t.top.map((r) => r.sym)))];
+const syms = [...new Set(Object.values(theories).flatMap((t) => [...t.top,...t.extras].map((r) => r.sym)))];
 let live = {};
 try {
   live = await fetchCloses([...syms, ...BENCHMARKS.map((b) => b.sym)]);
@@ -79,7 +90,7 @@ try {
   console.warn(`⚠ No se pudieron obtener cierres actuales (${e.message}); se usan los precios del universo.`);
 }
 for (const t of Object.values(theories))
-  for (const r of t.top) {
+  for (const r of [...t.top,...t.extras]) {
     const l = live[r.sym];
     if (l) { r.price = l.close; if (l.currency) r.currency = l.currency; }
   }
@@ -90,7 +101,7 @@ for (const b of BENCHMARKS) {
   benchmarks[b.sym] = { label: b.label, close: l ? l.close : null, currency: l?.currency || "USD" };
 }
 
-const curs = [...new Set(["USD", ...Object.values(theories).flatMap((t) => t.top.map((r) => r.currency)), ...Object.values(benchmarks).map((b) => b.currency)])].filter(Boolean);
+const curs = [...new Set(["USD", ...Object.values(theories).flatMap((t) => [...t.top,...t.extras].map((r) => r.currency)), ...Object.values(benchmarks).map((b) => b.currency)])].filter(Boolean);
 let fx = { USD: 1 };
 try {
   const r = await fetchFx(curs);

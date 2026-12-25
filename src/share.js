@@ -1,11 +1,12 @@
 // Enlaces compartibles: el estado relevante viaja en el hash de la URL como
 // "#v1.<base64url(JSON)>". Solo se guarda lo que difiere de los valores por defecto
 // para que el link quede corto. Al abrirlo, se valida todo y lo desconocido se ignora.
-import { PRESETS, PARAM_INFO, WEIGHTING } from "./model.js";
+import { strategies as PRESETS } from "./adaptive.js";
+import { PARAM_INFO, WEIGHTING } from "./model.js";
 import { DEFAULT_FILTERS } from "./engine.js";
 
 export const PREFIX = "v1.";
-export const TABS = ["screener", "portfolio", "track", "backtest", "metrics", "method"];
+export const TABS = ["ideas","ml","screener", "portfolio", "track", "backtest", "metrics", "method"];
 export const MAX_COMPARE = 4;
 const RANK_BY = ["elog", "cagr", "kelly", "score"];
 
@@ -34,7 +35,7 @@ const strArr = (x, max = 500) => (Array.isArray(x) ? x.filter((v) => typeof v ==
 // defaults: defaultSettings() de App. extra: { tab, sym, cmp, cv }
 export function encodeState(settings, defaults, extra = {}) {
   const S = {};
-  if (settings.preset !== defaults.preset) S.p = settings.preset;
+  S.p = settings.preset; S.rb = settings.rankBy; S.dm = settings.distMode; S.mi = settings.maxPerIndustry;
   if (settings.preset === "custom") S.w = settings.weights;
   else if (!same(settings.weights, PRESETS[settings.preset]?.weights)) S.w = settings.weights;
   const baseP = PRESETS[settings.preset]?.params || {};
@@ -49,6 +50,8 @@ export function encodeState(settings, defaults, extra = {}) {
 
   const o = { S };
   if (extra.tab && extra.tab !== "screener") o.t = extra.tab;
+  if (extra.ml) o.ml=extra.ml;
+  if (extra.q) o.q = extra.q;
   if (extra.sym) o.s = extra.sym;
   if (extra.cmp?.length) o.k = extra.cmp;
   if (extra.cv) o.cv = 1;
@@ -78,7 +81,7 @@ export function applyShared(o, defaults, meta, D) {
   const out = { settings: null, tab: null, sym: null, cmp: [], cv: false };
   if (!isObj(o)) return out;
   const catIds = meta ? new Set(meta.catalog.map((m) => m.id)) : null;
-  const okId = (id) => typeof id === "string" && /^[a-z0-9_]{1,40}$/i.test(id) && (!catIds || catIds.has(id));
+  const okId = (id) => typeof id === "string" && !(id in Object.prototype) && /^[a-z0-9_]{1,40}$/i.test(id) && (!catIds || catIds.has(id));
   const symSet = D ? new Set(D.sym) : null;
   const okSym = (s) => typeof s === "string" && s.length <= 60 && (!symSet || symSet.has(s));
 
@@ -86,7 +89,10 @@ export function applyShared(o, defaults, meta, D) {
     try {
       const S = o.S;
       const s = { ...defaults, filters: { ...DEFAULT_FILTERS } };
-      if (typeof S.p === "string" && PRESETS[S.p]) s.preset = S.p;
+      s.preset = typeof S.p === "string" && Object.hasOwn(PRESETS,S.p) ? S.p : "adn";
+      s.maxPerIndustry = 0;
+      s.rankBy = s.preset==="adaptive"?"score":"elog";
+      if(["cal","model"].includes(S.dm)) s.distMode=S.dm;
       const P = PRESETS[s.preset];
       s.weights = { ...P.weights };
       s.params = { ...P.params };
@@ -97,9 +103,11 @@ export function applyShared(o, defaults, meta, D) {
       }
       if (isObj(S.pa)) {
         for (const [k, v] of Object.entries(S.pa)) {
-          const info = PARAM_INFO[k];
+          // solo claves propias: "__proto__" en un link no debe llegar a una asignación
+          if (!Object.hasOwn(s.params, k) && !Object.hasOwn(PARAM_INFO, k)) continue;
+          const info = Object.hasOwn(PARAM_INFO, k) ? PARAM_INFO[k] : null;
           if (info && isNum(v)) s.params[k] = clamp(v, info.min, info.max);
-          else if (k in s.params && typeof v === typeof s.params[k]) s.params[k] = v; // supuestos sin rango definido
+          else if (!info && typeof v === "boolean" && typeof s.params[k] === "boolean") s.params[k] = v; // supuestos sin rango definido
         }
       }
       if (isNum(S.h)) s.horizon = clamp(Math.round(S.h * 2) / 2, 0.5, 20);

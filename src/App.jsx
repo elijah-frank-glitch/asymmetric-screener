@@ -1,33 +1,41 @@
-import React, { useEffect, useMemo, useRef, useState, useCallback } from "react";
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState, useCallback } from "react";
 import { loadData, ensureMetrics } from "./data.js";
-import { runModel, passesFilters, DEFAULT_FILTERS, companyInputs } from "./engine.js";
-import { PRESETS, evaluate, buildWeights, portfolioDistribution } from "./model.js";
+import { CORE_IDS, runModel, passesFilters, DEFAULT_FILTERS, detail } from "./engine.js";
+import { strategies as PRESETS } from "./adaptive.js";
+import { buildWeights, portfolioDistribution } from "./model.js";
+import {defaultsML,validML} from "./ml/research.js";
+import Ideas from "./components/Ideas.jsx";
+import TopSearch from "./components/TopSearch.jsx";
+import { MAX_QUERY } from "./search/parse.js";
 import Sidebar from "./components/Sidebar.jsx";
 import Screener from "./components/Screener.jsx";
-import Detail from "./components/Detail.jsx";
-import Portfolio from "./components/Portfolio.jsx";
-import Metrics from "./components/Metrics.jsx";
-import Method from "./components/Method.jsx";
-import Track from "./components/Track.jsx";
-import Backtest from "./components/Backtest.jsx";
-import Compare from "./components/Compare.jsx";
 import { encodeState, decodeHash, applyShared, shareUrl, shareLink, MAX_COMPARE } from "./share.js";
 import { saveCustomModel } from "./customModel.js";
 import { useCalTables, calDist, calKelly, calOutcomes, theoryOf, RF_ANNUAL } from "./calibration.js";
 
-const STORE = "asymmetric-settings-v3";
+// Las vistas pesadas se descargan al abrirlas
+const MLResearch = lazy(() => import("./components/MLResearch.jsx"));
+const Detail = lazy(() => import("./components/Detail.jsx"));
+const Portfolio = lazy(() => import("./components/Portfolio.jsx"));
+const Metrics = lazy(() => import("./components/Metrics.jsx"));
+const Method = lazy(() => import("./components/Method.jsx"));
+const Track = lazy(() => import("./components/Track.jsx"));
+const Backtest = lazy(() => import("./components/Backtest.jsx"));
+const Compare = lazy(() => import("./components/Compare.jsx"));
+
+const STORE = "asymmetric-settings-v4";
 const defaultSettings = () => ({
-  preset: "adn",
-  weights: { ...PRESETS.adn.weights },
-  params: { ...PRESETS.adn.params },
+  preset: "adaptive",
+  weights: {},
+  params: { ...PRESETS.adaptive.params },
   horizon: 5,
   nPicks: 5,
   weighting: "kelly",
   distMode: "cal", // "cal" = distribución histórica calibrada · "model" = escenarios del modelo
   maxW: 0.4,
-  rankBy: "elog",
+  rankBy: "score",
   capital: 10000,
-  maxPerIndustry: 0,
+  maxPerIndustry: 2,
   excluded: [],
   columns: ["rev_g", "gm", "fcf_yield"],
   filters: { ...DEFAULT_FILTERS },
@@ -57,10 +65,15 @@ export default function App() {
   const [progress, setProgress] = useState(0);
   const [err, setErr] = useState(null);
   const [settings, setSettings] = useState(loadSettings);
-  const [R, setR] = useState(null);
+  const [computed, setR] = useState(null);
+  const R = computed?.model?.params === settings.params && computed.model.horizon === settings.horizon && computed.model.weights === settings.weights ? computed : null;
   const [busy, setBusy] = useState(false);
   const [dataVer, setDataVer] = useState(0);
-  const [tab, setTab] = useState("screener");
+  const [tab, setTab] = useState("ideas");
+  const [ideaQuery, setIdeaQuery] = useState("");
+  const openIdea = useCallback((q) => { setIdeaQuery(q); setTab("ideas"); setSel(null); }, []);
+  const [mlState,setMlState]=useState(defaultsML);
+  const patchML=useCallback(p=>setMlState(s=>validML({...s,...p})),[]);
   const [sel, setSel] = useState(null);
   const [sort, setSort] = useState({ key: "rank", dir: -1 });
   const [sideOpen, setSideOpen] = useState(false);
@@ -76,6 +89,8 @@ export default function App() {
     const r = applyShared(o, defaultSettings(), meta, D);
     if (r.settings) setSettings(r.settings);
     if (r.tab) setTab(r.tab);
+    if (r.tab==="ml")setMlState(validML(o.ml));
+    if (r.tab === "ideas" && typeof o.q === "string") setIdeaQuery(o.q.slice(0, MAX_QUERY));
     if (r.cmp.length) setCmp(r.cmp);
     setCmpOpen(r.cv);
     setSel(r.sym ? D.sym.indexOf(r.sym) : null);
@@ -105,11 +120,11 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToast(null), 2200);
   }, []);
   const doShare = useCallback(async (extra = {}, title = "Asymmetric · screener de multibaggers") => {
-    const url = shareUrl(encodeState(settings, defaultSettings(), { tab, cmp, ...extra }));
+    const url = shareUrl(encodeState(settings, defaultSettings(), { tab, cmp, ml:tab==='ml'?mlState:null, q:tab==='ideas'?ideaQuery:null, ...extra }));
     const r = await shareLink(url, title);
     if (r === "copied") showToast("Link copiado");
     else if (r === "failed") window.prompt("Copia este link:", url);
-  }, [settings, tab, cmp, showToast]);
+  }, [settings, tab, cmp, mlState, ideaQuery, showToast]);
   const toggleCmp = useCallback((sym) => {
     setCmp((c) => {
       if (c.includes(sym)) return c.filter((x) => x !== sym);
@@ -128,23 +143,43 @@ export default function App() {
   }, [settings.weights, settings.columns, settings.filters.ranges]);
   useEffect(() => {
     if (!D) return;
-    ensureMetrics(D, neededMetrics).then((changed) => { if (changed) setDataVer((v) => v + 1); });
+    ensureMetrics(D, neededMetrics).then((changed) => { if (changed) setDataVer((v) => v + 1); }).catch(()=>showToast("No se pudo cargar una métrica. Reintenta la selección."));
   }, [D, neededMetrics]);
 
-  // correr el modelo (diferido para no congelar la UI mientras se arrastra un control)
-  const timer = useRef(null);
-  useEffect(() => {
-    if (!D) return;
+  // Mantener el navegador disponible mientras cambian los pesos y el horizonte.
+  const worker=useRef(null), generation=useRef(0);
+  useEffect(()=>{
+    if(!D || typeof Worker==="undefined") return;
+    try { worker.current=new Worker(new URL("./model.worker.js",import.meta.url),{type:"module"}); }
+    catch { worker.current=null; }
+    return ()=>worker.current?.terminate();
+  },[D]);
+  const inputsReady = !!D && Object.keys(settings.weights).every(k=>!settings.weights[k] || D.cols[k]);
+  useEffect(()=>{
+    if(!D || !inputsReady) return;
+    const version=++generation.current;
     setBusy(true);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      const t0 = performance.now();
-      const res = runModel(D, { weights: settings.weights, params: settings.params, horizon: settings.horizon });
-      res.ms = performance.now() - t0;
-      setR(res);
-      setBusy(false);
-    }, 120);
-  }, [D, dataVer, settings.weights, settings.params, settings.horizon]);
+    const model={preset:settings.preset,weights:settings.weights,params:settings.params,horizon:settings.horizon};
+    const accept=result=>{ if(generation.current===version){setR({...result,model});setBusy(false);} };
+    const fallback=()=>{
+      worker.current?.terminate();
+      worker.current=null;
+      const started=performance.now();
+      const result=runModel(D,model);
+      result.ms=performance.now()-started;
+      accept(result);
+    };
+    const timer=setTimeout(()=>{
+      const w=worker.current;
+      if(!w) return fallback();
+      const extra=Object.fromEntries(Object.keys(model.weights).filter(k=>!CORE_IDS.includes(k)).map(k=>[k,D.cols[k]]));
+      w.onmessage=({data})=>{ if(data.version===version) accept(data.result); };
+      w.onerror=fallback;
+      w.postMessage({D:w.sent?null:{...D,cols:Object.fromEntries(CORE_IDS.map(k=>[k,D.cols[k]]))},extra,settings:model,version});
+      w.sent=true;
+    },150);
+    return ()=>clearTimeout(timer);
+  },[D,inputsReady,settings.preset,settings.weights,settings.params,settings.horizon]);
 
   // universo filtrado y ordenado por la métrica de ranking
   const rankKey = settings.rankBy;
@@ -161,7 +196,7 @@ export default function App() {
     if (!D || !R) return [];
     const F = { ...settings.filters, search: "" };
     const idx = [];
-    for (let i = 0; i < D.n; i++) if (passesFilters(D, i, F)) idx.push(i);
+    for (let i = 0; i < D.n; i++) if (passesFilters(D, i, F) && !R.flagged[i] && Number.isFinite(R.E[i])) idx.push(i);
     idx.sort((a, b) => {
       const va = rankVal(a), vb = rankVal(b);
       const na = Number.isNaN(va), nb = Number.isNaN(vb);
@@ -172,6 +207,13 @@ export default function App() {
   }, [D, R, settings.filters.mcapMin, settings.filters.mcapMax, settings.filters.liqMin, settings.filters.requireRevenue, settings.filters.commonOnly,
     settings.filters.confMin, settings.filters.accessibleOnly, settings.filters.sectors, settings.filters.countries, settings.filters.exchanges,
     settings.filters.excludeIndustries, settings.filters.ranges, rankVal, dataVer]);
+  const held=useMemo(()=>{
+    if(!D || !R) return [];
+    const F={...settings.filters,search:""};
+    const rows=[];
+    for(let i=0;i<D.n;i++) if(R.flagged[i] && passesFilters(D,i,F)) rows.push(i);
+    return rows.sort((a,b)=>D.cols.mcap[b]-D.cols.mcap[a]);
+  },[D,R,settings.filters,dataVer]);
   // lo que se ve en la tabla: el ranking filtrado por el buscador, más (al final) las coincidencias que NO pasan tus filtros
   const searchQ = (settings.filters.search || "").trim().toLowerCase();
   const shown = useMemo(() => {
@@ -191,7 +233,8 @@ export default function App() {
   const cal = useMemo(() => {
     if (!CT || !R || !D) return null;
     const theory = theoryOf(settings), H = settings.horizon;
-    if (!CT.tables[theory] && !CT.tables.adn) return null;
+    if (!theory || !CT.tables[theory] || !CT.horizons.includes(H)) return null;
+    if (Object.keys(PRESETS[theory].params).some(k=>settings.params[k]!==PRESETS[theory].params[k]) || settings.params.inflAdj===false) return null;
     const ref = [];
     for (let i = 0; i < D.n; i++) if (!Number.isNaN(R.elog[i]) && passesFilters(D, i, DEFAULT_FILTERS)) ref.push(R.elog[i]);
     ref.sort((a, b) => a - b);
@@ -211,7 +254,7 @@ export default function App() {
     }
     const distAt = (p, h = H) => calDist(CT, theory, h, p);
     return { CT, theory, H, N, pct, med, mean, pLoss, p2x, p5x, p10x, kelly, distAt, distOf: (i) => (Number.isNaN(pct[i]) ? null : distAt(pct[i])), universe: grid[Math.round(0.5 * (G - 1))] };
-  }, [CT, R, D, settings.preset, settings.horizon]);
+  }, [CT, R, D, settings.preset, settings.horizon, settings.params]);
 
   const rankPos = useMemo(() => { const m = new Int32Array(D ? D.n : 0).fill(-1); ranked.forEach((i, k) => (m[i] = k)); return m; }, [ranked, D]);
 
@@ -230,12 +273,13 @@ export default function App() {
         if ((perInd[k] || 0) >= settings.maxPerIndustry) continue;
         perInd[k] = (perInd[k] || 0) + 1;
       }
-      const ev = evaluate(companyInputs(D, i, R.quality[i]), settings.horizon, settings.params, R.score[i], true);
+      const ev = detail(D, i, settings, R);
       if (!ev) continue;
       const cd = cal ? cal.distOf(i) : null;
       picks.push({ i, ind: D.industry[i], sec: D.sector[i], ...ev, modelOutcomes: ev.outcomes, score: R.score[i], cal: cd, calKelly: cd ? calKelly(cd, settings.horizon) : NaN,
         outcomes: useCal && cd ? calOutcomes(cd) : ev.outcomes });
     }
+    if (!picks.length) return null;
     const H = settings.horizon;
     const rfAt = (t) => Math.pow(1 + RF_ANNUAL, t);
     const w = buildWeights(picks, settings.weighting, settings.maxW, { cash: rfAt(H) });
@@ -247,6 +291,7 @@ export default function App() {
       // año por año con la distribución calibrada a ese horizonte (media, mediana y percentiles 10/90 del portafolio)
       const yr = Array.from({ length: steps }, (_, t) => {
         const h = Math.min(t + 1, H);
+        if(h === H) return dist;
         const pk = picks.map((p) => ({ ...p, outcomes: calOutcomes(cal.distAt(cal.pct[p.i], h)) }));
         return portfolioDistribution(pk, w, 3000, undefined, rfAt(h));
       });
@@ -289,27 +334,31 @@ export default function App() {
           </div>
         </div>
         <nav className="tabs">
-          {[["screener", "Screener"], ["portfolio", `Portafolio (${settings.nPicks})`], ["track", "Track record"], ["backtest", "Backtest"],["metrics", "Métricas y modelo"], ["method", "Metodología"]].map(([k, l]) => (
-            <button key={k} className={tab === k ? "on" : ""} onClick={() => setTab(k)}>{l}</button>
+          {[["ideas","Buscar ideas"],["ml","Probabilidades"],["screener", "Screener"], ["portfolio", `Portafolio (${portfolio?.picks.length ?? 0})`], ["track", "Track record"], ["backtest", "Backtest"],["metrics", "Métricas y modelo"], ["method", "Metodología"]].map(([k, l]) => (
+            <button key={k} className={tab === k ? "on" : ""} onClick={() => {setTab(k); setSideOpen(false);}}>{l}</button>
           ))}
         </nav>
-        <button className="btn small mobile-toggle" onClick={() => setSideOpen((o) => !o)}>⚙ Ajustes</button>
+        {["screener","portfolio"].includes(tab)&&<button className="btn small mobile-toggle" onClick={() => setSideOpen((o) => !o)}>⚙ Ajustes</button>}
         <div className="spacer" />
+        <TopSearch D={D} meta={meta} onOpen={setSel} onIdea={openIdea} />
         <div className="stat">
           <div><b>{D.n.toLocaleString("es")}</b> acciones · <b>{meta.countries.length}</b> países · <b>{meta.exchanges.length}</b> bolsas</div>
           <div>Datos al {fetched.toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" })} · {busy ? <span className="calc">calculando…</span> : <>modelo en {Math.round(R?.ms || 0)} ms</>}</div>
         </div>
         <button className="btn small" onClick={() => doShare()} title="Copiar un link con tus ajustes actuales">🔗 Compartir</button>
-        <a className="btn small" href="/Universo_Global_Multibagger.xlsx" download>⬇ Excel</a>
+        <a className="btn small" href="/Universo_Global_Multibagger.xlsx" title="Exportación del modelo clásico ADN a 5 años" download>Excel ADN</a>
       </header>
 
+      <Suspense fallback={<main className="main"><div className="loading">Cargando…</div></main>}>
+      {tab === "ideas" && <Ideas D={D} meta={meta} R={R} query={ideaQuery} setQuery={setIdeaQuery} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} openTab={setTab} />}
+      {tab==="ml"&&<MLResearch D={D} meta={meta} state={mlState} patch={patchML} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length>=MAX_COMPARE}/>}
       {tab === "screener" && (
-        <div className="layout">
+        <div className="layout screener-layout">
           <aside className={`side ${sideOpen ? "open" : ""}`}>
             <Sidebar D={D} meta={meta} settings={settings} update={update} />
           </aside>
           <main className="main">
-            <Screener D={D} meta={meta} R={R} ranked={shown.list} total={ranked.length} outside={shown.outside} rankPos={rankPos} settings={settings} update={update} sel={sel} setSel={setSel}
+            <Screener D={D} meta={meta} R={R} ranked={shown.list} held={held} universe={ranked} total={ranked.length} outside={shown.outside} rankPos={rankPos} settings={settings} update={update} sel={sel} setSel={setSel}
               sort={sort} setSort={setSort} rankVal={rankVal} pickSet={pickSet} busy={busy} dataVer={dataVer} cal={cal}
               cmpSet={cmpSet} toggleCmp={toggleCmp} cmpFull={cmp.length >= MAX_COMPARE} />
           </main>
@@ -329,11 +378,13 @@ export default function App() {
       {tab === "backtest" && <main className="main"><Backtest /></main>}
       {tab === "metrics" && <main className="main"><Metrics D={D} meta={meta} settings={settings} update={update} /></main>}
       {tab === "method" && <main className="main"><Method meta={meta} settings={settings} /></main>}
+      </Suspense>
+      <Suspense fallback={null}>
 
       {sel != null && R && (
         <>
           <div className="overlay" onClick={() => setSel(null)} />
-          <Detail D={D} meta={meta} R={R} i={sel} settings={settings} cal={cal} rank={rankPos[sel]} total={ranked.length} onClose={() => setSel(null)}
+          <Detail mlState={tab==="ml"?mlState:null} key={D.sym[sel]} onOpen={setSel} D={D} meta={meta} R={R} i={sel} settings={settings} cal={cal} rank={rankPos[sel]} total={ranked.length} onClose={() => setSel(null)}
             inPortfolio={pickSet.has(sel)} update={update}
             inCompare={cmpSet.has(D.sym[sel])} cmpFull={cmp.length >= MAX_COMPARE} onCompare={() => toggleCmp(D.sym[sel])}
             onShare={() => doShare({ sym: D.sym[sel] }, `${D.name[sel]} · Asymmetric`)} />
@@ -357,6 +408,7 @@ export default function App() {
           onOpen={(i) => { setCmpOpen(false); setSel(i); }}
           onShare={() => doShare({ cv: true }, "Comparación · Asymmetric")} />
       )}
+      </Suspense>
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );

@@ -13,7 +13,7 @@ const isNum = (x) => typeof x === "number" && Number.isFinite(x);
 // ---------------------------------------------------------------------------
 export const PRESETS = {
   adn: {
-    name: "ADN Multibagger (default)",
+    name: "ADN Multibagger",
     short: "ADN",
     desc:
       "Combina lo que tenían en común las grandes apuestas antes de explotar (NVDA 2016, MNST 2003, MU 2016, AAPL 2003, SMCI 2022, CELH 2020): tamaño pequeño, flujo de caja libre barato, crecimiento acelerando, margen bruto alto, ROIC alto, I+D, balance limpio y precio cerca de mínimos. Pesos basados en Yartseva (2025) y Mayer (100 Baggers, 2015).",
@@ -143,7 +143,7 @@ export function computeScores(n, factorRanks, weights) {
 // c: objeto con campos de la empresa (porcentajes como en TradingView, p.ej. 21.5)
 // Devuelve el múltiplo de precio (valor final / valor hoy) para cada año 1..H
 // ---------------------------------------------------------------------------
-function projectScenario(c, H, P, sc) {
+export function projectScenario(c, H, P, sc) {
   const rev0 = c.revenue;
   const mcap = c.mcap;
   if (!(rev0 > 0) || !(mcap > 0)) return null;
@@ -164,6 +164,15 @@ function projectScenario(c, H, P, sc) {
   if (gObs > 0.3) gObs = 0.3 + (gObs - 0.3) * 0.35;
   let g0 = clamp(gObs, -0.3, c.fin ? 0.25 : 0.6);
 
+  // Evita extrapolar sin límite la recuperación desde una base deprimida.
+  if (P.adaptive && parts.length>=3) {
+    const ordered=parts.map(p=>p[0]).sort((a,b)=>a-b);
+    const mid=Math.floor(ordered.length/2);
+    const median=(ordered[mid]+ordered[ordered.length-1-mid])/200;
+    g0=clamp(g0,median-.12,median+.12);
+    g0=clamp(g0,-.3,.45);
+  }
+  if (P.adaptive && c.cyc && isNum(c.rev_g)) g0 = Math.min(g0, Math.max(0,c.rev_g/100)+.05);
   const gT = P.gT / 100;
   let phi = clamp(P.persistBase + P.persistQual * c.quality, 0.2, 0.95);
 
@@ -178,6 +187,10 @@ function projectScenario(c, H, P, sc) {
   // Utilidad neta muy por encima de la operativa = partidas no recurrentes (venta de activos, revaluaciones,
   // participación en asociadas). Se proyecta desde el margen operativo después de impuestos.
   if (isNum(c.om) && nm0 > c.om / 100 + 0.1) nm0 = Math.max(0, (c.om / 100) * 0.78);
+  if (P.adaptive && P.fragile>.4 && nm0>0 && isNum(c.fcf_m)) {
+    const cashMargin=Math.max(0,c.fcf_m/100);
+    nm0 -= P.fragile*Math.max(0,nm0-cashMargin)*.5;
+  }
   const ind = isNum(c.ind_nm) ? c.ind_nm / 100 : 0.07;
   let mT = Math.max(ind, gm != null ? 0.22 * gm : ind);
   mT = clamp(mT, 0.02, 0.35);
@@ -192,6 +205,13 @@ function projectScenario(c, H, P, sc) {
     mT = Math.min(mT, ind) * (gm != null && gm >= 0.4 ? 1 : 0.5);
     if (g0 <= 0) mT = Math.min(mT, 0.02);
   }
+  if(P.adaptive && c.cyc) {
+    // Los precios de materias primas pueden inflar simultáneamente ventas y margen.
+    // Normalizar ambas evita capitalizar una fase alta como crecimiento perpetuo.
+    mT=Math.min(mT,Math.max(.02,ind));
+    g0=Math.min(g0,Math.max(gT,.08));
+    phi=Math.min(phi,.6);
+  }
   let speed = P.marginSpeed * (c.cyc && nm0 > mT ? 1.6 : 1);
 
   // 3) Dilución anual
@@ -202,6 +222,7 @@ function projectScenario(c, H, P, sc) {
   // Validada en el backtest EE.UU. (variante dilBlend): mejora IC y calibración en TRAIN y TEST.
   if (isNum(c.shares_g3)) dil = 0.5 * dil + 0.5 * clamp(c.shares_g3, -6, 25) / 100;
 
+  if (P.adaptive && !isNum(c.shares_g3) && c.buyback< -5) dil += .03*P.fragile;
   // 4) Múltiplo de salida
   let peCap = P.peCap;
 
@@ -230,6 +251,12 @@ function projectScenario(c, H, P, sc) {
   //   · valuación por P/E (utilidad neta, ya después de intereses): la deuda ya está descontada en la utilidad, así que
   //     no se resta otra vez; la caja excedente se suma al 50% (sus intereses ya están en parte dentro de la utilidad).
   //   · valuación por ventas (empresa en pérdidas): P/S valora la empresa completa → Equity = valor − deuda + caja.
+  if (P.adaptive && sc==="bear") {
+    // Compresión de rentabilidad, sin contar una reversión favorable como estrés.
+    g0=Math.min(g0,-.02*P.bearScale);
+    mT=Math.min(mT,nm0*(nm0>0?.65:1)-P.fragile*.035);
+    speed=Math.max(speed,.4);
+  }
   const netCash = c.interm ? 0 : isNum(c.net_cash) ? c.net_cash : 0;
   const divY = isNum(c.div_yield) ? clamp(c.div_yield, 0, 15) / 100 : 0;
   const path = [];
@@ -239,7 +266,7 @@ function projectScenario(c, H, P, sc) {
     const frac = t > H ? H - (t - 1) : 1; // año parcial
     g = gT + (g - gT) * phi;
     rev *= Math.pow(1 + g, frac);
-    nm = nm + (mT - nm) * (1 - Math.pow(1 - speed, frac));
+    nm = nm + (mT - nm) * (1 - Math.pow(Math.max(0, 1 - speed), frac));
     shares *= Math.pow(1 + dil, frac);
     cumDiv += divY * frac;
     const ni = rev * nm;
@@ -253,6 +280,12 @@ function projectScenario(c, H, P, sc) {
       if (sc === "bear") pe = Math.min(pe, clamp(c.pe, 3, 80) * 0.85);
       else if (a > 0) pe = Math.exp((1 - a) * Math.log(pe) + a * Math.log(clamp(c.pe, 3, 80)));
     }
+    if (P.adaptive) {
+      if(c.cyc && c.pe>0) pe=Math.min(pe,c.pe*(sc==="bull"?1.5:1.1));
+      const implied=nm0>0?mcap/(rev0*nm0):null;
+      if (!(c.pe>0) && implied>0) pe=Math.min(pe,implied*(sc==="bear"?.8:sc==="bull"?2:1.4));
+      pe=Math.min(pe,peCap)*(1-P.fragile*(sc==="bear"?.55:.2));
+    }
     let equity;
     if (ni > 0) equity = ni * pe + (P.netCashPE === "full" ? netCash : 0.5 * Math.max(netCash, 0));
     else {
@@ -261,6 +294,8 @@ function projectScenario(c, H, P, sc) {
       if (sc === "bear" && isNum(c.ps) && c.ps > 0) ps = Math.min(ps, c.ps * 0.7);
       equity = rev * ps + netCash;
     }
+    // Con pérdidas no se concede una revalorización automática por ventas.
+    if(P.adaptive && ni<=0) equity=Math.min(equity,mcap*shares*(sc==="bear"?.55:1));
     let mult = Math.max(0.02, equity / mcap / shares) + cumDiv;
     // (a) El precio converge al valor fundamental de forma gradual (vida media ≈ 2 años), no de golpe.
     // (b) Encogimiento bayesiano hacia el retorno de mercado (8% anual): los modelos exageran la dispersión.
@@ -268,6 +303,12 @@ function projectScenario(c, H, P, sc) {
     const lam = 1 - Math.pow(1 - (P.convSpeed ?? 0.3), yrs);
     const s = P.shrink ?? 0.25;
     const wModel = lam * (1 - s);
+    // No convertir un quebranto en una ganancia al mezclarlo con el mercado.
+    if(P.adaptive && sc==="bear") {
+      mult=Math.min(mult,Math.exp(-(.04+.18*P.fragile)*P.bearScale*yrs));
+      path.push(mult);
+      continue;
+    }
     mult = Math.exp(wModel * Math.log(mult) + (1 - wModel) * Math.log(Math.pow(1.08, yrs)));
     path.push(mult);
   }
@@ -318,7 +359,10 @@ export function evaluate(c, H, P, score, withPaths = false) {
   if (!base) return null;
   const bull = projectScenario(c, H, P, "bull");
   const bear = projectScenario(c, H, P, "bear");
-  const pr = scenarioProbs(score, ruinProb(c, H));
+  return summarizeScenarios({ base, bull, bear }, H, scenarioProbs(score, ruinProb(c, H)), withPaths);
+}
+
+export function summarizeScenarios({ base, bull, bear }, H, pr, withPaths = false) {
   const last = (a) => a[a.length - 1];
   const expPath = base.map((_, t) => pr.bull * bull[t] + pr.base * base[t] + pr.bear * bear[t] + pr.ruin * RUIN_MULT);
   const E = last(expPath);
@@ -346,10 +390,10 @@ export function evaluate(c, H, P, score, withPaths = false) {
 // ---------------------------------------------------------------------------
 export const WEIGHTING = {
   kelly: { label: "Kelly (puede dejar efectivo)", desc: "Pesos que maximizan el crecimiento geométrico esperado (E[ln riqueza]) de la canasta, simulando 6,000 escenarios conjuntos con correlación entre empresas (ρ≈0.6 misma industria, ≈0.3 mismo sector, ≈0.15 mercado). Puede dejar parte en efectivo (3% anual) si las apuestas no compensan su riesgo. Sin apalancamiento." },
-  halfkelly: { label: "Medio Kelly (clásico)", desc: "La mitad de cada peso Kelly y el resto en efectivo. Sacrifica ~25% del crecimiento esperado a cambio de ~50% menos volatilidad, y protege contra el error de estimación de las probabilidades (que siempre existe)." },
-  invested: { label: "Kelly 100% invertido", desc: "Kelly de portafolio obligado a invertir todo en las acciones elegidas (sin efectivo). Es el reparto óptimo SI decides estar 100% en estas empresas." },
+  halfkelly: { label: "Medio Kelly (clásico)", desc: "La mitad de cada peso Kelly y el resto en efectivo. Reduce la exposición a errores en los supuestos del modelo." },
+  invested: { label: "Kelly con redistribución", desc: "Redistribuye hasta el límite por posición. Conserva el excedente en efectivo." },
   equal: { label: "Igual ponderado", desc: "1/N en cada empresa." },
-  conviction: { label: "Por convicción (score ADN)", desc: "Peso proporcional al score ADN Multibagger." },
+  conviction: { label: "Por puntuación", desc: "Peso proporcional a la puntuación del modelo, sujeto al límite." },
   return: { label: "Por retorno esperado", desc: "Peso proporcional al retorno esperado (CAGR)." },
 };
 
@@ -495,8 +539,9 @@ export function portfolioDistribution(picks, weights, samples = 6000, corr = DEF
 
 // picks: [{ outcomes, score, cagr, ind?, sec? }]. opts.corr opcional (por defecto DEFAULT_CORR).
 // opts.cash = múltiplo del efectivo al horizonte (p. ej. 1.03^H): activa Kelly con efectivo; los pesos pueden sumar < 1
-// y el resto queda en efectivo. Sin opts.cash, "kelly" y "halfkelly" se comportan como antes (100% invertido).
+// y el resto queda en efectivo. Si n × maxW < 1, cualquier método deja el faltante en efectivo.
 export function buildWeights(picks, method, maxW = 0.4, opts = {}) {
+  const cap = Math.min(1, Math.max(0, maxW));
   if (opts.cash && (method === "kelly" || method === "halfkelly")) {
     const n = picks.length;
     if (!n) return [];
@@ -504,7 +549,7 @@ export function buildWeights(picks, method, maxW = 0.4, opts = {}) {
     const k = kellyPortfolio([...picks, cashPick], 6000, 400, opts.corr || DEFAULT_CORR).slice(0, n);
     const f = method === "halfkelly" ? 0.5 : 1;
     // tope por posición: lo que excede va a efectivo (no se redistribuye para no concentrar riesgo)
-    return k.map((x) => Math.min(maxW, x * f));
+    return k.map((x) => Math.min(cap, x * f));
   }
   const n = picks.length;
   if (!n) return [];
@@ -520,15 +565,19 @@ export function buildWeights(picks, method, maxW = 0.4, opts = {}) {
     case "invested": raw = kellyPortfolio(picks, 6000, 400, corr); break;
     default: raw = kellyPortfolio(picks, 6000, 400, corr);
   }
-  // tope por posición con redistribución iterativa
-  const cap = Math.max(maxW, 1 / n);
-  let w = raw.slice();
-  for (let it = 0; it < 20; it++) {
-    const over = w.map((x) => x > cap + 1e-9);
-    if (!over.some(Boolean)) break;
-    const excess = w.reduce((s, x, i) => s + (over[i] ? x - cap : 0), 0);
-    const freeSum = w.reduce((s, x, i) => s + (over[i] ? 0 : x), 0);
-    w = w.map((x, i) => (over[i] ? cap : x + (freeSum > 0 ? (excess * x) / freeSum : excess / n)));
+  // Fijar cada posición que satura su límite y redistribuir sólo entre las libres.
+  // Nunca subir el límite para forzar el 100%. portfolioDistribution reconoce el efectivo.
+  if (cap * n <= 1) return raw.map(() => cap);
+  const w = Array(n).fill(0);
+  let free = raw.map((_, i) => i), budget = 1;
+  while (free.length) {
+    const sum = free.reduce((s, i) => s + raw[i], 0);
+    for (const i of free) w[i] = budget * (sum > 0 ? raw[i] / sum : 1 / free.length);
+    const over = free.filter(i => w[i] > cap);
+    if (!over.length) break;
+    free = free.filter(i => w[i] <= cap);
+    for (const i of over) w[i] = cap;
+    budget = Math.max(0, 1 - (n - free.length) * cap);
   }
   return w;
 }

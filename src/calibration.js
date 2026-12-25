@@ -44,7 +44,7 @@ export function buildCalibration(deciles) {
   return { map, xs, ys, min: ys[0], max: top, plateauFrom };
 }
 
-export const theoryOf = (settings) => (settings?.preset && settings.preset !== "custom" ? settings.preset : "adn");
+export const theoryOf = (settings) => (["adn","mayer","quality","disrupt","value"].includes(settings?.preset) ? settings.preset : null);
 
 // Hook: carga /backtest.json una sola vez (caché compartida con la pestaña Backtest) y devuelve
 // { cal, H, universe } para la teoría, o null si no hay backtest/calibración disponible.
@@ -56,7 +56,7 @@ export function useCalibration(theory) {
     if (calCache.has(theory)) { setState(calCache.get(theory)); return; }
     loadBacktest()
       .then((B) => {
-        const deciles = B?.calibration?.[theory] || B?.calibration?.adn;
+        const deciles = B?.calibration?.[theory];
         const cal = buildCalibration(deciles);
         const v = cal ? { cal, H: B.modelHorizon || 5, universe: B.universe || "EE.UU.", runAt: B.runAt } : null;
         calCache.set(theory, v);
@@ -65,7 +65,7 @@ export function useCalibration(theory) {
       .catch(() => { if (alive) setState(null); });
     return () => { alive = false; };
   }, [theory]);
-  return state;
+  return theory ? state : null;
 }
 
 // Calibración v2 (public/calibration.json): funciones puras en ./calcore.js; aquí solo la carga y el hook.

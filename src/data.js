@@ -17,7 +17,7 @@ async function cachedBytes(url, version, onProgress, total) {
       if (hit) { onProgress?.(0.99); return new Uint8Array(await hit.arrayBuffer()); }
     } catch {}
   }
-  const res = await fetch(url);
+  const res = await fetch(key);
   if (!res.ok) throw new Error(url + " HTTP " + res.status);
   let buf;
   if (res.body && res.body.getReader) {
@@ -50,6 +50,7 @@ export async function loadData(onProgress) {
   const file = "/data/" + (META.coreFile || "core.json");
   const bytes = await cachedBytes(file, META.builtAt, onProgress, META.coreBytes);
   const core = META.coreFile ? decodeCore(bytes) : JSON.parse(new TextDecoder().decode(bytes));
+  if(core.sym.length!==META.n||META.coreBytes&&bytes.length!==META.coreBytes)throw new Error("Cambió la versión de los datos. Actualiza la página.");
   onProgress?.(1);
   const dirs = Object.fromEntries(META.catalog.map((m) => [m.id, m.better || 1]));
   const D = {

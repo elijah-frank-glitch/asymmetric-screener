@@ -28,7 +28,7 @@ const gridK = grid ? grid.map((d) => calKelly(d, H)) : null;
 const calOf = (i) => (grid && !Number.isNaN(pct[i]) ? grid[Math.round(pct[i] * (G - 1))] : null);
 const kOf = (i) => (gridK && !Number.isNaN(pct[i]) ? gridK[Math.round(pct[i] * (G - 1))] : NaN);
 const ranked = [];
-for (let i = 0; i < D.n; i++) if (passesFilters(D, i, DEFAULT_FILTERS) && !Number.isNaN(R.cagr[i])) ranked.push(i);
+for (let i = 0; i < D.n; i++) if (passesFilters(D, i, DEFAULT_FILTERS) && !R.flagged[i] && !Number.isNaN(R.cagr[i])) ranked.push(i);
 ranked.sort((a, b) => R.elog[b] - R.elog[a]);
 const rankOf = new Int32Array(D.n).fill(-1);
 ranked.forEach((i, k) => (rankOf[i] = k + 1));
@@ -104,7 +104,7 @@ wm.columns = [
   { header: "ID", key: "id", width: 16 }, { header: "Métrica", key: "label", width: 38 }, { header: "Categoría", key: "cat", width: 22 },
   { header: "Unidad", key: "unit", width: 8 }, { header: "Dirección", key: "dir", width: 14 }, { header: "Qué mide", key: "desc", width: 90 },
   { header: "Fuente", key: "src", width: 40 }, { header: "Habilitada en el screener", key: "en", width: 14 },
-  { header: "Usada en el modelo default", key: "used", width: 14 }, { header: "Peso default (%)", key: "w", width: 12 },
+  { header: "Usada en ADN clásico", key: "used", width: 14 }, { header: "Peso ADN (%)", key: "w", width: 12 },
   { header: "Cobertura (empresas con dato)", key: "cov", width: 14 },
 ];
 wm.getRow(1).eachCell((c) => Object.assign(c, HEAD));
@@ -132,7 +132,7 @@ wsP.getRow(1).commit();
 wsP.addRow({ k: "Teoría", v: P.name, d: P.desc }).commit();
 wsP.addRow({ k: "Horizonte (años)", v: H, d: "En la web-app puede ser cualquier plazo de 0.5 a 20 años." }).commit();
 for (const [k, p] of Object.entries(PARAM_INFO)) wsP.addRow({ k: p.label, v: P.params[k], d: p.desc }).commit();
-wsP.addRow({ k: "Filtros default", v: "", d: "Cap. ≥ $100M, liquidez ≥ $100K/día, con ingresos, solo comunes, sin fondos, confianza de datos ≥ 50%." }).commit();
+wsP.addRow({ k: "Filtros ADN clásico", v: "", d: "Cap. ≥ $100M, liquidez ≥ $100K/día, con ingresos, solo comunes, sin fondos, integridad ≥ 50% y controles de revisión. No reproduce el ranking adaptativo." }).commit();
 wsP.addRow({ k: "Datos al", v: meta.fetchedAt.slice(0, 10), d: "Escáner público de TradingView (fundamentales en USD) + Yahoo Finance (descripciones, insiders, short interest, revisiones de EPS) + SEC EDGAR (dilución EE.UU.)." }).commit();
 wsP.commit();
 

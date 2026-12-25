@@ -1,3 +1,4 @@
+import CorrelationMatrix from "./CorrelationMatrix.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import { loadCompany } from "../data.js";
 import { detail } from "../engine.js";
@@ -43,7 +44,7 @@ export default function Compare({ D, meta, R, settings, syms, rankPos, total, on
     return () => { window.removeEventListener("keydown", k); document.body.style.overflow = prev; };
   }, [onClose]);
 
-  const evs = useMemo(() => idx.map((i) => detail(D, i, settings, R.score, R.quality)), [D, idx, settings, R]);
+  const evs = useMemo(() => idx.map((i) => detail(D, i, settings, R)), [D, idx, settings, R]);
 
   // Nombres únicos para la leyenda del gráfico (el mismo ticker puede cotizar en varias bolsas)
   const names = useMemo(() => {
@@ -57,7 +58,7 @@ export default function Compare({ D, meta, R, settings, syms, rankPos, total, on
     { l: "Escenario alcista", better: 1, vals: evs.map((e) => e?.bull), f: (x) => <span style={{ color: "var(--bull)" }}>{fmtX(x)}</span> },
     { l: "Escenario base", better: 1, vals: evs.map((e) => e?.base), f: (x) => <span style={{ color: "var(--base)" }}>{fmtX(x)}</span> },
     { l: "Escenario bajista", better: 1, vals: evs.map((e) => e?.bear), f: (x) => <span style={{ color: "var(--bear)" }}>{fmtX(x)}</span> },
-    { l: "Score ADN Multibagger", better: 1, vals: idx.map((i) => R.score[i] * 100), f: (x) => Math.round(x) },
+    { l: R.ctx ? "Score adaptativo" : "Score de factores", better: 1, vals: idx.map((i) => R.score[i] * 100), f: (x) => Math.round(x) },
     { l: "Integridad de datos", better: 1, vals: idx.map((i) => R.conf[i] * 100), f: (x) => `${Math.round(x)}%` },
     { l: "Kelly individual f*", better: 1, vals: evs.map((e) => (e ? e.kelly * 100 : NaN)), f: (x) => `${Math.round(x)}%` },
     { l: "Posición en el ranking", better: -1, vals: idx.map((i) => (rankPos[i] >= 0 ? rankPos[i] + 1 : NaN)), f: (x) => `#${x.toLocaleString("es")}`, hint: `de ${total.toLocaleString("es")}` },
@@ -104,6 +105,7 @@ export default function Compare({ D, meta, R, settings, syms, rankPos, total, on
                 <PathChart H={H} capital={settings.capital} height={200} series={series} />
               </div>
             )}
+            {idx.length>1 && <CorrelationMatrix D={D} picks={idx.map(i=>({i}))} historicalOnly />}
             <div className="cmpscroll">
               <table className="cmptable">
                 <thead>

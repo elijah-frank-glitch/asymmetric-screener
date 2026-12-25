@@ -4,7 +4,14 @@ public/data
 public/*.xlsx
 data/universe.json
 data/derived.json
+data/audit/
+data/backtest/raw/
+data/backtest/prices/
 data/*.log
 data/*.tmp
 .claude
 .env.local
+
+__pycache__/
+*.pyc
+.env*

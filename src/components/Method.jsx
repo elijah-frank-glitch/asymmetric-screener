@@ -20,85 +20,38 @@ export default function Method({ meta, settings }) {
     <div className="page">
       <div style={{ maxWidth: 1050 }}>
         <h2>Metodología</h2>
-        <p className="lead">
-          Asymmetric no busca la acción "más segura" ni la más parecida al índice. Busca <b>apuestas asimétricas</b>: empresas donde lo que puedes ganar si la tesis funciona es mucho
-          mayor que lo que pierdes si falla. Esa es la forma de las grandes apuestas históricas (NVIDIA, Monster, Micron, Apple), que en su momento no pasaban los filtros de riesgo y diversificación tradicionales.
-        </p>
-
-        <div className="box">
-          <h4>1 · Universo: todas las acciones del mundo</h4>
-          <div className="prose">
-            {meta.n.toLocaleString("es")} acciones con listado primario en {meta.exchanges.length} bolsas de {meta.countries.length} países, del escáner público de TradingView, que es la misma base que ves en su screener.
-            TradingView muestra ~56k "instrumentos" porque cuenta listados duplicados y recibos de depósito: cada empresa aparece aquí una sola vez, en su bolsa principal. Todas las cifras fundamentales vienen convertidas a USD.
-            Las descripciones de negocio salen de Yahoo Finance ({meta.descCoverage.toLocaleString("es")} empresas con descripción); "cómo gana dinero" se explica por el modelo de ingresos de cada una de las 130 industrias.
-            Los datos se actualizan automáticamente cada semana.
-          </div>
+        <p className="lead">El ranking ordena hipótesis de inversión. Cada empresa debe justificar el crecimiento de su valor por acción y resistir un escenario adverso. El múltiplo compara el capital al final del plazo con el capital de entrada.</p>
+        <div className="warnbox"><b>El score no indica la probabilidad de duplicar.</b> En Backtest se contrastan las selecciones históricas con el mercado y con el mismo motor sin aprendizaje. Una simulación con los supuestos de hoy no sustituye esa prueba.</div>
+        <div className="box prose">
+          <h4>1 · Universo y controles previos</h4>
+          Hay {meta.n.toLocaleString("es")} valores en {meta.exchanges.length} bolsas y {meta.countries.length} países, con corte al {new Date(meta.fetchedAt).toLocaleDateString("es")}. Las cifras fundamentales son de TradingView, con importes en USD y cotización en la moneda indicada. La señal de precio objetivo se restringe a cotizaciones USD.
+          <p>Los filtros iniciales exigen capitalización desde USD 100 millones, liquidez diaria desde USD 100.000, ventas, títulos comunes e integridad de al menos 50 puntos sobre 100. El indicador de integridad es una comprobación parcial de datos.</p>
+          <p>«En revisión» separa, entre otros casos, balances incompletos, beneficios extraordinarios, emisión de acciones, deuda con debilidad financiera y tasas de crecimiento extremas. Los intermediarios financieros necesitan otro modelo de capital. Una alerta no implica una quiebra. La búsqueda conserva las fichas para revisar los motivos.</p>
         </div>
-
-        <div className="box">
-          <h4>2 · Score ADN Multibagger (0–100)</h4>
-          <div className="prose">
-            Cada métrica se convierte en un percentil contra todo el universo (0 = peor, 100 = mejor, según si conviene alta o baja). El score es el promedio ponderado de esos percentiles.
-            Una métrica sin dato cuenta como percentil 35: la falta de información es una penalización. Pesos de la teoría por defecto:
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "2px 18px", marginTop: 8 }}>
-            {Object.entries(P.weights).sort((a, b) => b[1] - a[1]).map(([k, w]) => (
-              <div className="mrow" key={k}><span>{cat[k]?.label || k}</span><b>{Math.round((w / tot) * 100)}%</b></div>
-            ))}
-          </div>
-          <div className="prose" style={{ marginTop: 10 }}>
-            <b>De dónde salen.</b> Anna Yartseva (2025, <i>The Alchemy of Multibagger Stocks</i>, 464 acciones que se multiplicaron ≥10x entre 2009 y 2024) encontró que los predictores más fuertes fueron
-            el FCF yield alto y el book-to-market alto, en empresas pequeñas y rentables. También encontró que las empresas que inflan activos más rápido que su EBITDA tienen peor desempeño, y que los ganadores
-            tendían a comprarse cerca de sus mínimos de 12 meses. Chris Mayer (<i>100 Baggers</i>, 2015) mostró que el motor de largo plazo es reinvertir a ROIC alto durante muchos años, sumado a la expansión del múltiplo (los "dos motores").
-            La aceleración de ventas, el margen bruto y el I+D capturan la parte de <b>disrupción tecnológica</b> que aparece en todos los casos de abajo.
-          </div>
+        <div className="box prose">
+          <h4>2 · Qué aprende la combinación adaptativa</h4>
+          <ol>
+            <li>Cada teoría puntúa los factores disponibles por percentiles. Los empates comparten puesto. Los datos ausentes reciben el percentil 35 y reducen la cobertura.</li>
+            <li>Se agrupan las empresas por presión financiera, expansión, rentabilidad o transición. Para cada grupo se mide la correlación de rangos de Spearman entre la señal de cada teoría y el retorno que se observó después en EE. UU.</li>
+            <li>Se usa el plazo histórico más próximo entre 1, 3, 5 y 10 años. Se remuestrean 96 veces las cohortes completas con pesos exponenciales y contracción hacia cero equivalente a cinco cohortes. La semilla fija permite reproducir los resultados. Las bandas miden sensibilidad de los pesos.</li>
+            <li>Se reajustan los pesos con la cobertura de cada teoría, el ciclo, el crecimiento, la rentabilidad y el estrés de la empresa. Se combinan los parámetros de los cinco modelos por separado para el escenario alcista, base y bajista. Las reglas, umbrales y penalizaciones son supuestos de diseño. No se ha probado que sean óptimos.</li>
+          </ol>
+          Los factores de valor, rentabilidad e inversión tienen antecedentes en <a href="https://www.sciencedirect.com/science/article/pii/S0304405X14002323" target="_blank" rel="noreferrer">Fama y French</a> y en el <a href="https://www.nber.org/papers/w15940" target="_blank" rel="noreferrer">trabajo de Novy-Marx</a>. Los cinco modelos son implementaciones propias. La ventaja competitiva se plantea como hipótesis que requiere comprobar duración y retorno sobre el coste de capital.
         </div>
-
-        <div className="box">
-          <h4>3 · Proyección fundamental por escenarios</h4>
-          <div className="prose">
-            Para cada empresa y para cualquier horizonte (de 6 meses a 20 años) se proyecta año por año:
-            <ul>
-              <li><b>Ventas:</b> el crecimiento inicial mezcla el consenso de analistas, el TTM, el último trimestre y el CAGR de 5 años. Por encima de 30% se amortigua (Chan, Karceski y Lakonishok, 2003, mostraron que el crecimiento alto casi nunca persiste) y luego converge al crecimiento terminal con una persistencia que sube con la calidad del negocio (margen bruto, ROIC, I+D). En industrias cíclicas pesa más el crecimiento de 5 años. En países con inflación alta el crecimiento nominal se deflacta.</li>
-              <li><b>Margen neto:</b> converge a un margen maduro (mediana rentable de su industria o ≈22% del margen bruto). Los márgenes extraordinarios revierten (más rápido en cíclicas), y la expansión de margen solo se acredita cuando hay margen bruto que la respalde.</li>
-              <li><b>Múltiplo de salida:</b> P/E = 10 + 90 × crecimiento remanente + 10 × calidad, con tope, y anclado parcialmente al P/E actual del mercado (si el mercado paga 4x en pleno boom, sabe algo). Las empresas con pérdidas se valoran por ventas.</li>
-              <li><b>Dilución, dividendos y caja neta</b> se incorporan; las empresas que queman caja diluyen ~4% anual.</li>
-              <li><b>Escepticismo:</b> cada resultado se mezcla un {Math.round((P.params.shrink) * 100)}% con el retorno histórico del mercado (8% anual). Es un encogimiento bayesiano: corrige que los modelos exageran la dispersión y que elegir las mejores de 20,000 estimaciones selecciona errores.</li>
-            </ul>
-            Hay cuatro escenarios: <b style={{ color: "var(--bull)" }}>alcista</b> (el crecimiento dura más, los márgenes escalan y el mercado paga más), <b style={{ color: "var(--base)" }}>base</b>, <b style={{ color: "var(--bear)" }}>bajista</b> (el crecimiento se frena y el múltiplo colapsa) y <b>ruina</b> (−90%).
-            El score ADN determina las probabilidades: un score de 100 da 40% al alcista y 15% al bajista; un score de 0 da 8% y 42%. La probabilidad de ruina sube con mala calidad de datos, Altman Z bajo, pérdidas, poco runway de caja y tamaño micro.
-            El <b>retorno esperado</b> es el múltiplo ponderado por probabilidad, anualizado. Estas probabilidades son <b>supuestos</b> (coeficientes elegidos a mano), no frecuencias medidas: por eso la app ya no usa estos números como resultado final (ver el punto 4).
-          </div>
+        <div className="box prose">
+          <h4>3 · Del precio inicial al score</h4>
+          La proyección combina ventas, margen, dilución, dividendos y múltiplo de salida. En empresas cíclicas se modera la extrapolación del margen y del crecimiento. El caso bajista aplica una pérdida mínima de estrés por construcción. La rama de ruina conserva 10% del capital, aunque en la realidad puede perderse todo.
+          <p>La media ponderada de los cuatro múltiplos es el valor esperado bajo esos supuestos. El score toma un 70% de la media de sus logaritmos y un 30% del logaritmo de la media. Tras dividir por los años resta ln(1,03), 0,06 por la tensión financiera y 0,12 por la fracción de integridad perdida. Se transforma la diferencia d a 100 / (1 + exp(−10d)). Un 50 es el punto neutro de esa fórmula.</p>
+          <p>En la ficha puedes cambiar la demanda y observar el efecto sobre los pesos y el múltiplo sin alterar el ranking global. La teoría clásica ADN emplea directamente los siguientes pesos para su score de factores.</p>
+          <div className="mgrid">{Object.entries(P.weights).sort((a,b)=>b[1]-a[1]).map(([k,w])=><div key={k} className="mrow"><span>{cat[k]?.label || k}</span><b>{(100*w/tot).toFixed(1)}%</b></div>)}</div>
         </div>
-
-        <div className="box">
-          <h4>4 · Calibración: el modelo ordena, la historia pone los números</h4>
-          <div className="prose">
-            El backtest mostró algo clave: el modelo <b>ordena</b> mejor que el azar (sus primeras 20 superan a ~65–70% de los portafolios aleatorios a 3–5 años), pero sus
-            <b> cifras</b> son muy optimistas (el decil superior esperaba ~40% anual y realizó un dígito). Por eso cada acción recibe su <b>percentil en el ranking</b> y se le asigna
-            la distribución de resultados que <i>realmente</i> tuvieron, en el backtest de EE.UU. 2011–2025, las acciones que estaban en ese mismo percentil con el mismo modelo:
-            50 cuantiles del múltiplo final a 1, 3, 5 y 10 años (otros horizontes se interpolan, y más allá de 10 se extrapolan con mediana ∝ años y dispersión ∝ √años).
-            <ul>
-              <li><b>Sesgo de supervivencia corregido:</b> se estima que ~6% de las empresas listadas desaparecen cada año (contrastando los emisores con ventas en la SEC contra los que tienen precio hoy) y se reincorporan a la distribución con un supuesto explícito: 55% compradas con prima y 45% fallidas.</li>
-              <li><b>Encogimiento bayesiano:</b> cada probabilidad del tramo se mezcla con la del universo completo (25 observaciones de peso), para no sobreajustar los tramos pequeños de la cola superior.</li>
-              <li><b>Validación fuera de muestra:</b> en la pestaña Backtest se prueba la calibración año por año usando solo datos que ya se conocían en cada fecha. El resultado es modesto: las probabilidades individuales casi no mejoran sobre la tasa base. La ventaja está en el promedio de muchas apuestas, no en adivinar cada acción.</li>
-            </ul>
-            Así, <b>Ret. calibrado</b>, <b>P(pérdida)</b>, <b>P(≥2x / 5x / 10x)</b> y el <b>Kelly calibrado</b> salen de frecuencias observadas, y el <b>Ret. modelo</b> queda como referencia de la proyección fundamental.
-          </div>
+        <div className="box prose">
+          <h4>4 · Cómo leer los riesgos</h4>
+          La cartera inicial limita cada posición al 40% y admite hasta dos empresas por industria. Kelly busca maximizar el crecimiento logarítmico bajo los supuestos elegidos. El efectivo rinde un 3% anual supuesto. Las 6.000 réplicas de Monte Carlo comparten factores de mercado, sector e industria con correlaciones latentes de 0,15, 0,30 y 0,60. La matriz histórica mide retornos mensuales en USD con al menos 24 meses comunes. Es un contraste independiente. No alimenta la simulación.
+          <p>El modelo adaptativo carece de calibración de probabilidades. En los modelos clásicos compatibles la distribución histórica de EE. UU. agrupa valores por posición en el ranking. Las bajas se aproximan mediante supuestos y los datos pueden incluir revisiones posteriores. El backtest temporal aproximado usa carteras equiponderadas de 20 acciones. El registro prospectivo solo permite medir el resultado final una vez transcurrido el plazo.</p>
         </div>
-
-        <div className="box">
-          <h4>5 · Portafolio con criterio de Kelly</h4>
-          <div className="prose">
-            El criterio de Kelly elige los pesos que maximizan el crecimiento geométrico esperado del capital, E[ln(riqueza final)]: la tasa a la que crece tu patrimonio si repites la apuesta muchas veces.
-            Para la canasta de N empresas se simulan 6,000 escenarios conjuntos con correlación (cópula gaussiana: ρ≈0.6 misma industria, ≈0.3 mismo sector, ≈0.15 mercado) usando, por defecto, la <b>distribución calibrada</b> de cada acción, y se optimizan los pesos con gradiente exponenciado. El efectivo (3% anual) es un activo más: si las apuestas no compensan su riesgo, Kelly deja parte sin invertir.
-            Kelly completo es agresivo por diseño (maximiza el crecimiento, no minimiza la volatilidad). <i>Medio Kelly</i> es el clásico: la mitad de cada peso Kelly y el resto en efectivo, que conserva ~75% del crecimiento con ~50% de la volatilidad y protege del error de estimación. También existe <i>Kelly 100% invertido</i> si decides estar totalmente en acciones.
-            El "Kelly cal." de cada fila del screener es la fracción óptima frente a efectivo si esa fuera tu única apuesta.
-          </div>
-        </div>
-
         <h3 style={{ margin: "22px 0 8px" }}>Cómo se veían las grandes apuestas antes de explotar</h3>
-        <p className="lead">Cifras aproximadas y redondeadas, como referencia cualitativa de los rasgos que el modelo busca.</p>
+        <p className="lead">Casos elegidos por su éxito a posteriori. Sirven como ejemplos históricos y no miden la probabilidad de repetirlo.</p>
         <div className="cases">
           {CASES.map((c) => (
             <div className="case" key={c.n}>
@@ -114,7 +67,7 @@ export default function Method({ meta, settings }) {
           <h4>Limitaciones (importante)</h4>
           <div className="prose">
             <ul>
-              <li><b>El backtest y la calibración son solo de EE.UU.</b> No hay fundamentales históricos públicos del resto del mundo; aplicar la calibración a otros mercados es un supuesto. Los frames XBRL de la SEC toman el último valor reportado de cada periodo (pueden incluir reexpresiones posteriores).</li>
+              <li><b>El backtest y la calibración son solo de EE.UU.</b> El panel local carece de cobertura histórica internacional. Aplicar sus resultados a otros mercados es un supuesto. Los frames XBRL de la SEC toman el último valor reportado de cada periodo (pueden incluir reexpresiones posteriores).</li>
               <li><b>Calidad de datos.</b> En micro caps y mercados frontera hay errores frecuentes (unidades, ganancias extraordinarias, holdings con intereses minoritarios). El puntaje de <i>integridad de datos</i> (heurístico, no una probabilidad) y la reconciliación automática de la capitalización (precio × acciones, P/S × ventas, P/E × utilidad) mitigan esto, pero no lo eliminan. Verifica siempre los estados financieros originales.</li>
               <li><b>Lo cualitativo no está en los números:</b> la calidad de la gerencia, el foso competitivo real, la regulación y la tecnología. Las disrupciones casi nunca se ven completas en los datos antes de ocurrir; el modelo solo encuentra candidatos.</li>
               <li><b>Un mismo modelo para todas las industrias.</b> Bancos, aseguradoras, mineras y biotecnológicas necesitan modelos propios (P/B y ROE, NAV y AISC, probabilidades clínicas); aquí se aproximan con reglas generales.</li>

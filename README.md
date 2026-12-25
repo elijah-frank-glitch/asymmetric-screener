@@ -1,18 +1,28 @@
-# Asymmetric · Screener global de multibaggers
+# Asymmetric · investigación de acciones globales
 
-Un screener fundamental de **~49,000 acciones de 113 países y 93 bolsas** que va más allá de filtrar. Para cada empresa estima el **retorno esperado a cualquier horizonte** (de 6 meses a 20 años) y arma un **portafolio de N empresas ponderado con el criterio de Kelly**, pensado para invertir hoy y no tocarlo hasta el final del plazo.
+[Abrir Asymmetric](https://asymmetric-screener.vercel.app/) · [Resultados de ML](docs/ML.md) · [Protocolo](docs/PROTOCOLO-ML.md) · [Registro prospectivo](data/predictions/ml)
 
-La tesis: las grandes apuestas de la historia (NVIDIA 2016, Monster 2003, Apple 2003, Micron 2016, Super Micro 2022) no pasaban los filtros tradicionales de riesgo y diversificación. Eran **apuestas asimétricas**: mucho más que ganar que perder. Este screener busca la próxima.
+La portada es un **[buscador de ideas](docs/BUSCADOR.md)** en español: convierte una frase en condiciones editables, comprueba qué pasó con acciones así en el pasado y genera tesis que se examinan con años no vistos.
 
-## Qué hace
+La pestaña Probabilidades estima la probabilidad de acabar en 2×, 3× o 5× a uno, tres o cinco años. Permite investigar empresas pequeñas y medianas, pérdidas, desacuerdo entre modelos, solvencia y dilución. En la prueba principal a cinco años el ML obtuvo 5,88 % anual neto frente a 13,12 % de SPY, 8,99 % fijo y 8,38 % dinámico. Las cuatro ventanas se solapan. El resultado no acredita una ventaja de inversión.
 
-- **Universo global completo:** todas las acciones con listado primario del escáner público de TradingView, con fundamentales en USD. Cada empresa trae su descripción de negocio (Yahoo Finance) y su modelo de ingresos ("cómo gana dinero").
-- **111 métricas** fundamentales y de mercado en 11 categorías: valuación, crecimiento, rentabilidad, flujo de caja, salud financiera, scores de calidad (Piotroski, Altman, Beneish), consenso de analistas y otras. Cualquiera puede ser columna, filtro o factor del modelo.
-- **Score ADN Multibagger:** percentiles ponderados según la evidencia de Yartseva (2025) y Mayer (*100 Baggers*, 2015), más rasgos de disrupción (aceleración de ventas, margen bruto, I+D).
-- **Proyección por escenarios** (alcista, base, bajista y ruina) de ventas, márgenes, múltiplo de salida y dilución, año por año.
-- **Portafolio Kelly:** maximiza E[ln riqueza] de la canasta por Monte Carlo. También ofrece medio Kelly, igual ponderado, por convicción o por retorno.
-- **6 teorías intercambiables:** ADN Multibagger (default), Twin Engines (Mayer), Valor + FCF (Yartseva), Hipercrecimiento/Disrupción, Calidad compuesta y Personalizado. Todos los supuestos se pueden ajustar.
-- **Excel descargable** con el universo completo, el catálogo de métricas (con selectores Sí/No), los supuestos y el portafolio default.
+La pestaña Screener mantiene los escenarios por acción. Empieza en el modelo adaptativo a cinco años. Su score ordena oportunidades por retorno y riesgo y debe leerse por separado de las probabilidades experimentales.
+
+**[Auditoría del corte del 23 de noviembre de 2026](docs/AUDITORIA.md)** · 49.403 símbolos, 121 métricas, 12.156 candidatas tras los controles adaptativos. Los números cambian al actualizar el universo.
+
+- Vista rápida por empresa: resumen en lenguaje simple, 100 desenlaces posibles, constructor de escenarios, lista de verificación, precio frente al S&P 500 y empresas parecidas.
+- Fichas de pantalla completa con negocio, riesgos, escenarios, ponderaciones por modelo y gráficos de comparación por industria, país o tamaño.
+- Cartera con matriz de correlación histórica, simulación Monte Carlo y prueba de pérdidas conjuntas.
+- Evaluación cronológica con control de pesos uniformes y registro prospectivo separado.
+- El Excel mantiene la teoría ADN. Para el ranking adaptativo a cinco años, ejecutar **npm run audit** y consultar **data/audit/revision-empresas.csv**.
+
+## Prueba con miembros históricos
+
+[Resultados, metodología y limitaciones](docs/PRUEBA-HISTORICA.md). La vista principal de Backtest utiliza el S&P 500 de cada fecha y estados financieros publicados. La prueba anterior y el ranking global se mantienen diferenciados. El estudio genera un CSV local con las selecciones y probabilidades.
+
+## Desarrollo local
+
+Con Node 22 o posterior ejecutar **npm ci** y **npm run fetch** para el universo global. Después ejecutar **npm run data** y **npm run dev**. La aplicación incluye los modelos ya estimados, sin necesidad de Python. Los agregados y la primera cohorte están versionados. La [guía de reproducción](docs/ML.md) detalla los datos de investigación adicionales. Para comprobar la aplicación, ejecutar **npm test** y **npm run build**. **npm run adaptive:fit** y **npm run correlations** regeneran los resultados históricos si se dispone del panel y los precios locales.
 
 ## Estructura
 
@@ -28,7 +38,7 @@ src/engine.js                score, confianza de datos, filtros sobre todo el un
 src/components/              UI (React)
 ```
 
-## Uso local
+## Actualización opcional desde la red
 
 ```bash
 npm install
@@ -44,4 +54,4 @@ Vercel ejecuta `npm run vercel-build`, que descarga datos frescos (o usa `data/u
 
 ## Aviso
 
-Proyecto personal y educativo. **No es asesoría de inversión.** El modelo usa datos públicos que pueden tener errores, no tiene backtest estadístico point-in-time y no captura lo cualitativo (gerencia, foso competitivo, regulación). Invertir en acciones individuales puede llevar a la pérdida total del capital.
+El modelo es experimental. La simulación depende de supuestos y el historial favorece a las empresas supervivientes. No hay evidencia para asegurar una duplicación del capital. Se puede perder toda la inversión.

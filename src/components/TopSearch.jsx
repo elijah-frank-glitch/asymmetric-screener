@@ -1,0 +1,38 @@
+import React, { useEffect, useMemo, useRef, useState } from "react";
+import { fold } from "../search/text.js";
+import { avColor } from "./Screener.jsx";
+
+// Búsqueda global de la cabecera: abre una empresa por nombre o símbolo, o manda la frase al buscador de ideas.
+export default function TopSearch({ D, meta, onOpen, onIdea }) {
+  const [q, setQ] = useState(""), [open, setOpen] = useState(false), [at, setAt] = useState(0);
+  const input = useRef(null), names = useRef(null);
+  useEffect(() => {
+    const on = (e) => { if (e.key === "/" && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) && !document.querySelector("dialog[open]")) { e.preventDefault(); input.current?.focus(); } };
+    window.addEventListener("keydown", on); return () => window.removeEventListener("keydown", on);
+  }, []);
+  const hits = useMemo(() => {
+    const t = fold(q).trim(); if (t.length < 2) return [];
+    names.current ??= D.name.map(fold);
+    const out = [];
+    for (let i = 0; i < D.n; i++) {
+      const s = D.ticker[i].toLowerCase(), n = names.current[i];
+      const r = s === t ? 4 : n.startsWith(t) ? 3 : s.startsWith(t) ? 2 : n.includes(" " + t) ? 1 : 0;
+      if (r) out.push([i, r + Math.log10((D.cols.mcap[i] || 1) + 1) / 8]);
+    }
+    return out.sort((a, b) => b[1] - a[1]).slice(0, 6).map((x) => x[0]);
+  }, [q, D]);
+  const items = [...hits.map((i) => ({ i })), ...(q.trim().length > 2 ? [{ idea: true }] : [])];
+  const go = (x) => { if (!x) return; if (x.idea) onIdea(q.trim()); else onOpen(x.i); setOpen(false); setQ(""); input.current?.blur(); };
+  // una frase larga casi nunca es el nombre de una empresa
+  const first = q.trim().split(/\s+/).length > 3 || !hits.length ? items.length - 1 : 0;
+  useEffect(() => { setAt(first); }, [q, first]);
+  return (
+    <div className="top-search" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+      <input ref={input} type="search" role="combobox" aria-expanded={open && items.length > 0} aria-controls="top-hits" aria-label="Buscar empresa o describir una idea" placeholder="Empresa o idea…  ( / )" value={q} maxLength={240}
+        onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); }}
+        onKeyDown={(e) => { if (e.key === "Enter") go(items[at]); else if (e.key === "Escape") { setOpen(false); input.current.blur(); } else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAt((at + (e.key === "ArrowDown" ? 1 : -1) + items.length) % (items.length || 1)); } }} />
+      {open && items.length > 0 && <ul id="top-hits" role="listbox">{items.map((x, k) => <li key={x.idea ? "idea" : x.i} role="option" aria-selected={k === at}><button tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => go(x)}>
+        {x.idea ? <><span className="av" style={{ background: "#43c99d" }}>✦</span><span>Buscar como idea<small>“{q.trim()}”</small></span></> : <><span className="av" style={{ background: avColor(D.ticker[x.i]) }}>{D.ticker[x.i].slice(0, 2)}</span><span><b>{D.ticker[x.i]}</b> <small style={{ display: "inline" }}>{meta.exchanges[D.exchange[x.i]]}</small><small>{D.name[x.i]}</small></span></>}</button></li>)}</ul>}
+    </div>
+  );
+}
