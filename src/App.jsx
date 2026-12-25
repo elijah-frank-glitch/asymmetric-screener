@@ -71,7 +71,7 @@ export default function App() {
   const R = computed?.model?.params === settings.params && computed.model.horizon === settings.horizon && computed.model.weights === settings.weights ? computed : null;
   const [busy, setBusy] = useState(false);
   const [dataVer, setDataVer] = useState(0);
-  const [tab, setTab] = useState("home");
+  const [tab, setTab] = useState("ideas");
   const [ideaQuery, setIdeaQuery] = useState("");
   const openIdea = useCallback((q) => { setIdeaQuery(q); setTab("ideas"); setSel(null); }, []);
   const [mlState,setMlState]=useState(defaultsML);
@@ -336,7 +336,11 @@ export default function App() {
             <small>Screener global de multibaggers</small>
           </div>
         </div>
-        <Nav tab={tab} go={(k) => { setTab(k); setSideOpen(false); }} picks={portfolio?.picks.length ?? 0} />
+        <nav className="tabs">
+          {[["ideas","Buscar ideas"],["ml","Probabilidades"],["screener", "Screener"], ["portfolio", `Portafolio (${portfolio?.picks.length ?? 0})`], ["track", "Track record"], ["backtest", "Backtest"],["metrics", "Métricas y modelo"], ["method", "Metodología"], ["home", "Mi panel"]].map(([k, l]) => (
+            <button key={k} className={tab === k ? "on" : ""} onClick={() => {setTab(k); setSideOpen(false);}}>{l}</button>
+          ))}
+        </nav>
         {["screener","portfolio"].includes(tab)&&<button className="btn small mobile-toggle" onClick={() => setSideOpen((o) => !o)}>⚙ Ajustes</button>}
         <div className="spacer" />
         <TopSearch D={D} meta={meta} onOpen={setSel} onIdea={openIdea} />
@@ -344,7 +348,8 @@ export default function App() {
           <div><b>{D.n.toLocaleString("es")}</b> acciones · <b>{meta.countries.length}</b> países · <b>{meta.exchanges.length}</b> bolsas</div>
           <div>Datos al {fetched.toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" })} · {busy ? <span className="calc">calculando…</span> : <>modelo en {Math.round(R?.ms || 0)} ms</>}</div>
         </div>
-        <button className="icon-btn" onClick={() => doShare()} title="Copiar un link con tus ajustes actuales" aria-label="Compartir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7l-1.2 1.2M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.2-1.2" /></svg></button>
+        <button className="btn small" onClick={() => doShare()} title="Copiar un link con tus ajustes actuales">🔗 Compartir</button>
+        <a className="btn small" href="/Universo_Global_Multibagger.xlsx" title="Exportación del modelo clásico ADN a 5 años" download>Excel ADN</a>
         <ThemeButton />
       </header>
 
@@ -414,25 +419,6 @@ export default function App() {
   );
 }
 
-// Las ocho pestañas de siempre, agrupadas; "Inicio" es la nueva portada.
-const GROUPS = [
-  ["Explorar", [["ideas", "Buscar ideas", "Describe la empresa que buscas"], ["screener", "Screener", "Ranking, filtros y modelos"], ["ml", "Probabilidades", "Frecuencia de 2×, 3× y 5×"]]],
-  ["Investigación", [["track", "Track record", "Predicciones contra SPY y ACWI"], ["backtest", "Backtest", "Qué habría pasado desde 2011"], ["metrics", "Métricas y modelo", "Ajusta los pesos"], ["method", "Metodología", "Cómo se calcula todo"]]],
-];
-function Nav({ tab, go, picks }) {
-  const [open, setOpen] = useState(null);
-  const item = (k, l) => <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => go(k)}>{l}</button>;
-  const group = ([name, items]) => (
-    <div key={name} className={"nav-group" + (open === name ? " open" : "")} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(null); }} onKeyDown={(e) => { if (e.key === "Escape") setOpen(null); }}>
-      <button className={items.some(([k]) => k === tab) ? "on" : ""} aria-expanded={open === name} onClick={() => setOpen(open === name ? null : name)}>{name}</button>
-      <div className="nav-pop">
-        {items.map(([k, l, d]) => <button key={k} className={tab === k ? "on" : ""} onClick={() => { go(k); setOpen(null); }}>{l}<small>{d}</small></button>)}
-        {name === "Investigación" && <a href="/Universo_Global_Multibagger.xlsx" download onClick={() => setOpen(null)}>Descargar Excel<small>Modelo clásico ADN a 5 años</small></a>}
-      </div>
-    </div>
-  );
-  return <nav className="tabs" aria-label="Secciones">{item("home", "Inicio")}{group(GROUPS[0])}{item("portfolio", `Portafolio (${picks})`)}{group(GROUPS[1])}</nav>;
-}
 function ThemeButton() {
   const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
   const flip = () => {

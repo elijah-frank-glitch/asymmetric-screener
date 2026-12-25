@@ -3,7 +3,7 @@ import { fold } from "../search/text.js";
 import { avColor } from "./Screener.jsx";
 
 // Búsqueda global de la cabecera: abre una empresa por nombre o símbolo, o manda la frase al buscador de ideas.
-export default function TopSearch({ D, meta, onOpen, onIdea, id = "top-hits", label = "Buscar empresa o describir una idea", placeholder = "Busca una empresa o describe una idea…  ( / )", autoFocus = false }) {
+export default function TopSearch({ D, meta, onOpen, onIdea, id = "top-hits", label = "Buscar empresa o describir una idea", placeholder = "Empresa o idea…  ( / )", autoFocus = false }) {
   const [q, setQ] = useState(""), [open, setOpen] = useState(false), [at, setAt] = useState(0);
   const input = useRef(null), names = useRef(null);
   useEffect(() => {

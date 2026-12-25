@@ -12,8 +12,8 @@
 .idea-form input{flex:1;min-width:0;border:0;background:none;padding:9px 13px;font-size:16px}
 .idea-form input:focus{outline:none}
 .idea-form .btn{border-radius:9px;padding:9px 22px;font-weight:600}
-.ideas .btn.primary,.ql .btn.primary{background:light-dark(#e0f5ef,#1c6e58);border-color:light-dark(#2c9576,#2c9576);color:light-dark(#004229,#eafff7)}
-.ideas .btn.primary:hover:not(:disabled){background:light-dark(#e0f5f0,#22836a)}
+.ideas .btn.primary,.ql .btn.primary{background:light-dark(#0b7a56,#1c6e58);border-color:light-dark(#0b7a56,#2c9576);color:light-dark(#fff,#eafff7)}
+.ideas .btn.primary:hover:not(:disabled){background:light-dark(#096447,#22836a)}
 .idea-examples{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:900px;margin:18px auto 0}
 .idea-examples button,.idea-relax button{background:light-dark(#f3f6f8,#122034);border:1px solid light-dark(#cdd6dd,#2a3e57);border-radius:20px;color:light-dark(#546a83,#c2d3e6);padding:7px 14px;font-size:13px}
 .idea-examples button:hover,.idea-relax button:hover{border-color:var(--accent);color:light-dark(#3b3b3b,#fff)}
