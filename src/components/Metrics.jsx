@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { PRESETS, PARAM_INFO } from "../model.js";
+import { strategies as PRESETS } from "../adaptive.js";
+import { PARAM_INFO } from "../model.js";
 
 export default function Metrics({ D, meta, settings, update }) {
   const [q, setQ] = useState("");
@@ -19,7 +20,7 @@ export default function Metrics({ D, meta, settings, update }) {
       <h2>Métricas y modelo</h2>
       <p className="lead">
         {meta.catalog.length} métricas fundamentales y de mercado para {D.n.toLocaleString("es")} acciones. Marca <b>Columna</b> para verla en el screener y <b>En el modelo</b> para que cuente en el
-        Score ADN Multibagger (que determina la probabilidad del escenario alcista). El peso es relativo: ahora mismo usas <b>{used}</b> métricas. Cambiar cualquier peso cambia la teoría a <i>Personalizado</i>.
+        modelo personalizado. {settings.preset==="adaptive" ? "En modo adaptativo los pesos de cinco teorías se calculan por empresa y escenario. Los controles inferiores desplazan los supuestos respecto a su valor inicial." : <>Pesos activos en {used} métricas.</>} Cambiar cualquier peso cambia la teoría a <i>Personalizado</i>.
       </p>
 
       <div className="box" style={{ maxWidth: 1100 }}>
@@ -38,9 +39,9 @@ export default function Metrics({ D, meta, settings, update }) {
           </div>
         </div>
         <button className="btn small" onClick={() => update({ weights: { ...PRESETS[settings.preset === "custom" ? "adn" : settings.preset].weights }, params: { ...PRESETS[settings.preset === "custom" ? "adn" : settings.preset].params }, preset: settings.preset === "custom" ? "adn" : settings.preset })}>
-          Restablecer a la teoría {settings.preset === "custom" ? "ADN (default)" : "seleccionada"}
+          Restablecer a la teoría {settings.preset === "custom" ? "ADN" : "seleccionada"}
         </button>{" "}
-        <button className="btn small" onClick={() => update({ preset: "custom", weights: {}, params: { ...PRESETS.adn.params } })} title="Personalizado sin ninguna métrica: marca tú cuáles cuentan">
+        <button className="btn small" onClick={() => update({ preset: "custom", rankBy:"elog", weights: {}, params: { ...PRESETS.adn.params } })} title="Personalizado sin ninguna métrica: marca tú cuáles cuentan">
           Empezar un modelo en limpio
         </button>
         {used === 0 && <div className="hint" style={{ marginTop: 6 }}>Tu modelo personalizado no tiene métricas todavía: marca “En el modelo” en las que quieras usar. Sin métricas, todas las empresas tienen el mismo score y el ranking sale solo de la proyección fundamental.</div>}

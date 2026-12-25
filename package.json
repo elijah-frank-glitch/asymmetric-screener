@@ -5,12 +5,25 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "ml:prepare": "node --max-old-space-size=4096 scripts/ml/prepare.mjs",
+    "ml:study": "node --max-old-space-size=4096 scripts/ml/evaluate.mjs",
+    "ml:check": "node --max-old-space-size=4096 scripts/ml/evaluate.mjs --check",
+    "ml:freeze": "node scripts/ml/freeze.mjs",
+    "ml:test": "node scripts/ml/test.mjs",
+    "pit:study": "node scripts/backtest/pit-test.mjs",
+    "pit:check": "node scripts/backtest/pit-test.mjs --check",
+    "audit": "node scripts/audit-universe.mjs",
+    "test:search": "node scripts/test-search.mjs",
+    "test:security": "node scripts/test-security.mjs",
+    "test": "node scripts/test-security.mjs && node scripts/test-search.mjs && node scripts/ml/test.mjs && node scripts/test-pit.mjs && node scripts/test-benchmark.mjs && node scripts/test-correlations.mjs && node scripts/test-evidence.mjs && node scripts/audit-universe.mjs",
+    "adaptive:fit": "node scripts/fit-experts.mjs && node scripts/backtest/adaptive-walk.mjs",
+    "correlations": "node scripts/build-correlations.mjs",
     "build": "vite build",
     "preview": "vite preview",
     "fetch": "node scripts/fetch-universe.mjs",
     "fetch:profiles": "node scripts/fetch-profiles.mjs",
     "fetch:signals": "node scripts/fetch-signals.mjs",
-    "data": "node scripts/build-data.mjs && node scripts/build-excel.mjs",
+    "data": "node scripts/build-data.mjs && node scripts/build-search.mjs && node scripts/build-excel.mjs",
     "refresh": "npm run fetch && npm run fetch:profiles && npm run fetch:signals && npm run data",
     "vercel-build": "node scripts/vercel-build.mjs",
     "snapshot": "node scripts/snapshot.mjs",
@@ -18,15 +31,21 @@
     "track": "node scripts/build-track.mjs",
     "backtest": "node scripts/backtest/run-backtest.mjs",
     "backtest:prices": "node scripts/backtest/fetch-prices.mjs",
-    "backtest:panel": "node --max-old-space-size=6144 scripts/backtest/build-panel.mjs"
+    "backtest:panel": "node --max-old-space-size=6144 scripts/backtest/build-panel.mjs",
+    "search:history": "node scripts/build-search-history.mjs && node scripts/study-generator.mjs",
+    "preview:headers": "node scripts/serve-dist.mjs"
   },
   "dependencies": {
     "react": "18.3.1",
     "react-dom": "18.3.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "4.3.4",
+    "@vitejs/plugin-react": "^4.7.0",
     "exceljs": "4.4.0",
-    "vite": "5.4.11"
+    "vite": "^7.3.8"
+  },
+  "overrides": {
+    "uuid": "^11.1.1",
+    "unzipper": "^0.12.5"
   }
 }

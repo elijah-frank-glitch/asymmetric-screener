@@ -12,6 +12,7 @@ try {
   writeFileSync("data/universe.json", gunzipSync(readFileSync("data/universe.json.gz")));
 }
 run("node scripts/build-data.mjs");
+run("node scripts/build-search.mjs");
 // Registro de predicciones: evalúa snapshots contra precios actuales (nunca rompe el build)
 try {
   run("node scripts/build-track.mjs");

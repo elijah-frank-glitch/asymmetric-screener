@@ -1,11 +1,19 @@
 import React, { useMemo, useRef, useState, useEffect } from "react";
+import { countryEs } from "../countries.js";
 import { fmtUsd, fmtPct, fmtX, fmtMetric, cagrClass } from "../format.js";
 
-const ROW = 34;
+const ROW = 49;
+const savedKey="asymmetric.watch.v1";
+function Range({bear,base,bull}) {
+  const pos=v=>Math.max(0,Math.min(100,(Math.log2(Math.max(.01,v))+2)*100/6));
+  return <div className="price-band" title={"Bajista "+fmtX(bear)+" · base "+fmtX(base)+" · alcista "+fmtX(bull)}>
+    <span>{fmtX(bear,1)}</span><div><i style={{left:pos(bear)+"%",width:Math.max(0,pos(bull)-pos(bear))+"%"}}/><b style={{left:pos(base)+"%"}}/></div><span>{fmtX(bull,1)}</span>
+  </div>;
+}
 const COLORS = ["#34d399", "#22d3ee", "#60a5fa", "#a78bfa", "#f472b6", "#fbbf24", "#fb923c", "#4ade80"];
 export const avColor = (s) => COLORS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 
-export default function Screener({ D, meta, R, ranked, total, outside = 0, rankPos, settings, update, sel, setSel, sort, setSort, rankVal, pickSet, busy, dataVer, cmpSet, toggleCmp, cmpFull, cal }) {
+export default function Screener({ D, meta, R, ranked: input, held, universe, total, outside = 0, rankPos, settings, update, sel, setSel, sort, setSort, rankVal, pickSet, busy, dataVer, cmpSet, toggleCmp, cmpFull, cal }) {
   const cat = useMemo(() => Object.fromEntries(meta.catalog.map((m) => [m.id, m])), [meta]);
   const [q, setQ] = useState(settings.filters.search || "");
   const [showAdd, setShowAdd] = useState(false);
@@ -16,34 +24,60 @@ export default function Screener({ D, meta, R, ranked, total, outside = 0, rankP
   }, [q]);
 
   const H = settings.horizon;
+  const [view,setView]=useState("all");
+  const [saved,setSaved]=useState(()=>{
+    try {return new Set(JSON.parse(localStorage.getItem(savedKey)||"[]"));} catch{return new Set();}
+  });
+  const toggleSaved=(s)=>{
+    const next=new Set(saved);
+    if(next.has(s))next.delete(s);else next.add(s);
+    setSaved(next);
+    try{localStorage.setItem(savedKey,JSON.stringify([...next]));}catch{}
+  };
+  const savedRows=useMemo(()=>D.sym.map((s,i)=>saved.has(s)?i:-1).filter(i=>i>=0),[saved,D]);
+  const doubles=useMemo(()=>R?universe.filter(i=>R.base[i]>=2):[],[universe,R]);
+  const ranked=useMemo(()=>{
+    if(view==="all")return input;
+    const source=view==="saved"?savedRows:view==="held"?held:doubles;
+    const query=(settings.filters.search||"").trim().toLowerCase();
+    return query?source.filter(i=>D.ticker[i].toLowerCase().includes(query)||D.name[i].toLowerCase().includes(query)):source;
+  },[view,savedRows,held,doubles,input,D,settings.filters.search]);
+  const bins=useMemo(()=>{
+    const counts=[0,0,0,0];
+    if(R) for(const i of universe) counts[R.base[i]<1?0:R.base[i]<2?1:R.base[i]<3?2:3]++;
+    return counts;
+  },[R,universe]);
   // puesto real en el ranking completo (no en la lista filtrada por el buscador); -1 = no pasa tus filtros
   const posOf = useMemo(() => ({ get: (i) => (rankPos ? rankPos[i] : ranked.indexOf(i)) }), [rankPos, ranked]);
   const cols = useMemo(() => {
     const base = [
+      {k:"star",l:"☆",w:"34px",nosort:true},
       ...(toggleCmp ? [{ k: "cmp", l: "⚖", w: "34px", nosort: true }] : []),
-      { k: "rank", l: "#", w: "60px", num: true, v: (i) => { const p = posOf.get(i); return p >= 0 ? p + 1 : Infinity; } },
-      { k: "name", l: "Empresa", w: "250px", v: (i) => D.name[i] },
-      { k: "country", l: "País", w: "120px", v: (i) => meta.countries[D.country[i]] },
+      { k: "rank", l: "#", w: "54px", num: true, v: (i) => { const p = posOf.get(i); return p >= 0 ? p + 1 : Infinity; } },
+      { k: "name", l: "Empresa", w: "224px", v: (i) => D.name[i] },
+      { k: "country", l: "País", w: "120px", v: (i) => countryEs(meta.countries[D.country[i]]) },
       { k: "industry", l: "Industria", w: "170px", v: (i) => meta.industryEs[D.industry[i]] },
       { k: "mcap", l: "Cap. mercado", w: "100px", num: true, v: (i) => D.cols.mcap[i], f: fmtUsd },
       ...(cal ? [
-        { k: "calm", l: "Ret. calibrado", w: "112px", num: true, v: (i) => cal.med[i], tip: `Retorno anual MEDIANO que realizaron en el backtest de EE.UU. (2011–2025, corregido por empresas que dejaron de cotizar) las acciones en el mismo percentil del ranking, a ${H} años.` },
-        { k: "p2x", l: `P(≥2x) ${H}a`, w: "90px", num: true, v: (i) => cal.p2x[i], tip: `Probabilidad histórica de duplicar el capital en ${H} años para ese percentil del ranking.` },
+        { k: "calm", l: "Ret. calibrado", w: "112px", num: true, v: (i) => cal.med[i], tip: `Mediana anual estimada con el backtest de EE.UU. (bajas simuladas) para las acciones en el mismo percentil del ranking, a ${H} años.` },
+        { k: "p2x", l: `P(≥2x) ${H}a`, w: "90px", num: true, v: (i) => cal.p2x[i], tip: `Frecuencia estimada de duplicación a ${H} años para ese percentil de EE. UU. con bajas simuladas.` },
         { k: "ploss", l: "P(pérdida)", w: "90px", num: true, v: (i) => cal.pLoss[i], tip: `Probabilidad histórica de terminar con menos dinero del invertido a ${H} años.` },
       ] : []),
       { k: "cagr", l: `Ret. modelo`, w: "112px", num: true, v: (i) => R.cagr[i], tip: "Retorno anual esperado por la proyección de escenarios del modelo. NO calibrado: en el backtest el decil superior del modelo esperaba mucho más de lo que realizó." },
       { k: "E", l: `Múltiplo ${H}a`, w: "100px", num: true, v: (i) => R.E[i], tip: "Múltiplo esperado por el modelo (no calibrado)." },
-      { k: "scen", l: "Alc · Base · Baj", w: "180px", num: true, v: (i) => R.base[i], tip: "Escenarios del modelo (no calibrados)." },
-      { k: "score", l: "Score ADN", w: "108px", num: true, v: (i) => R.score[i] },
-      { k: "conf", l: "Integridad", w: "88px", num: true, v: (i) => R.conf[i], tip: "Integridad de datos: puntaje heurístico (no una probabilidad) que baja con patrones típicos de datos erróneos o no recurrentes." },
+      { k: "scen", l: "Baja · Base · Alza", w: "220px", num: true, v: (i) => R.base[i], tip: "Escenarios del modelo (no calibrados)." },
+      { k: "score", l: "Score", w: "102px", num: true, v: (i) => R.score[i] },
+      { k: "conf", l: "Integridad", w: "102px", num: true, v: (i) => R.conf[i], tip: "Integridad de datos: puntaje heurístico (no una probabilidad) que baja con patrones típicos de datos erróneos o no recurrentes." },
       { k: "kelly", l: cal ? "Kelly cal." : "Kelly f*", w: "80px", num: true, v: (i) => (cal ? cal.kelly[i] : R.kelly[i]), tip: cal ? "Fracción Kelly individual (contra efectivo al 3%) con la distribución histórica calibrada." : "Fracción Kelly individual con los escenarios del modelo." },
     ];
     const extra = settings.columns.filter((id) => cat[id]).map((id) => ({ k: id, l: cat[id].label, w: "120px", num: true, v: (i) => D.cols[id]?.[i], f: (x) => fmtMetric(x, id, cat[id].unit), metric: true }));
-    return [...base, ...extra];
+    const order=["star","cmp","rank","name","score","E","scen","cagr","conf","industry","country","mcap"];
+    const key=c=>order.includes(c.k)?order.indexOf(c.k):order.length;
+    return [...base.sort((a,b)=>key(a)-key(b)),...extra.filter(c=>!base.some(b=>b.k===c.k))];
   }, [D, R, meta, settings.columns, cat, H, dataVer, toggleCmp, cal, posOf]);
 
   const rows = useMemo(() => {
-    if (sort.key === "rank") return sort.dir === -1 ? ranked : [...ranked].reverse();
+    if (!R || sort.key === "rank") return sort.dir === -1 ? ranked : [...ranked].reverse();
     // (ranked ya viene en orden de puesto, con las de "fuera" al final)
     const c = cols.find((c) => c.k === sort.key);
     if (!c) return ranked;
@@ -68,15 +102,17 @@ export default function Screener({ D, meta, R, ranked, total, outside = 0, rankP
     on(); el.addEventListener("scroll", on, { passive: true }); window.addEventListener("resize", on);
     return () => { el.removeEventListener("scroll", on); window.removeEventListener("resize", on); };
   }, []);
+  useEffect(()=>{if(wrap.current) wrap.current.scrollTop=0;},[view,settings.filters,sort,H]);
   const start = Math.max(0, Math.floor(scroll.top / ROW) - 15);
   const end = Math.min(rows.length, Math.ceil((scroll.top + scroll.h) / ROW) + 15);
-  const tpl = cols.map((c) => c.w).join(" ");
+  const tpl = cols.map(c=>c.k==="name"?"var(--co-width,224px)":c.k==="score"?"var(--score-width,102px)":c.w).join(" ");
 
-  const clickHead = (k) => k !== "cmp" && setSort((s) => (s.key === k ? { key: k, dir: -s.dir } : { key: k, dir: k === "name" || k === "country" || k === "industry" ? 1 : -1 }));
+  const clickHead = (k) => k !== "cmp" && k !== "star" && setSort((s) => (s.key === k ? { key: k, dir: -s.dir } : { key: k, dir: k === "name" || k === "country" || k === "industry" ? 1 : -1 }));
 
   const cell = (c, i) => {
     const pos = posOf.get(i) ?? -1;
     switch (c.k) {
+      case "star": return <button className={"save-star "+(saved.has(D.sym[i])?"active":"")} aria-label={"Seguir "+D.ticker[i]} aria-pressed={saved.has(D.sym[i])} onClick={e=>{e.stopPropagation();toggleSaved(D.sym[i]);}}>{saved.has(D.sym[i])?"★":"☆"}</button>;
       case "cmp": {
         const on = cmpSet?.has(D.sym[i]);
         return (
@@ -86,19 +122,19 @@ export default function Screener({ D, meta, R, ranked, total, outside = 0, rankP
             onClick={(e) => e.stopPropagation()} onChange={() => toggleCmp(D.sym[i])} />
         );
       }
-      case "rank": return pos >= 0 ? <span title={`Puesto ${pos + 1} de ${(total ?? ranked.length).toLocaleString("es")} con tus filtros`}>{pos + 1}</span> : <span className="neu" title="No pasa tus filtros: abre la ficha para ver por qué">fuera</span>;
+      case "rank": return pos >= 0 ? <span title={`Puesto ${pos + 1} de ${(total ?? ranked.length).toLocaleString("es")} con tus filtros`}>{pos + 1}</span> : <span className={R.flagged[i]?"review-tag":"neu"} title="Fuera del ranking. Consulta la ficha">{R.flagged[i]?"Rev.":"fuera"}</span>;
       case "name": return (
-        <div className="co">
+        <div className="co" role="button" tabIndex={0} aria-label={"Abrir "+D.name[i]} onKeyDown={e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();setSel(i);}}}>
           <div className="av" style={{ background: avColor(D.ticker[i]) }}>{D.ticker[i].slice(0, 2)}</div>
           <div className="nm"><b>{D.ticker[i]} <span className="small" style={{ fontWeight: 400 }}>{meta.exchanges[D.exchange[i]]}</span></b><span title={D.name[i]}>{D.name[i]}</span></div>
         </div>
       );
-      case "country": return <span className="neu">{meta.countries[D.country[i]]}</span>;
+      case "country": return <span className="neu">{countryEs(meta.countries[D.country[i]])}</span>;
       case "industry": return <span className="neu" title={meta.industries[D.industry[i]]}>{meta.industryEs[D.industry[i]]}</span>;
       case "cagr": return <span className={cagrClass(R.cagr[i])}>{Number.isNaN(R.cagr[i]) ? "—" : fmtPct(R.cagr[i] * 100)}</span>;
       case "E": return <span className={cagrClass(R.cagr[i])}>{fmtX(R.E[i])}</span>;
-      case "scen": return Number.isNaN(R.base[i]) ? "—" : <span className="scen"><span className="b">{fmtX(R.bull[i], 1)}</span><span className="m">{fmtX(R.base[i], 1)}</span><span className="r">{fmtX(R.bear[i], 1)}</span></span>;
-      case "score": return <span style={{ display: "flex", gap: 6, alignItems: "center" }}><span className="bar"><i style={{ width: `${R.score[i] * 100}%` }} /></span>{Math.round(R.score[i] * 100)}</span>;
+      case "scen": return Number.isNaN(R.base[i]) ? "—" : <Range bear={R.bear[i]} base={R.base[i]} bull={R.bull[i]}/>;
+      case "score": return !Number.isFinite(R.score[i])?"—":<span style={{ display: "flex", gap: 6, alignItems: "center" }}><span className="bar"><i style={{ width: `${R.score[i] * 100}%` }} /></span>{Math.round(R.score[i] * 100)}</span>;
       case "conf": { const c2 = R.conf[i]; return <span className={`conf ${c2 >= 0.75 ? "h" : c2 >= 0.5 ? "m" : "l"}`}>{Math.round(c2 * 100)}%</span>; }
       case "kelly": { const k = c.v(i); return Number.isNaN(k) ? "—" : `${Math.round(k * 100)}%`; }
       case "calm": { const x = cal.med[i]; return Number.isNaN(x) ? "—" : <span className={cagrClass(x)}>{fmtPct(x * 100)}</span>; }
@@ -112,9 +148,23 @@ export default function Screener({ D, meta, R, ranked, total, outside = 0, rankP
 
   return (
     <>
+      <section className="radar">
+        <div className="radar-title">
+          <div className="eyebrow">{settings.preset==="adaptive"?"MODELO ADAPTATIVO":"MODELO DE FACTORES"} · {H} {H===1?"AÑO":"AÑOS"}</div>
+          <h2>Oportunidades asimétricas</h2>
+          <div className="sub">Proyecciones sin calibrar · El score no es una probabilidad.</div>
+        </div>
+        <div className="universe-band">
+          <div className="band-label"><span>Caso base · múltiplo final</span><strong>{total?((doubles.length/total)*100).toFixed(1):"—"}% ≥ 2×</strong></div>
+          <div className="band-track">{bins.map((n,j)=><i key={j} className={"bin-"+j} style={{width:(total?100*n/total:0)+"%"}}/>)}</div>
+          <div className="band-caption">{["<1×","1–2×","2–3×","≥3×"].map((t,j)=><span key={t}><i className={"bin-"+j}/>{t} <b>{bins[j].toLocaleString("es")}</b></span>)}</div>
+        </div>
+      </section>
+      <div className="watch-tabs">{[["all","Ranking",total],["double","Base ≥ 2×",doubles.length],["held","En revisión",held.length],["saved","★ Seguimiento",savedRows.length]].map(([k,l,n])=>
+        <button key={k} className={view===k?"on":""} aria-pressed={view===k} onClick={()=>setView(k)}>{l} <b>{n.toLocaleString("es")}</b></button>)}</div>
       <div className="toolbar">
         <input className="search" placeholder="Buscar ticker o empresa…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <span className="info"><b>{(total ?? ranked.length).toLocaleString("es")}</b> de {D.n.toLocaleString("es")} acciones pasan los filtros{settings.filters.search ? <> · búsqueda: {(ranked.length - outside).toLocaleString("es")} dentro{outside ? <>, {outside} fuera de tus filtros (al final, marcadas “fuera”)</> : null}</> : null}</span>
+        <span className="info">{view==="held"?"Fuera de cartera por riesgo o datos insuficientes":view==="saved"?"Lista local, independiente de los filtros":view==="all"&&outside?outside+" coincidencias fuera del ranking":"◆ Caso base · línea vertical en 1×"}</span>
         {busy && <span className="calc">recalculando…</span>}
         <span style={{ flex: 1 }} />
         <button className="btn small" onClick={() => { setShowFilter((x) => !x); setShowAdd(false); }}>⧩ Filtro por métrica {ranges.length ? `(${ranges.length})` : ""}</button>
@@ -143,17 +193,18 @@ export default function Screener({ D, meta, R, ranked, total, outside = 0, rankP
         </div>
       )}
       <div className="tablewrap" ref={wrap}>
+        {R && !rows.length && <div className="loading">{view==="saved"&&!savedRows.length?"Pulsa ☆ junto al nombre de una empresa para seguirla.":"Sin coincidencias. Prueba otro nombre o ajusta tus filtros."}</div>}
         {!R ? <div className="loading">Calculando el modelo sobre {D.n.toLocaleString("es")} acciones…</div> : (
           <div className="tgrid" style={{ gridTemplateColumns: tpl }}>
             {cols.map((c) => (
-              <div key={c.k} className={`th thead ${c.num ? "num" : ""} ${c.k === "cmp" ? "cmpcol" : ""} ${sort.key === c.k ? "sorted" : ""}`} onClick={() => clickHead(c.k)} title={c.k === "cmp" ? "Seleccionar hasta 4 empresas para comparar" : c.tip || c.l}>
+              <div key={c.k} className={`th thead col-${c.k} ${c.num ? "num" : ""} ${c.k === "cmp" ? "cmpcol" : ""} ${sort.key === c.k ? "sorted" : ""}`} onClick={() => clickHead(c.k)} title={c.k === "cmp" ? "Seleccionar hasta 4 empresas para comparar" : c.k==="star"?"Guardar en seguimiento":c.tip || c.l}>
                 {c.l}{sort.key === c.k ? (sort.dir === -1 ? " ↓" : " ↑") : ""}
               </div>
             ))}
             {start > 0 && <div style={{ gridColumn: "1 / -1", height: start * ROW }} />}
             {rows.slice(start, end).map((i) => (
               <div key={i} className={`trow ${sel === i ? "sel" : ""} ${pickSet.has(i) ? "pick" : ""}`} onClick={() => setSel(i)}>
-                {cols.map((c) => <div key={c.k} className={`td ${c.num ? "num" : ""} ${c.k === "cmp" ? "cmpcol" : ""}`} onClick={c.k === "cmp" ? (e) => { e.stopPropagation(); if (e.target === e.currentTarget && (cmpSet?.has(D.sym[i]) || !cmpFull)) toggleCmp(D.sym[i]); } : undefined}>{cell(c, i)}</div>)}
+                {cols.map((c) => <div key={c.k} className={`td col-${c.k} ${c.num ? "num" : ""} ${c.k === "cmp" ? "cmpcol" : ""}`} onClick={c.k === "cmp" ? (e) => { e.stopPropagation(); if (e.target === e.currentTarget && (cmpSet?.has(D.sym[i]) || !cmpFull)) toggleCmp(D.sym[i]); } : undefined}>{cell(c, i)}</div>)}
               </div>
             ))}
             {end < rows.length && <div style={{ gridColumn: "1 / -1", height: (rows.length - end) * ROW }} />}

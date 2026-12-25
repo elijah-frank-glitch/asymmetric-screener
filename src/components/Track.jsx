@@ -1,12 +1,14 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { fmtPct, cagrClass } from "../format.js";
+import { evaluateSnapshot, maturity } from "../trackEvidence.js";
+import "../evidence.css";
 
 // Track record: snapshots semanales inmutables (data/predictions) evaluados contra benchmarks.
 // Consume public/data/track.json (ver docs/TRACK_CONTRACT.md §2).
 
 const LOG_URL = "https://github.com/elijah-frank-glitch/asymmetric-screener/tree/main/data/predictions";
-const DEFAULT_THEORY = "adn";
-const PAL = { adn: "#34d399", mayer: "#22d3ee", value: "#60a5fa", disrupt: "#a78bfa", quality: "#f472b6" };
+const DEFAULT_THEORY = "adaptive";
+const PAL = { adaptive: "#34d399", adn: "#60a5fa", mayer: "#22d3ee", value: "#fbbf24", disrupt: "#a78bfa", quality: "#f472b6" };
 const EXTRA = ["#fbbf24", "#fb923c", "#4ade80", "#38bdf8", "#e879f9"];
 const BENCH_COLORS = ["#e6ebf5", "#8b97b0"];
 
@@ -31,6 +33,25 @@ function fmtPrice(x) {
 }
 const daysLabel = (n) => (ok(n) ? `${n} ${n === 1 ? "día" : "días"}` : "—");
 
+// El build local puede no tener la valoración. Las fotos se leen solo bajo
+// demanda y conservan todas las rentabilidades ausentes como nulas.
+export async function loadArchive(error) {
+  const files = import.meta.glob("../../data/predictions/*.json", { import: "default" });
+  const keys = Object.keys(files).filter((k) => /\/\d{4}-\d\d-\d\d\.json$/.test(k)).sort().reverse();
+  if (!keys.length) throw error;
+  const originals = await Promise.all(keys.map((name) => files[name]()));
+  const evaluatedAt = new Date().toISOString();
+  const benchmarks = Object.entries(originals[0].benchmarks || {}).map(([sym, b]) => ({ sym, label: b.label }));
+  const names = new Map();
+  for (const s of originals) for (const [id, t] of Object.entries(s.theories)) if (!names.has(id)) names.set(id, t.name);
+  return {
+    version: 2, evaluatedAt, archived: true,
+    error: "Se muestran las entradas archivadas. Falta una evaluación válida con precios y divisas posteriores.",
+    benchmarks, theories: [...names].map(([id, name]) => ({ id, name })),
+    snapshots: originals.map((s) => evaluateSnapshot(s, {}, {}, evaluatedAt, benchmarks)),
+  };
+}
+
 // caché a nivel de módulo: se descarga una sola vez aunque se cambie de pestaña
 let cache = null;
 function loadTrack() {
@@ -43,6 +64,7 @@ function loadTrack() {
         if (!j || typeof j !== "object" || !Array.isArray(j.snapshots)) throw new Error("formato inválido");
         return j;
       })
+      .catch(loadArchive)
       .catch((e) => { cache = null; throw e; });
   }
   return cache;
@@ -63,9 +85,9 @@ export default function Track() {
         <h2>Track record</h2>
         <div className="warnbox" style={{ maxWidth: 720 }}>
           {err === "notfound"
-            ? "Todavía no hay un registro de predicciones publicado en este despliegue. El primer registro se crea el próximo lunes."
+            ? "No hay registros de predicciones disponibles en este despliegue."
             : <>No se pudo cargar el registro de predicciones ({err}). Intenta recargar la página en unos minutos.</>}
-          {" "}El historial inmutable está en <a href={LOG_URL} target="_blank" rel="noreferrer">GitHub</a>.
+          {" "}El historial de versiones está en <a href={LOG_URL} target="_blank" rel="noreferrer">GitHub</a>.
         </div>
       </div>
     );
@@ -85,80 +107,97 @@ export function TrackView({ T }) {
     let th = Array.isArray(T.theories) && T.theories.length ? T.theories.filter((t) => t && t.id) : [];
     if (!th.length) th = Object.keys(snaps[0]?.theories || {}).map((id) => ({ id, name: id }));
     // default primero
-    return [...th].sort((a, b) => (a.id === DEFAULT_THEORY ? -1 : b.id === DEFAULT_THEORY ? 1 : 0));
+    return th.map((t) => ({...t, name: t.name?.replace(" (default)", "")})).sort((a, b) => (a.id === DEFAULT_THEORY ? -1 : b.id === DEFAULT_THEORY ? 1 : 0));
   }, [T, snaps]);
 
   const [selDate, setSelDate] = useState(snaps[0]?.date || null);
-  const [selTh, setSelTh] = useState(theories.find((t) => t.id === DEFAULT_THEORY)?.id || theories[0]?.id || null);
+  const [selTh, setSelTh] = useState(theories.find((t) => snaps[0]?.theories?.[t.id])?.id || null);
   const snap = snaps.find((s) => s.date === selDate) || snaps[0] || null;
-  const latest = snaps[0] || null;
+  const observed = snaps.some((s) => Object.values(s.theories || {}).some((t) => ok(t.portfolio?.ret)));
   const oldest = snaps[snaps.length - 1] || null;
   const evaluated = T.evaluatedAt ? new Date(T.evaluatedAt) : null;
+  const clocks = snaps.map((s) => maturity(s.date, s.horizon, T.evaluatedAt)).filter(Boolean);
+  const due = clocks.filter((c) => c.complete).length;
+  const clock = snap ? maturity(snap.date, snap.horizon, T.evaluatedAt) : null;
 
   return (
-    <div className="page">
-      <h2>Track record</h2>
+    <div className="page evidence-page">
+      <h2>Track record · registro de predicciones</h2>
       <p className="lead">
-        Cada lunes se congelan las recomendaciones del modelo para cada teoría —el top 20 y el portafolio Kelly de 5 empresas— junto con su
-        precio de entrada, en un <a href={LOG_URL} target="_blank" rel="noreferrer">registro público e inmutable</a>. En cada actualización se mide
-        su retorno real en USD contra el S&P 500 (SPY) y el MSCI ACWI. Los retornos son solo de precio, sin dividendos, en ambos lados.
-        Ojo: en semanas o meses esto es casi puro ruido; el modelo apunta a un horizonte de 5 años.
+        El <a href={LOG_URL} target="_blank" rel="noreferrer">archivo de predicciones</a> conserva la selección, los pesos y los precios de entrada de cada estrategia.
+        {" "}Las comparaciones usan variaciones de precio en USD sin dividendos, a diferencia del backtest histórico.
+        {!theories.some((t) => t.id === "adaptive") && <> <b>El archivo todavía no incluye predicciones del modelo adaptativo.</b></>}
       </p>
-
       {T.error && (
         <div className="warnbox" style={{ marginBottom: 12 }}>
-          <b>Precios desactualizados.</b> En la última actualización no se pudieron obtener los precios actuales, así que los retornos pueden no estar al día.
-          <div className="small" style={{ marginTop: 4, color: "#d9c49a" }}>Detalle: {String(T.error)}</div>
+          <b>Sin valoración de mercado.</b> {String(T.error)}
         </div>
       )}
+      {T.version === 1 && <div className="warnbox">Evaluación antigua. Si faltan precios, los promedios pueden excluir acciones y redistribuir su peso.</div>}
 
       {!snaps.length ? (
         <div className="box" style={{ maxWidth: 720 }}>
           <h4>Sin registros todavía</h4>
-          <div>El primer registro se crea el próximo lunes. A partir de ahí, cada semana se agrega una foto nueva de las recomendaciones y aquí verás cómo les va contra el mercado.</div>
+          <div>No hay selecciones archivadas en este corte.</div>
         </div>
       ) : (
         <>
-          {ok(latest?.days) && latest.days < 7 && (
-            <div className="warnbox" style={{ marginBottom: 12 }}>
-              El registro más reciente ({fmtDate(latest.date)}) tiene apenas {daysLabel(latest.days)}: sus retornos todavía están cerca de 0%.
-              Los resultados empiezan a significar algo después de varios meses, y de verdad recién a varios años.
+          <div className="box proof">
+            <div className="proof-head">
+              <h3>Registros con plazo cumplido · {due} de {snaps.length}</h3>
+              <span className="small">Desde el {fmtDate(oldest?.date)}
+                {evaluated && !Number.isNaN(evaluated.getTime()) && <> · corte al {evaluated.toLocaleDateString("es", { timeZone: "UTC" })}</>}
+              </span>
             </div>
-          )}
-
-          <div className="small" style={{ marginBottom: 6 }}>
-            {snaps.length} {snaps.length === 1 ? "registro" : "registros"} desde el {fmtDate(oldest?.date)}
-            {evaluated && !Number.isNaN(evaluated.getTime()) ? <> · precios evaluados el {evaluated.toLocaleString("es", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</> : null}
+            {clock && <>
+              <div className="proof-progress" role="progressbar" aria-label="Tiempo transcurrido del registro elegido" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(100 * clock.fraction)}>
+                <i style={{width: (100 * clock.fraction) + "%"}} />
+              </div>
+              <div className="proof-head">
+                <span>Entrada · {fmtDate(snap.date)}</span>
+                <b>{daysLabel(clock.days)} · {(clock.fraction * 100).toFixed(1)}% del plazo</b>
+                <span>Objetivo · {fmtDate(clock.due)}</span>
+              </div>
+            </>}
+            <p className="small">
+              {due === 0 ? "Aún no se puede medir si duplicaron al vencimiento. " : "El vencimiento indica tiempo transcurrido. "}
+              Los retornos, cuando existen, llegan hasta el último corte y se pueden solapar entre registros. No representan una serie de inversiones consecutivas ni necesariamente el precio exacto al vencimiento.
+            </p>
           </div>
-
+          {observed && <>
           <div className="tcards">
             {theories.map((t, k) => (
               <TheoryCard key={t.id} t={t} color={colorOf(t.id, k)} sum={T.summary?.[t.id]} oldest={oldest} spy={spy}
-                on={t.id === selTh} onClick={() => setSelTh(t.id)} />
+                on={t.id === selTh} onClick={() => { setSelTh(t.id); if (!snap?.theories?.[t.id]) setSelDate(snaps.find((s) => s.theories?.[t.id])?.date); }} />
             ))}
           </div>
 
           <div className="box">
-            <h4>Retorno del portafolio de 5 por fecha de registro vs SPY</h4>
+            <h4>Retorno de la cartera por fecha de registro frente a sus referencias</h4>
             <TrackChart snaps={snaps} theories={theories} benches={benches} spy={spy} />
             <div className="small" style={{ marginTop: 6 }}>
-              Cada punto es el retorno acumulado, desde esa fecha hasta hoy, del portafolio congelado ese lunes. Los registros más antiguos llevan más tiempo en el mercado.
+              Cada punto es el retorno acumulado de la cartera desde la fecha de entrada hasta el corte. Los horizontes varían. Los promedios de la versión actual exigen al menos un día y cobertura de toda la inversión.
             </div>
           </div>
 
+          </>}
           <div className="box">
             <h4>Detalle por registro</h4>
             <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBottom: 10 }}>
-              <select value={snap?.date || ""} onChange={(e) => setSelDate(e.target.value)}>
+              <select aria-label="Registro de predicciones" value={snap?.date || ""} onChange={(e) => {
+                const next = snaps.find((s) => s.date === e.target.value);
+                if (!next?.theories?.[selTh]) setSelTh(Object.keys(next?.theories || {})[0]);
+                setSelDate(e.target.value);
+              }}>
                 {snaps.map((s) => <option key={s.date} value={s.date}>{fmtDate(s.date)} · {daysLabel(s.days)}</option>)}
               </select>
               <div className="chips">
-                {theories.map((t) => (
-                  <button key={t.id} className={`chip ${t.id === selTh ? "on" : ""}`} onClick={() => setSelTh(t.id)}>{t.name || t.id}</button>
+                {theories.filter((t) => snap?.theories?.[t.id]).map((t) => (
+                  <button key={t.id} aria-pressed={t.id === selTh} className={`chip ${t.id === selTh ? "on" : ""}`} onClick={() => setSelTh(t.id)}>{t.name || t.id}</button>
                 ))}
               </div>
             </div>
-            {snap && <SnapshotDetail snap={snap} th={theories.find((t) => t.id === selTh)} benches={benches} spy={spy} />}
+            {snap && <SnapshotDetail snap={snap} archived={!!T.error} version={T.version} th={theories.find((t) => t.id === selTh)} benches={benches} spy={spy} />}
           </div>
         </>
       )}
@@ -174,21 +213,21 @@ function TheoryCard({ t, color, sum, oldest, spy, on, onClick }) {
   const firstSpy = oldest?.bench?.[spy];
   return (
     <button className={`card tcard ${isDef ? "def" : ""} ${on ? "on" : ""}`} onClick={onClick} style={{ borderTopColor: color }}>
-      <small style={{ color: "var(--text)", fontWeight: 600 }}>{t.name || t.id}{isDef && <span className="tag" style={{ marginLeft: 6 }}>default</span>}</small>
+      <small style={{ color: "var(--text)", fontWeight: 600 }}>{t.name || t.id}{isDef && <span className="tag" style={{ marginLeft: 6 }}>adaptativo</span>}</small>
       {n > 0 ? (
         <>
           <b className={rc(sum.avgPortfolioRet)}>{pct(sum.avgPortfolioRet, 2)}</b>
           <em>Portafolio, promedio por registro · <span className={rc(sum.avgExcessVsSPY)}>{pct(sum.avgExcessVsSPY, 2)}</span> vs SPY</em>
           <span className="tstats">
-            <span>Top 20 <b className={rc(sum.avgTop20Ret)}>{pct(sum.avgTop20Ret, 2)}</b></span>
-            <span>Gana a SPY <b>{ok(sum.winRateVsSPY) ? `${Math.round(sum.winRateVsSPY * 100)}%` : "—"}</b></span>
+            <span>Top 20 {ok(sum.top20Count) && <>({sum.top20Count})</>} <b className={rc(sum.avgTop20Ret)}>{pct(sum.avgTop20Ret, 2)}</b></span>
+            <span>Supera a SPY {ok(sum.pairs) && <>({sum.pairs})</>} <b>{ok(sum.winRateVsSPY) ? `${Math.round(sum.winRateVsSPY * 100)}%` : "—"}</b></span>
             <span>Registros <b>{n}</b></span>
           </span>
         </>
       ) : (
         <>
           <b className="neu">—</b>
-          <em>Aún no hay registros con al menos 1 día de antigüedad.</em>
+          <em>Sin registros con al menos un día y valoración completa.</em>
         </>
       )}
       {oldest && first && (
@@ -292,7 +331,7 @@ function niceStep(raw) {
   return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p;
 }
 
-function SnapshotDetail({ snap, th, benches, spy }) {
+function SnapshotDetail({ snap, th, benches, spy, archived, version }) {
   const d = th ? snap.theories?.[th.id] : null;
   if (!th || !d) return <div className="small">Esta teoría no tiene datos en el registro del {fmtDate(snap.date)}.</div>;
   const port = d.portfolio || {};
@@ -301,39 +340,49 @@ function SnapshotDetail({ snap, th, benches, spy }) {
   const t20 = d.top20 || {};
   const spyRet = snap.bench?.[spy];
   const wSum = picks.reduce((s, p) => s + (ok(p.weight) ? p.weight : 0), 0);
-  const wExp = picks.reduce((s, p) => s + (ok(p.weight) && ok(p.expCagr) ? p.weight * p.expCagr : 0), 0);
+  const cash = ok(port.cash) ? port.cash : 0;
+  const invested = picks.filter(p => p.weight > 0);
+  const terminal = ok(snap.horizon) && snap.horizon > 0 && !port.invalidWeights && invested.every((p) => ok(p.expCagr)) ?
+    invested.reduce((s, p) => s + p.weight * (1 + p.expCagr) ** snap.horizon, cash * (1 + (port.cashRate ?? 0.03)) ** snap.horizon) : null;
+  const expected = ok(terminal) && wSum + cash > 0 ? (terminal / (wSum + cash)) ** (1 / snap.horizon) - 1 : null;
   const missP = ok(port.missing) ? port.missing : picks.filter((p) => p.missing).length;
   const missT = ok(t20.missing) ? t20.missing : top.filter((p) => p.missing).length;
 
   return (
     <>
-      <div className="kpis">
-        <div className="card"><small>Portafolio de 5</small><b className={rc(port.ret)}>{pct(port.ret, 2)}</b><em>{ok(sub(port.ret, spyRet)) ? <>vs SPY: <span className={rc(sub(port.ret, spyRet))}>{pct(sub(port.ret, spyRet), 2)}</span></> : "—"}</em></div>
+      {!archived && <div className="kpis">
+        <div className="card"><small>Portafolio</small><b className={rc(port.ret)}>{pct(port.ret, 2)}</b><em>{ok(sub(port.ret, spyRet)) ? <>vs SPY: <span className={rc(sub(port.ret, spyRet))}>{pct(sub(port.ret, spyRet), 2)}</span></> : "—"}</em></div>
         <div className="card"><small>Top 20 (igual peso)</small><b className={rc(t20.ret)}>{pct(t20.ret, 2)}</b><em>Superan a SPY: {ok(t20.hitRate) ? `${Math.round(t20.hitRate * 100)}%` : "—"}{ok(t20.n) ? ` de ${t20.n}` : ""}</em></div>
         {benches.map((b) => (
           <div className="card" key={b.sym}><small>{b.label || b.sym}</small><b className={rc(snap.bench?.[b.sym])}>{pct(snap.bench?.[b.sym], 2)}</b><em>mismo periodo</em></div>
         ))}
         <div className="card"><small>Periodo</small><b style={{ fontSize: 15 }}>{daysLabel(snap.days)}</b><em>desde el {fmtDate(snap.date)}{ok(snap.horizon) ? ` · horizonte ${snap.horizon}a` : ""}</em></div>
-      </div>
-      {(missP > 0 || missT > 0) && (
+      </div>}
+      {port.invalidWeights && <div className="warnbox">Pesos inválidos o incompletos. Se omite el retorno de la cartera.</div>}
+      {!archived && (missP > 0 || missT > 0) && (
         <div className="small" style={{ margin: "-6px 0 10px", color: "var(--warn)" }}>
-          Sin precio actual: {missP} en el portafolio, {missT} en el top 20. Se excluyen de los promedios.
+          Faltan precios comparables o divisas para {missP} posiciones de la cartera y {missT} del top 20.
+          {version === 2 && <> Se omite el retorno de cada grupo incompleto.
+            {missP > 0 && ok(port.coveredRet) && <> La parte valorada ({pct(port.coverage, 1).replace("+","")}) rindió {pct(port.coveredRet, 2)}.</>}
+            {missT > 0 && ok(t20.coveredRet) && <> La parte valorada del top 20 rindió {pct(t20.coveredRet, 2)}.</>}
+          </>}
         </div>
       )}
 
-      <h4 className="tsub">Portafolio Kelly de {picks.length} · {th.name || th.id}</h4>
+      <h4 className="tsub">Cartera de {picks.length} posiciones · {th.name || th.id}</h4>
       <div style={{ overflowX: "auto" }}>
         <table className="simple">
           <thead><tr><th>Empresa</th><th>País</th><th>Peso</th><th>Precio entrada</th><th>Precio actual</th><th>Ret. USD</th><th>CAGR esp. (entonces)</th></tr></thead>
           <tbody>
             {picks.map((p, j) => <PickRow key={p.sym || j} p={p} weight={p.weight} />)}
+            {cash > 0 && <tr><td>Efectivo · supuesto anual {pct(port.cashRate ?? 0.03)}</td><td></td><td>{(100 * cash).toFixed(1)}%</td><td></td><td></td><td>{pct(port.cashRet, 2)}</td><td>{pct(port.cashRate ?? 0.03)}</td></tr>}
             <tr className="tot">
-              <td style={{ fontFamily: "var(--sans)" }}>Portafolio{missP > 0 ? <span className="small"> ({missP} sin precio)</span> : null}</td>
+              <td style={{ fontFamily: "var(--sans)" }}>Portafolio{missP > 0 ? <span className="small"> ({missP} sin valoración)</span> : null}</td>
               <td></td>
-              <td>{ok(wSum) ? `${(wSum * 100).toFixed(0)}%` : "—"}</td>
+              <td>{ok(wSum) ? `${((wSum + cash) * 100).toFixed(0)}%` : "—"}</td>
               <td></td><td></td>
               <td className={rc(port.ret)}>{pct(port.ret, 2)}</td>
-              <td className={cagrClass(wSum > 0 ? wExp / wSum : NaN)}>{wSum > 0 ? pct(wExp / wSum) : "—"}</td>
+              <td className={cagrClass(expected)}>{pct(expected)}</td>
             </tr>
             {benches.map((b) => (
               <tr key={b.sym}>
@@ -347,7 +396,7 @@ function SnapshotDetail({ snap, th, benches, spy }) {
         </table>
       </div>
 
-      <h4 className="tsub" style={{ marginTop: 16 }}>Top {top.length} por retorno esperado{missT > 0 ? <span className="small" style={{ textTransform: "none", letterSpacing: 0 }}> · {missT} sin precio</span> : null}</h4>
+      <h4 className="tsub" style={{ marginTop: 16 }}>Top {top.length} al registrar la selección{missT > 0 ? <span className="small" style={{ textTransform: "none", letterSpacing: 0 }}> · {missT} sin valoración</span> : null}</h4>
       <div style={{ overflowX: "auto" }}>
         <table className="simple">
           <thead><tr><th>#</th><th style={{ textAlign: "left" }}>Empresa</th><th>País</th><th>Precio entrada</th><th>Precio actual</th><th>Ret. USD</th><th>CAGR esp. (entonces)</th></tr></thead>
@@ -364,7 +413,7 @@ function SnapshotDetail({ snap, th, benches, spy }) {
         </table>
       </div>
       <div className="small" style={{ marginTop: 6 }}>
-        Precios en la moneda local de cotización. El retorno USD incluye la variación del tipo de cambio y excluye dividendos.
+        Precios en moneda local. El retorno USD incluye la variación cambiaria y excluye dividendos. Los precios de cierre pueden distorsionarse por desdoblamientos o cambios de instrumento. El CAGR esperado es la proyección anual compuesta original.{snap.commit && <> Versión registrada · {snap.commit}.</>}
       </div>
     </>
   );
@@ -373,13 +422,13 @@ function SnapshotDetail({ snap, th, benches, spy }) {
 function PickRow({ p, rank, weight }) {
   const name = (
     <div className="nm" style={{ display: "flex", flexDirection: "column", lineHeight: 1.2 }}>
-      <b style={{ fontFamily: "var(--mono)", fontSize: 12 }}>{p.ticker || p.sym || "—"}{p.missing && <span className="tag" style={{ marginLeft: 6, color: "var(--warn)" }}>sin precio</span>}</b>
+      <b style={{ fontFamily: "var(--mono)", fontSize: 12 }}>{p.ticker || p.sym || "—"}{p.missing && <span className="tag" style={{ marginLeft: 6, color: "var(--warn)" }}>sin valoración</span>}</b>
       <span style={{ color: "var(--muted)", fontSize: 11, fontFamily: "var(--sans)", maxWidth: 240, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.name || ""}</span>
     </div>
   );
   const cur = p.currency ? <span className="small"> {p.currency}</span> : null;
   return (
-    <tr style={p.missing ? { opacity: 0.6 } : undefined}>
+    <tr style={p.missing ? { opacity: 0.92 } : undefined}>
       {rank != null && <td>{rank}</td>}
       <td style={{ textAlign: "left", fontFamily: "var(--sans)" }}>{name}</td>
       <td style={{ fontFamily: "var(--sans)", color: "var(--muted)", whiteSpace: "nowrap" }}>{p.country || "—"}</td>

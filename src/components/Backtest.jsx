@@ -1,9 +1,13 @@
+import CohortEvidence from "./CohortEvidence.jsx";
+import PitResearch from "./PitResearch.jsx";
+import AdaptiveWalk from "./AdaptiveWalk.jsx";
+import { weightedCagr } from "../evidence.js";
 import Validation from "./Validation.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import { fmtPct, cagrClass } from "../format.js";
 import { loadBacktest } from "../backtestData.js";
 
-// Backtest histórico (EE.UU., datos SEC): el mismo modelo reproducido con datos point-in-time.
+// Backtest histórico (EE.UU., datos SEC): archivo de estrategias previas con desfase aproximado.
 // Consume /backtest.json (ver docs/BACKTEST_CONTRACT.md §2).
 
 const DEFAULT_THEORY = "adn";
@@ -63,8 +67,9 @@ export default function Backtest() {
 }
 
 export function BacktestView({ B }) {
+  const [adaptive, setAdaptive] = useState("pit");
   const theories = useMemo(() => {
-    let th = arr(B.theories).filter((t) => t && t.id && B.byDate?.[t.id]);
+    let th = arr(B.theories).filter((t) => t && t.id && B.byDate?.[t.id]).map(t => ({ ...t, name: t.name?.replace(" (default)", "") }));
     if (!th.length) th = Object.keys(B.byDate || {}).map((id) => ({ id, name: id }));
     return [...th].sort((a, b) => (a.id === DEFAULT_THEORY ? -1 : b.id === DEFAULT_THEORY ? 1 : 0));
   }, [B]);
@@ -80,30 +85,39 @@ export function BacktestView({ B }) {
   const rows = arr(B.byDate?.[th?.id]?.[h]);
   const sum = B.summary?.[th?.id]?.[h] || null;
   const calib = arr(B.calibration?.[th?.id]).filter((c) => c && ok(c.decile)).sort((a, b) => a.decile - b.decile);
-  const ic1 = arr(B.ic?.[th?.id]?.[1]);
-  const ic5 = arr(B.ic?.[th?.id]?.[5]);
+  const ic1 = arr(B.ic?.[th?.id]?.[1]).filter(r => r?.partial === false);
+  const ic5 = arr(B.ic?.[th?.id]?.[5]).filter(r => r?.partial === false);
   const dates = arr(B.dates);
   const runAt = B.runAt ? new Date(B.runAt) : null;
-  const notes = arr(B.notes).filter((n) => typeof n === "string" && n.trim());
+  // Algunas notas históricas contradicen el algoritmo que creó el archivo.
+  const notes = arr(B.notes).filter((n) => typeof n === "string" && n.trim() &&
+    !/^(Mismo motor|Ranking por CAGR|Se omiten las empresas|Los horizontes de 3)/.test(n));
 
   return (
-    <div className="page">
-      <h2>Backtest histórico</h2>
+    <div className="page evidence-page">
+      <div className="proof-head" style={{ marginBottom: 12 }}>
+        <h2>Backtest histórico · Estados Unidos</h2>
+        <div className="chips">
+          <button className={adaptive==="pit"?"chip on":"chip"} aria-pressed={adaptive==="pit"} onClick={()=>setAdaptive("pit")}>Miembros históricos</button>
+          <button className={adaptive===true ? "chip on" : "chip"} aria-pressed={adaptive===true} onClick={() => setAdaptive(true)}>Prueba adaptativa anterior</button>
+          <button className={!adaptive ? "chip on" : "chip"} aria-pressed={!adaptive} onClick={() => setAdaptive(false)}>Archivo de estrategias</button>
+        </div>
+      </div>
+      {adaptive==="pit" ? <PitResearch /> : adaptive ? <AdaptiveWalk /> : <>
       <p className="lead">
-        ¿Habría funcionado el modelo? Para cada 30 de abril entre {yearOf(dates[0]) !== "—" ? yearOf(dates[0]) : "2011"} y {yearOf(dates[dates.length - 1]) !== "—" ? yearOf(dates[dates.length - 1]) : "2025"} se
-        reconstruyó el universo de acciones de EE.UU. con los reportes anuales presentados a la SEC (XBRL), usando <b>solo la información que ya era pública en esa fecha</b>,
-        y se corrió exactamente el mismo modelo que usa la app. Luego se midió el retorno total real (con dividendos) de sus recomendaciones a 1, 3 y 5 años, frente al S&P 500 (SPY)
-        y frente al promedio de todo el universo filtrado.
+        Carteras formadas cada 30 de abril de {yearOf(dates[0])} a {yearOf(dates.at(-1))}. Se ordenaron por crecimiento logarítmico esperado a {B.modelHorizon || 5} años.
+        {" "}<b>Este archivo evalúa las teorías anteriores. La prueba adaptativa se calcula por separado.</b>
       </p>
-      <div className="warnbox" style={{ marginBottom: 14, maxWidth: 900 }}>
-        <b>Limitaciones importantes.</b> Solo cubre EE.UU.: no existe un histórico equivalente para las otras ~48.000 acciones globales del screener.
-        Hay <b>sesgo de supervivencia</b>: solo hay precios de empresas que siguen cotizando hoy. Las cifras principales están sin corregir; la sección <i>Validación científica</i> muestra la corrección estimada.
-        El consenso de analistas y los datos trimestrales no existen en el histórico, así que esos factores no influyen. Un buen backtest no garantiza resultados futuros.
+      <div className="warnbox" style={{ marginBottom: 14 }}>
+        <b>Posible sesgo al alza.</b> Faltan empresas que dejaron de cotizar. Los <a href="https://www.sec.gov/search-filings/edgar-application-programming-interfaces" rel="noreferrer" target="_blank">datos agrupados de la SEC</a> pueden incluir revisiones posteriores, aunque se hayan retrasado 75 días.
+        {" "}El panel carece de clasificación sectorial detallada y de previsiones de analistas. Los ajustes por bajas son simulaciones.
         {notes.length > 0 && (
           <details style={{ marginTop: 6 }}>
             <summary style={{ cursor: "pointer" }}>Ver notas técnicas de la metodología ({notes.length})</summary>
             <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
               {notes.map((n, i) => <li key={i}>{n}</li>)}
+              <li>El resumen conserva el último precio con una reducción del 15% en bajas detectadas e imputa un retorno cuando falta el precio final. El análisis de multiplicación solo usa fechas completas sin bajas detectadas en el top 20.</li>
+              <li><a href="/backtest.json" target="_blank" rel="noreferrer">Descargar el archivo histórico de resultados</a></li>
             </ul>
           </details>
         )}
@@ -123,20 +137,21 @@ export function BacktestView({ B }) {
           <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
             <div className="chips">
               {theories.map((t, k) => (
-                <button key={t.id} className={`chip ${t.id === th.id ? "on" : ""}`} onClick={() => setSelTh(t.id)}
+                <button key={t.id} aria-pressed={t.id === th.id} className={`chip ${t.id === th.id ? "on" : ""}`} onClick={() => setSelTh(t.id)}
                   style={t.id === th.id ? { borderColor: colorOf(t.id, k), color: colorOf(t.id, k) } : undefined}>{t.name || t.id}</button>
               ))}
             </div>
             <div className="chips">
               {horizons.map((x) => (
-                <button key={x} className={`chip ${x === h ? "on" : ""}`} onClick={() => setH(x)}>{hLabel(x)}</button>
+                <button key={x} aria-pressed={x === h} className={`chip ${x === h ? "on" : ""}`} onClick={() => setH(x)}>{hLabel(x)}</button>
               ))}
             </div>
           </div>
 
+          <CohortEvidence rows={rows} h={h} />
           <Kpis sum={sum} h={h} />
 
-          <Conclusion th={th} h={h} sum={sum} calib={calib} ic={h === 1 ? ic1 : ic5} icH={h === 1 ? 1 : 5} />
+          <Conclusion th={th} h={h} sum={sum} ic={h === 1 ? ic1 : h === 5 ? ic5 : []} icH={h} />
 
           <Validation B={B} h={h} theory={th.id} />
 
@@ -145,30 +160,31 @@ export function BacktestView({ B }) {
             {rows.length ? <ReturnsChart rows={rows} h={h} /> : <div className="small">No hay datos para esta teoría y horizonte.</div>}
             <div className="small" style={{ marginTop: 6 }}>
               Cada grupo de barras es una cartera armada el 30 de abril de ese año y mantenida {hLabel(h)}. Las barras rayadas son periodos que aún no terminan
-              (se miden hasta hoy) y no entran en los promedios.{h > 1 ? " Con horizontes de varios años, los periodos se superponen: no son observaciones independientes." : ""}
+              (se miden hasta el corte) y no entran en los promedios.{h > 1 ? " Con horizontes de varios años, los periodos se superponen: no son observaciones independientes." : ""}
             </div>
           </div>
 
           <div className="box">
-            <h4>Calibración: retorno esperado vs realizado por decil (horizonte 5 años)</h4>
+            <h4>Retorno anual por decil a 5 años · media prevista y mediana observada</h4>
             {calib.length ? <CalibChart calib={calib} color={colorOf(th.id, thK)} /> : <div className="small">No hay datos de calibración para esta teoría.</div>}
             <div className="small" style={{ marginTop: 6 }}>
-              En cada fecha se ordenan todas las empresas por su CAGR esperado y se dividen en 10 grupos: el decil 1 es el 10% con mayor retorno esperado y el decil 10 el de menor.
-              Si el modelo ordena bien, el CAGR realizado debería ir bajando del decil 1 al 10. No importa tanto que el nivel coincida (el modelo suele ser optimista); importa el orden.
+              Se agrupan las acciones de todas las fechas completas con retorno observado. El decil 1 reúne el 10% con mayor crecimiento anual previsto.
+              La diferencia entre media prevista y mediana observada también depende de la asimetría de los resultados.
             </div>
           </div>
 
           <div className="box">
-            <h4>Poder predictivo (IC) por fecha</h4>
+            <h4>Correlación de rangos por fecha · periodos completos</h4>
             <IcBlock ic1={ic1} ic5={ic5} />
           </div>
 
           <div className="box">
             <h4>Portafolio Kelly de 5 en cada fecha · retorno a {hLabel(h)}</h4>
-            <PicksList rows={rows} h={h} />
+            <PicksList rows={rows} h={h} modelH={B.modelHorizon || 5} />
           </div>
         </>
       )}
+      </>}
     </div>
   );
 }
@@ -194,64 +210,34 @@ function Kpis({ sum, h }) {
         <div className="card"><small>Se volvieron 10x</small><b>{ok(sum.hitRate10x) ? `${(sum.hitRate10x * 100).toFixed(1)}%` : "—"}</b><em>de los nombres del top 20 en {hLabel(h)}</em></div>
       </div>
       <div className="small" style={{ margin: "-6px 0 12px" }}>
-        Basado en {sum.periods} {sum.periods === 1 ? "periodo completo" : "periodos completos"} de {hLabel(h)}. CAGR = retorno anual compuesto. pp = puntos porcentuales por año.
+        Basado en {sum.periods} {sum.periods === 1 ? "periodo completo" : "periodos completos"} de {hLabel(h)}. Se resume la media geométrica de los retornos anuales compuestos (CAGR) entre fechas, antes del ajuste por bajas. La diferencia frente a SPY se expresa en puntos porcentuales (pp).
       </div>
     </>
   );
 }
 
-// Correlación de rangos simple (Spearman sin empates) para la conclusión
-function spearman(xs, ys) {
-  const n = xs.length;
-  if (n < 3) return null;
-  const rank = (v) => { const idx = v.map((x, i) => [x, i]).sort((a, b) => a[0] - b[0]); const r = new Array(n); idx.forEach(([, i], k) => (r[i] = k + 1)); return r; };
-  const rx = rank(xs), ry = rank(ys);
-  const d2 = rx.reduce((s, r, i) => s + (r - ry[i]) ** 2, 0);
-  return 1 - (6 * d2) / (n * (n * n - 1));
-}
 const avg = (a) => { const v = a.filter(ok); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
 function icVerdict(x) {
   if (!ok(x)) return { txt: "sin datos", cls: "neu" };
-  if (x > 0.05) return { txt: "bueno", cls: "pos2" };
-  if (x >= 0) return { txt: "débil", cls: "neu" };
-  return { txt: "no predice", cls: "neg" };
+  if (x > 0) return { txt: "positiva", cls: "pos2" };
+  if (x < 0) return { txt: "negativa", cls: "neg" };
+  return { txt: "nula", cls: "neu" };
 }
 
-function Conclusion({ th, h, sum, calib, ic, icH }) {
+function Conclusion({ th, h, sum, ic, icH }) {
   if (!sum || !ok(sum.periods) || sum.periods <= 0) return null;
-  const name = th.name || th.id;
-  const parts = [];
-  const cmp = (a, b) => {
-    if (!ok(a) || !ok(b)) return "";
-    const d = (a - b) * 100;
-    if (Math.abs(d) < 0.25) return "prácticamente lo mismo que";
-    return `${Math.abs(d).toFixed(1)} puntos porcentuales al año ${d > 0 ? "más" : "menos"} que`;
-  };
-  if (ok(sum.top20Cagr) && ok(sum.spyCagr)) {
-    parts.push(`A ${hLabel(h)}, el top 20 de la teoría «${name}» rindió ${pct(sum.top20Cagr)} anual frente a ${pct(sum.spyCagr)} del S&P 500: ${cmp(sum.top20Cagr, sum.spyCagr)} el índice, en ${sum.periods} ${sum.periods === 1 ? "periodo completo" : "periodos completos"}.`);
-  }
-  if (ok(sum.top20WinRateVsSpy)) parts.push(`Le ganó al SPY en el ${pctPlain(sum.top20WinRateVsSpy)} de esos periodos.`);
-  if (ok(sum.top5Cagr)) parts.push(`El portafolio concentrado de 5 rindió ${pct(sum.top5Cagr)} anual${ok(sum.top20Cagr) ? `, ${cmp(sum.top5Cagr, sum.top20Cagr)} el top 20` : ""}; al tener pocas acciones, su resultado depende mucho más de la suerte.`);
-  if (ok(sum.universeCagr) && ok(sum.top20Cagr)) {
-    parts.push(`El universo completo (que también tiene sesgo de supervivencia) rindió ${pct(sum.universeCagr)} anual; la comparación más justa del modelo es contra esa cifra: el top 20 obtuvo ${cmp(sum.top20Cagr, sum.universeCagr)} el universo.`);
-  }
-  const cv = calib.filter((c) => ok(c.realCagr));
-  if (cv.length >= 5) {
-    const rho = spearman(cv.map((c) => c.decile), cv.map((c) => c.realCagr));
-    const first = cv[0], last = cv[cv.length - 1];
-    if (ok(rho)) {
-      const q = rho <= -0.7 ? "ordena bien" : rho <= -0.3 ? "ordena de forma parcial" : rho < 0.3 ? "casi no ordena" : "ordena al revés";
-      parts.push(`En la calibración, el modelo ${q}: el decil 1 realizó ${pct(first.realCagr)} anual y el decil ${last.decile} ${pct(last.realCagr)}.`);
-    }
-  }
+  const adjusted = sum.adj?.central?.top20Cagr;
   const icAvg = avg(arr(ic).map((x) => x?.ic));
-  if (ok(icAvg)) parts.push(`El IC promedio a ${hLabel(icH)} fue ${icAvg.toFixed(3)} (${icVerdict(icAvg).txt}).`);
-  if (sum.periods < 8) parts.push("Con tan pocos periodos, el resultado es poco concluyente.");
-  parts.push("Recuerda las limitaciones de arriba: solo EE.UU., con sesgo de supervivencia y sin datos de analistas.");
+  const difference = ok(adjusted) && ok(sum.spyCagr) ? adjusted - sum.spyCagr : null;
   return (
-    <div className="box" style={{ borderColor: "var(--line2)" }}>
-      <h4>Conclusión</h4>
-      <div className="prose">{parts.join(" ")}</div>
+    <div className="box">
+      <h4>Cómo cambia la comparación con SPY · {th.name || th.id}</h4>
+      <div className="prose">
+        A {hLabel(h)}, el top 20 rindió {pct(sum.top20Cagr, 2)} anual frente a {pct(sum.spyCagr, 2)} de SPY.
+        {ok(adjusted) && <> Bajo el supuesto central para las bajas, el rendimiento del top 20 sería del <b>{pct(adjusted, 2)}</b>
+          {ok(difference) && <> ({pct(difference, 2).replace("%", " pp")} frente a SPY)</>}.</>}
+        {ok(icAvg) && <> La correlación media entre el orden del crecimiento anual previsto y los retornos posteriores a {hLabel(icH)} fue {icAvg.toFixed(3)}.</>}
+      </div>
     </div>
   );
 }
@@ -336,7 +322,7 @@ function ReturnsChart({ rows, h }) {
       </div>
       {hr && (
         <div style={{ position: "absolute", top: 6, left: `${Math.min(78, Math.max(22, ((P.l + (hover + 0.5) * gw) / W) * 100))}%`, transform: "translateX(-50%)", background: "#0b1220", border: "1px solid #2a3858", borderRadius: 7, padding: "6px 9px", fontSize: 11, pointerEvents: "none", whiteSpace: "nowrap", zIndex: 2 }}>
-          <div style={{ color: "#8b97b0", marginBottom: 3 }}>Desde el {fmtDate(hr.date)} · {hr.partial ? <span style={{ color: "var(--warn)" }}>periodo incompleto (hasta hoy)</span> : hLabel(h)}{ok(hr.n) ? ` · ${hr.n.toLocaleString("es")} empresas` : ""}</div>
+          <div style={{ color: "#8b97b0", marginBottom: 3 }}>Desde el {fmtDate(hr.date)} · {hr.partial ? <span style={{ color: "var(--warn)" }}>periodo incompleto (hasta el corte)</span> : hLabel(h)}{ok(hr.n) ? ` · ${hr.n.toLocaleString("es")} empresas` : ""}</div>
           {SERIES.map((s) => (
             <div key={s.key} style={{ color: s.color, fontFamily: "JetBrains Mono" }}>{s.name}: {pct(hr[s.key])}</div>
           ))}
@@ -428,19 +414,19 @@ function IcBlock({ ic1, ic5 }) {
   return (
     <>
       <div className="prose" style={{ marginBottom: 10 }}>
-        El IC (coeficiente de información) mide si las empresas a las que el modelo les veía más potencial realmente rindieron más: es la correlación de rangos entre el retorno esperado
-        y el realizado en cada fecha. Va de −1 a +1. Como guía: <span className="pos2">mayor a 0,05 es bueno</span>, <span className="neu">entre 0 y 0,05 es débil</span> y
-        {" "}<span className="neg">menor a 0 significa que no predice</span>. En inversión cuantitativa, un IC sostenido de 0,05 ya es valioso.
+        El coeficiente de Spearman compara el orden por crecimiento anual esperado con el orden por rendimiento observado en cada fecha.
+        Va de −1 (orden inverso) a +1 (mismo orden). Aquí se compara el pronóstico de crecimiento anual, que puede diferir del orden usado para elegir la cartera.
+        Solo se incluyen fechas completas y acciones con retorno observado.
       </div>
       <div className="kpis">
-        <div className="card"><small>IC promedio · 1 año</small><b className={v1.cls}>{ok(a1) ? a1.toFixed(3) : "—"}</b><em>{v1.txt} · {ic1.filter((x) => ok(x?.ic)).length} fechas</em><div style={{ marginTop: 6 }}><Spark data={ic1} /></div></div>
-        <div className="card"><small>IC promedio · 5 años</small><b className={v5.cls}>{ok(a5) ? a5.toFixed(3) : "—"}</b><em>{v5.txt} · {ic5.filter((x) => ok(x?.ic)).length} fechas</em><div style={{ marginTop: 6 }}><Spark data={ic5} /></div></div>
+        <div className="card"><small>Correlación media · 1 año</small><b className={v1.cls}>{ok(a1) ? a1.toFixed(3) : "—"}</b><em>{v1.txt} · {ic1.filter((x) => ok(x?.ic)).length} fechas</em><div style={{ marginTop: 6 }}><Spark data={ic1} /></div></div>
+        <div className="card"><small>Correlación media · 5 años</small><b className={v5.cls}>{ok(a5) ? a5.toFixed(3) : "—"}</b><em>{v5.txt} · {ic5.filter((x) => ok(x?.ic)).length} fechas</em><div style={{ marginTop: 6 }}><Spark data={ic5} /></div></div>
       </div>
       <details>
-        <summary style={{ cursor: "pointer", color: "var(--muted)", fontSize: 12 }}>Ver IC por fecha</summary>
+        <summary style={{ cursor: "pointer", color: "var(--muted)", fontSize: 12 }}>Ver correlaciones por fecha</summary>
         <div style={{ overflowX: "auto", marginTop: 8 }}>
           <table className="simple" style={{ maxWidth: 460 }}>
-            <thead><tr><th>Fecha</th><th>IC 1 año</th><th>IC 5 años</th></tr></thead>
+            <thead><tr><th>Fecha</th><th>1 año</th><th>5 años</th></tr></thead>
             <tbody>
               {list.map((r) => (
                 <tr key={r.date}>
@@ -462,15 +448,14 @@ function IcBlock({ ic1, ic5 }) {
   );
 }
 
-function PicksList({ rows, h }) {
+function PicksList({ rows, h, modelH }) {
   const list = [...rows].filter(Boolean).reverse(); // reciente primero
   if (!list.length) return <div className="small">No hay portafolios para este horizonte.</div>;
   return (
     <div>
       {list.map((r, i) => {
         const picks = arr(r.picks);
-        const wExp = picks.reduce((s, p) => s + (ok(p?.weight) && ok(p?.expCagr) ? p.weight * p.expCagr : 0), 0);
-        const wSum = picks.reduce((s, p) => s + (ok(p?.weight) && ok(p?.expCagr) ? p.weight : 0), 0);
+        const expected = weightedCagr(picks, modelH);
         return (
           <details key={r.date || i} style={{ borderBottom: "1px solid var(--line)", padding: "6px 0" }}>
             <summary style={{ cursor: "pointer", display: "flex", flexWrap: "wrap", gap: "4px 12px", alignItems: "baseline", fontSize: 12 }}>
@@ -483,7 +468,7 @@ function PicksList({ rows, h }) {
             {picks.length ? (
               <div style={{ overflowX: "auto", marginTop: 6 }}>
                 <table className="simple">
-                  <thead><tr><th>Empresa</th><th>Peso</th><th>CAGR esp. (entonces)</th><th>Retorno real {r.partial ? "(hasta hoy)" : `a ${hLabel(h)}`}</th></tr></thead>
+                  <thead><tr><th>Empresa</th><th>Peso</th><th>CAGR esperado a {modelH} años</th><th>Retorno {r.partial ? "(hasta el corte)" : `a ${hLabel(h)}`}</th></tr></thead>
                   <tbody>
                     {picks.map((p, j) => (
                       <tr key={j}>
@@ -499,7 +484,7 @@ function PicksList({ rows, h }) {
                     <tr className="tot">
                       <td style={{ fontFamily: "var(--sans)" }}>Portafolio</td>
                       <td></td>
-                      <td className={cagrClass(wSum > 0 ? wExp / wSum : NaN)}>{wSum > 0 ? pct(wExp / wSum) : "—"}</td>
+                      <td className={cagrClass(expected)}>{pct(expected)}</td>
                       <td className={rc(r.top5)}>{pct(r.top5)}</td>
                     </tr>
                   </tbody>

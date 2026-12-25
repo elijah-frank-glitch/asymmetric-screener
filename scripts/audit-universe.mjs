@@ -1,0 +1,65 @@
+import { loadData } from './load-node.mjs';
+import { companyInputs, detail, runModel, passesFilters, DEFAULT_FILTERS } from '../src/engine.js';
+import { adaptivePreset, reviewFlags } from '../src/adaptive.js';
+import { references, azulSensitivity } from '../src/companyCheckpoints.js';
+import { writeFileSync, readFileSync, mkdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+const {D,meta,core}=loadData();
+const original=JSON.parse(readFileSync(new URL('../docs/audit-before.json',import.meta.url)));
+const out=new URL('../data/audit/',import.meta.url);
+mkdirSync(out,{recursive:true});
+const settings={...adaptivePreset,preset:'adaptive',horizon:5};
+const R=runModel(D,settings);
+const all=Array.from(D.sym.keys()), filter=i=>passesFilters(D,i,DEFAULT_FILTERS);
+const rank=all.filter(i=>filter(i)&&!R.flagged[i]&&Number.isFinite(R.E[i])).sort((a,b)=>R.score[b]-R.score[a]);
+const byId=new Map(rank.map((id,j)=>[id,j+1]));
+const previous=new Map(original.top20.map((x,j)=>[x.sym,j+1]));
+const round=x=>Number.isFinite(x)?Number(x.toFixed(4)):'';
+const quote=x=>'"'+String(x).replace(/^([=+@-])(?=\D)/,"'$1").replaceAll('"','""')+'"';
+const totals={},flagCount={};
+const rows=['Corte;Bolsa y símbolo;Empresa;Industria;Estado;Posición adaptativa;Top 20 anterior;Score sobre 100;Promedio 5a;Bajista;Base;Alcista;Ventas YoY %;Margen neto %;Margen FCF %;Deuda neta sobre capitalización;Patrimonio sobre capitalización;Motivo revisión;Prueba pendiente;Contraste externo'];
+const check=i=>{
+ const c=companyInputs(D,i,R.quality[i]);
+ const reasons=reviewFlags(c);
+ if(R.flagged[i]&&!reasons.length)reasons.push('Proyección fuera de escala');
+ for(const f of reasons)flagCount[f]=(flagCount[f]||0)+1;
+ const status=byId.has(i)?'En ranking':!filter(i)?'Fuera de filtros':'En revisión';
+ totals[status]=(totals[status]||0)+1;
+ const checks=[];
+ if(c.interm) checks.push('Capital regulatorio y solvencia');
+ if(c.cyc) checks.push('Normalizar ciclo y margen');
+ if(c.rev_g>30 && c.rev_cagr5<5 && Number.isFinite(c.rev_cagr5)) checks.push('Repunte frente a historial débil');
+ if(c.nm>10 && Number.isFinite(c.fcf_m)&&c.fcf_m<c.nm/2) checks.push('Flujo libre inferior a la mitad del beneficio');
+ if(c.buyback< -5)checks.push('Reconciliar emisiones');
+ if(c.net_cash < -c.mcap)checks.push('Verificar vencimientos y cobertura');
+ if(c.pe>0 && c.pe<6)checks.push('Comprobar recurrencia de utilidad');
+ if(!checks.length)checks.push('Verificar margen, conversión en caja y ventajas');
+ if(Number.isFinite(R.E[i])){
+   assert(R.bear[i]<=R.base[i]&&R.base[i]<=R.bull[i]&&R.bear[i]>0);
+   assert(R.score[i]>=0&&R.score[i]<=1);
+ }
+ assert(!(core.cur[i]!=='USD' && D.cols.pt_upside[i]!=null));
+ assert(!(D.cols.fcf[i]>=0&&D.cols.runway[i]!=null));
+ if(D.cols.net_cash[i]!=null)assert(D.cols.cash[i]!=null && D.cols.debt[i]!=null);
+ const row=[meta.fetchedAt.slice(0,10),D.sym[i],D.name[i],meta.industryEs[D.industry[i]],status,byId.get(i)||'',previous.get(D.sym[i])||'',round(100*R.score[i]),...[R.E[i],R.bear[i],R.base[i],R.bull[i],c.rev_g,c.nm,c.fcf_m,Number.isFinite(c.net_cash)&&c.mcap>0?-c.net_cash/c.mcap:null,c.bm].map(round),reasons.join(' | '),checks.join(' | '),references[D.sym[i]]?.link||''];
+ rows.push(row.map(quote).join(';'));
+ if(previous.has(D.sym[i])||byId.get(i)<=5)console.log(row[1],row[5]||'-',row[6]||'-',row[8],reasons[0]||checks[0]);
+};
+[...rank,...all.filter(i=>!byId.has(i))].forEach(check);
+for(const i of [...rank.slice(0,50),D.sym.indexOf('BMFBOVESPA:AZUL3')]){
+ const ev=detail(D,i,settings,R);
+ const close=(a,b)=>assert(Math.abs(a-b)<1e-5);
+ close(ev.outcomes.reduce((s,[p,m])=>s+p*m,0),R.E[i]);
+ close(ev.outcomes.reduce((s,[p])=>s+p,0),1);
+ close(ev.paths.exp.at(-1),R.E[i]);
+ const e=ev.adaptive.explanations;
+ for(const ex of Object.values(e)) close(ex.weights.reduce((x,y)=>x+y,0),1);
+ assert.notDeepEqual(e.bull.weights,e.bear.weights);
+ close(ev.score,R.score[i]);
+}
+assert(Math.abs(azulSensitivity(0)-28.2583)<.0001);
+assert(rows.length===D.n+1 && new Set(D.sym).size===D.n);
+const summary={cut:meta.fetchedAt,source:original.code,totals,flagCount,base2:rank.filter(i=>R.base[i]>=2).length};
+writeFileSync(new URL('revision-empresas.csv',out),'\ufeff'+rows.join('\r\n')+'\r\n');
+writeFileSync(new URL('resumen.json',out),JSON.stringify(summary,null,2)+'\n');
+console.log(summary.totals,summary.base2);

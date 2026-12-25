@@ -45,6 +45,8 @@ for (let from = PAGE; from < total; from += PAGE) {
 const seen = new Set();
 rows = rows.filter((r) => (seen.has(r[0]) ? false : (seen.add(r[0]), true)));
 mkdirSync(new URL("../data/", import.meta.url), { recursive: true });
+if (!Number.isInteger(total)||total<1000||rows.length<.97*total||rows.some(r=>!r[0]||r.length!==tvFields.length+1))
+  throw new Error("El proveedor entregó un universo incompleto");
 writeFileSync(
   new URL("../data/universe.json", import.meta.url),
   JSON.stringify({ fetchedAt: new Date().toISOString(), fields: ["symbol", ...tvFields], rows })

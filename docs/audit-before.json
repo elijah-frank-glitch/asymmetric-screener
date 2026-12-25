@@ -1,0 +1,213 @@
+{
+  "fetchedAt": "2026-11-23T05:06:49.363Z",
+  "code": "bdf19b1",
+  "model": "adn",
+  "horizon": 5,
+  "universe": 49403,
+  "passing": 18719,
+  "upsideFX": 11626,
+  "incompleteCash": 1947,
+  "runwayPlaceholder": 18205,
+  "top20": [
+    {
+      "sym": "BMFBOVESPA:AZUL3",
+      "name": "Azul S.A.",
+      "base": 5.403264999389648,
+      "bull": 6.81691312789917,
+      "bear": 4.107386112213135,
+      "expected": 4.844205379486084,
+      "kelly": 0.9761551022529602,
+      "conf": 0.75
+    },
+    {
+      "sym": "TWSE:6177",
+      "name": "DA-LI DEVELOPMENT Co., Ltd.",
+      "base": 4.153290748596191,
+      "bull": 5.809183597564697,
+      "bear": 2.72290301322937,
+      "expected": 3.9682776927948,
+      "kelly": 1,
+      "conf": 0.800000011920929
+    },
+    {
+      "sym": "NYSE:DBI",
+      "name": "Designer Brands Inc. Class A",
+      "base": 4.581632137298584,
+      "bull": 5.338011741638184,
+      "bear": 1.7565333843231201,
+      "expected": 3.8528130054473877,
+      "kelly": 1,
+      "conf": 1
+    },
+    {
+      "sym": "NASDAQ:TBLA",
+      "name": "Taboola.com Ltd.",
+      "base": 3.655564785003662,
+      "bull": 7.641570568084717,
+      "bear": 1.3666572570800781,
+      "expected": 4.102659702301025,
+      "kelly": 1,
+      "conf": 1
+    },
+    {
+      "sym": "KRX:034310",
+      "name": "NICE Holdings Co., Ltd.",
+      "base": 7.562839984893799,
+      "bull": 9.909372329711914,
+      "bear": 1.9013104438781738,
+      "expected": 5.741603851318359,
+      "kelly": 0.911958634853363,
+      "conf": 0.6499999761581421
+    },
+    {
+      "sym": "KRX:008060",
+      "name": "DAEDUCK Co., Ltd.",
+      "base": 4.048125743865967,
+      "bull": 7.447708606719971,
+      "bear": 1.9148752689361572,
+      "expected": 4.1241044998168945,
+      "kelly": 1,
+      "conf": 0.8999999761581421
+    },
+    {
+      "sym": "EURONEXT:ELIOR",
+      "name": "Elior Group SA",
+      "base": 4.934638500213623,
+      "bull": 4.347420692443848,
+      "bear": 1.479514241218567,
+      "expected": 3.6597774028778076,
+      "kelly": 1,
+      "conf": 1
+    },
+    {
+      "sym": "NYSE:FLO",
+      "name": "Flowers Foods, Inc.",
+      "base": 4.412276268005371,
+      "bull": 4.69860315322876,
+      "bear": 1.5643572807312012,
+      "expected": 3.566690683364868,
+      "kelly": 1,
+      "conf": 1
+    },
+    {
+      "sym": "BMFBOVESPA:SIMH3",
+      "name": "Simpar SA",
+      "base": 5.722571849822998,
+      "bull": 7.4365153312683105,
+      "bear": 1.4518592357635498,
+      "expected": 4.409395217895508,
+      "kelly": 0.9991911053657532,
+      "conf": 1
+    },
+    {
+      "sym": "NASDAQ:AGNT",
+      "name": "AGNT, Inc.",
+      "base": 7.020975589752197,
+      "bull": 9.102230072021484,
+      "bear": 1.2840107679367065,
+      "expected": 5.218726634979248,
+      "kelly": 0.9415244460105896,
+      "conf": 0.6000000238418579
+    },
+    {
+      "sym": "NASDAQ:NRDS",
+      "name": "NerdWallet, Inc. Class A",
+      "base": 3.4952805042266846,
+      "bull": 5.576870918273926,
+      "bear": 1.2138553857803345,
+      "expected": 3.527669906616211,
+      "kelly": 1,
+      "conf": 1
+    },
+    {
+      "sym": "LSE:GTLY",
+      "name": "Gateley (Holdings) Plc",
+      "base": 5.217255115509033,
+      "bull": 6.177454948425293,
+      "bear": 1.3022825717926025,
+      "expected": 4.083520412445068,
+      "kelly": 1,
+      "conf": 0.8999999761581421
+    },
+    {
+      "sym": "TSX:APM",
+      "name": "Andean Precious Metals Corp",
+      "base": 3.1415133476257324,
+      "bull": 7.078341960906982,
+      "bear": 1.246427297592163,
+      "expected": 3.8056204319000244,
+      "kelly": 1,
+      "conf": 0.8999999761581421
+    },
+    {
+      "sym": "HOSE:HDB",
+      "name": "Ho Chi Minh City Development Joint Stock Commercial Bank",
+      "base": 3.349910259246826,
+      "bull": 3.935119152069092,
+      "bear": 2.806483507156372,
+      "expected": 3.17842960357666,
+      "kelly": 1,
+      "conf": 0.75
+    },
+    {
+      "sym": "KRX:001040",
+      "name": "CJ Corporation",
+      "base": 5.41969108581543,
+      "bull": 4.735197067260742,
+      "bear": 1.4705662727355957,
+      "expected": 3.8106906414031982,
+      "kelly": 0.9976069927215576,
+      "conf": 1
+    },
+    {
+      "sym": "BIST:TRENJ",
+      "name": "TR Dogal Enerji Kaynaklari Arastirma ve Uretim Anonim Sirketi",
+      "base": 3.3803699016571045,
+      "bull": 5.217751979827881,
+      "bear": 1.7094776630401611,
+      "expected": 3.3846001625061035,
+      "kelly": 1,
+      "conf": 0.75
+    },
+    {
+      "sym": "BIST:KCHOL",
+      "name": "Koc Holding A.S.",
+      "base": 3.6231961250305176,
+      "bull": 4.741802215576172,
+      "bear": 2.0910074710845947,
+      "expected": 3.2809317111968994,
+      "kelly": 1,
+      "conf": 0.75
+    },
+    {
+      "sym": "TPEX:5206",
+      "name": "Kunyue Development Co., Ltd.",
+      "base": 4.111486434936523,
+      "bull": 5.800815105438232,
+      "bear": 2.6337366104125977,
+      "expected": 3.7278501987457275,
+      "kelly": 0.9672054052352905,
+      "conf": 0.6000000238418579
+    },
+    {
+      "sym": "NASDAQ:PAGP",
+      "name": "Plains GP Holdings LP Class A",
+      "base": 5.9035210609436035,
+      "bull": 8.558920860290527,
+      "bear": 1.0071567296981812,
+      "expected": 4.6569085121154785,
+      "kelly": 0.9446390271186829,
+      "conf": 0.699999988079071
+    },
+    {
+      "sym": "TSX:GAU",
+      "name": "Galiano Gold, Inc.",
+      "base": 2.819310188293457,
+      "bull": 6.7966532707214355,
+      "bear": 1.051233172416687,
+      "expected": 3.5417957305908203,
+      "kelly": 1,
+      "conf": 1
+    }
+  ]
+}

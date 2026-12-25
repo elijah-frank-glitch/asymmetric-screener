@@ -4,11 +4,13 @@
 //   public/data/logo.json      logoid por empresa (solo Node: load-node.mjs)
 //   public/data/m/<id>.json    resto de métricas (carga bajo demanda)
 //   public/data/desc/<k>.json  descripciones de negocio por bloques de 1000
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { METRICS, CATEGORIES } from "./metrics.mjs";
 import { SECTOR_ES, INDUSTRY } from "./industries.mjs";
 import { CORE_IDS } from "../src/engine.js";
 import { encodeCore, decodeCore } from "../src/corebin.js";
+import {fiscalInput} from "../src/ml/live.js";
+import {publishML} from "./ml/publish.mjs";
 import { isDeepStrictEqual } from "node:util";
 
 const root = new URL("../", import.meta.url);
@@ -21,7 +23,7 @@ const num = (x) => (typeof x === "number" && Number.isFinite(x) ? x : null);
 
 // ---------- métricas crudas
 const cols = {};
-for (const m of METRICS) if (m.tv) cols[m.id] = col(m.tv).map(num);
+for (const m of METRICS) if (m.tv) cols[m.id] = !F.includes(m.tv)&&["fcf_fy","fcf_m_fy","revenue_fy"].includes(m.id)?Array(n).fill(null):col(m.tv).map(num);
 const raw = { ebitda_g_fy: col("ebitda_yoy_growth_fy").map(num), assets_g_fy: col("total_assets_yoy_growth_fy").map(num) };
 
 const C = cols;
@@ -66,11 +68,12 @@ const C = cols;
 
 // ---------- métricas derivadas
 const div = (a, b) => (a != null && b != null && b !== 0 ? a / b : null);
+const quoteCurrency = col("currency");
 const derive = {
   fcf_yield: (i) => (C.mcap[i] > 0 && C.fcf[i] != null ? (C.fcf[i] / C.mcap[i]) * 100 : null),
   bm: (i) => (C.mcap[i] > 0 && C.equity[i] != null ? C.equity[i] / C.mcap[i] : null),
   ev_gp: (i) => (C.gp[i] > 0 ? div(C.ev[i], C.gp[i]) : null),
-  net_cash: (i) => (C.cash[i] != null || C.debt[i] != null ? (C.cash[i] || 0) - (C.debt[i] || 0) : null),
+  net_cash: (i) => (C.cash[i] != null && C.debt[i] != null ? C.cash[i] - C.debt[i] : null),
   rd_mcap: (i) => (C.mcap[i] > 0 && C.rd[i] != null ? (Math.abs(C.rd[i]) / C.mcap[i]) * 100 : null),
   invest_gap: (i) => (raw.assets_g_fy[i] != null && raw.ebitda_g_fy[i] != null ? raw.assets_g_fy[i] - Math.max(-100, Math.min(300, raw.ebitda_g_fy[i])) : null),
   rev_fwd_g: (i) => (C.revenue[i] > 1e6 && C.rev_fwd[i] > 0 ? (C.rev_fwd[i] / C.revenue[i] - 1) * 100 : null),
@@ -79,10 +82,10 @@ const derive = {
   accel: (i) => (C.rev_g_q[i] != null && C.rev_g[i] != null ? C.rev_g_q[i] - C.rev_g[i] : null),
   gp_assets: (i) => (C.assets[i] > 0 && C.gp[i] != null ? (C.gp[i] / C.assets[i]) * 100 : null),
   capex_rev: (i) => (C.revenue[i] > 0 && C.capex[i] != null ? (Math.abs(C.capex[i]) / C.revenue[i]) * 100 : null),
-  runway: (i) => (C.fcf[i] == null ? null : C.fcf[i] >= 0 ? 50 : C.cash[i] != null ? Math.min(50, C.cash[i] / -C.fcf[i]) : null),
+  runway: (i) => (C.fcf[i] == null ? null : C.fcf[i] >= 0 ? null : C.cash[i] != null ? Math.min(50, C.cash[i] / -C.fcf[i]) : null),
   asset_turn: (i) => (C.assets[i] > 0 ? div(C.revenue[i], C.assets[i]) : null),
   goodwill_assets: (i) => (C.assets[i] > 0 && C.goodwill[i] != null ? (C.goodwill[i] / C.assets[i]) * 100 : null),
-  pt_upside: (i) => (C.price[i] > 0 && C.pt_avg[i] > 0 ? (C.pt_avg[i] / C.price[i] - 1) * 100 : null),
+  pt_upside: (i) => (quoteCurrency[i] === 'USD' && C.price[i] > 0 && C.pt_avg[i] > 0 ? (C.pt_avg[i] / C.price[i] - 1) * 100 : null),
   off_low: (i) => (C.lo52[i] > 0 && C.price[i] > 0 ? (C.price[i] / C.lo52[i] - 1) * 100 : null),
   off_high: (i) => (C.hi52[i] > 0 && C.price[i] > 0 ? (C.price[i] / C.hi52[i] - 1) * 100 : null),
   net_cash_pct: (i) => { const nc = derive.net_cash(i); return C.mcap[i] > 0 && nc != null ? (nc / C.mcap[i]) * 100 : null; },
@@ -135,7 +138,7 @@ const indPE = industries.map((_, k) => {
 // ---------- escritura
 const r4 = (x) => (x == null ? null : Math.abs(x) >= 1e4 ? Math.round(Number(x.toPrecision(5))) : Number(x.toPrecision(4)));
 const out = new URL("public/data/", root);
-if (existsSync(out)) rmSync(out, { recursive: true });
+// Actualiza los bloques generados sin borrar el directorio durante la lectura.
 mkdirSync(new URL("m/", out), { recursive: true });
 mkdirSync(new URL("rows/", out), { recursive: true });
 
@@ -169,6 +172,8 @@ writeFileSync(new URL("core.bin.json", out), coreBin);
 writeFileSync(new URL("logo.json", out), JSON.stringify(logoArr));
 meta.coreFile = "core.bin.json";
 meta.coreBytes = coreBin.length;
+const fiscal=F.includes("fiscal_period_end_fy")?fiscalInput(C,col("fiscal_period_end_fy"),uni.fetchedAt):{};
+publishML(core,meta,out,fiscal);
 writeFileSync(new URL("meta.json", out), JSON.stringify(meta));
 for (const id of allIds) if (!coreIds.includes(id)) writeFileSync(new URL(`m/${id}.json`, out), JSON.stringify(cols[id].map(r4)));
 // Bloques de 500 empresas con TODAS sus métricas + descripción (para la ficha de detalle)

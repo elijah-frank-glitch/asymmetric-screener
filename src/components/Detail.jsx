@@ -1,4 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
+import MLDetail from "./MLDetail.jsx";
+import { countryEs } from "../countries.js";
+import QuickLook from "./QuickLook.jsx";
+import { useResearch } from "../ml/research.js";
+import { Thesis, AdaptivePanel } from "./Thesis.jsx";
+import {SectorCard} from "./PitResearch.jsx";
+import Benchmark from "./Benchmark.jsx";
 import { loadCompany } from "../data.js";
 import { detail, confidence, getRank } from "../engine.js";
 import { fmtUsd, fmtPct, fmtX, fmtMetric, cagrClass } from "../format.js";
@@ -111,15 +118,24 @@ function SignalsBox({ co, isUS }) {
   );
 }
 
-export default function Detail({ D, meta, R, i, settings, rank, total, onClose, inPortfolio, update, inCompare, cmpFull, onCompare, onShare, cal }) {
+export default function Detail({ D, mlState, meta, R, i, settings, rank, total, onClose, onOpen, inPortfolio, update, inCompare, cmpFull, onCompare, onShare, cal }) {
   const [co, setCo] = useState(null);
-  useEffect(() => { setCo(null); loadCompany(i).then(setCo); }, [i]);
+  const panel=React.useRef(null);
+  useEffect(() => {
+    let active=true;
+    loadCompany(i).then(x=>{if(active)setCo(x);}).catch(()=>{if(active)setCo({vals:{},desc:"Error de carga. Reabre la ficha para reintentar."});});
+    const previous=document.activeElement;
+    const dialog=panel.current;
+    dialog.showModal();
+    return ()=>{active=false;dialog.close(); previous?.focus?.({preventScroll:true});};
+  },[i]);
   useEffect(() => {
     const k = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }, [onClose]);
 
-  const ev = useMemo(() => detail(D, i, settings, R.score, R.quality), [D, i, settings, R]);
+  const ev = useMemo(() => detail(D, i, settings, R), [D, i, settings, R]);
+  const { ml } = useResearch(meta);
   const conf = useMemo(() => confidence(D, i), [D, i]);
   const cd = useMemo(() => (cal ? cal.distOf(i) : null), [cal, i]);
   const cat = useMemo(() => Object.fromEntries(meta.catalog.map((m) => [m.id, m])), [meta]);
@@ -137,15 +153,15 @@ export default function Detail({ D, meta, R, i, settings, rank, total, onClose, 
   const chips = co ? signalChips(co.vals, isUS) : [];
   const tv = `https://www.tradingview.com/symbols/${D.sym[i].replace(":", "-")}/`;
   return (
-    <div className="drawer" role="dialog" aria-label={D.name[i]}>
-      <div className="dh">
-        <button className="btn small close" onClick={onClose}>✕ Cerrar</button>
+    <dialog ref={panel} className="drawer research" aria-label={D.name[i]}>
+      <div className="dh"><div className="research-head">
+        <button className="btn small close" onClick={onClose}>← Volver</button>
         <div className="co" style={{ gap: 12 }}>
           <div className="av" style={{ width: 40, height: 40, fontSize: 14, borderRadius: 9, background: avColor(D.ticker[i]) }}>{D.ticker[i].slice(0, 2)}</div>
           <div>
             <h2>{D.name[i]}</h2>
             <div className="sub">
-              <b style={{ fontFamily: "var(--mono)", color: "var(--text)" }}>{D.ticker[i]}</b> · {meta.exchanges[D.exchange[i]]} · {meta.countries[D.country[i]]} · {meta.sectorEs[D.sector[i]]} › {meta.industryEs[ind]}
+              <b style={{ fontFamily: "var(--mono)", color: "var(--text)" }}>{D.ticker[i]}</b> · {meta.exchanges[D.exchange[i]]} · {countryEs(meta.countries[D.country[i]])} · {meta.sectorEs[D.sector[i]]} › {meta.industryEs[ind]}
               {D.isin[i] ? <> · ISIN {D.isin[i]}</> : null}
             </div>
             {chips.length > 0 && (
@@ -166,23 +182,37 @@ export default function Detail({ D, meta, R, i, settings, rank, total, onClose, 
             )}
           </div>
         </div>
+        </div>
+        <nav className="research-nav">{[["quick","Vista rápida"],["ql-builder","Tu escenario"],["ml-detail","Probabilidades"],["summary","Tesis"],...(ev?[["valuation","Valoración"]]:[]),...(ev?.adaptive?[["engine","Pesos y sensibilidad"]]:[]),["business","Negocio y señales"],["bench-metrics",meta.catalog.length+" métricas"],["bench-competition","Competencia y moat"]].map(([id,label])=><button key={id} onClick={()=>document.getElementById(id)?.scrollIntoView({block:"start"})}>{label}</button>)}</nav>
       </div>
       <div className="db">
+        <div className="research-line"><span>ANÁLISIS DE EMPRESA · {new Date(meta.fetchedAt).toLocaleDateString("es")}</span><span>{co?.vals?.price!=null ? co.vals.price+" "+D.cur[i]+" · " : ""}Capitalización {fmtUsd(D.cols.mcap[i])}</span></div>
+        <QuickLook D={D} meta={meta} i={i} co={co} onOpen={onOpen} h={mlState?.h} />
+        <div className="ql-divider">Análisis en profundidad</div>
+        <MLDetail D={D} i={i} meta={meta} settings={mlState}/>
+        <Thesis D={D} i={i} R={R} meta={meta} ev={ev} H={H} fiscal={ml?.fiscal?.[i]} />
+          <SectorCard D={D} i={i} H={H} />
         {!ev ? (
-          <div className="warnbox">Esta empresa no tiene ingresos o capitalización reportados, así que el modelo no puede proyectarla (típico de exploradoras mineras o biotech pre-comerciales). Aun así puedes ver sus métricas abajo.</div>
+          <div className="warnbox">Sin una proyección defendible con los datos y el modelo actual. Puedes examinar sus estados, métricas y competidores.</div>
         ) : (
           <>
             <div className="cards">
-              <div className="card"><small>Score ADN Multibagger</small><b>{Math.round(R.score[i] * 100)}</b><em>{rank >= 0 ? `#${rank + 1} de ${total.toLocaleString("es")}` : "fuera del filtro"}</em></div>
-              <div className="card"><small>Integridad de datos</small><b className={conf.conf < 0.6 ? "neg" : ""}>{Math.round(conf.conf * 100)}</b><em>{conf.why.length ? `${conf.why.length} alerta${conf.why.length > 1 ? "s" : ""}` : "sin alertas"}</em></div>
-              <div className="card"><small>Retorno del modelo</small><b className={cagrClass(ev.cagr)}>{fmtPct(ev.cagr * 100)}</b><em>{fmtX(ev.E)} a {H}a · sin calibrar</em></div>
-              <div className="card"><small>Kelly con escenarios del modelo</small><b>{Math.round(ev.kelly * 100)}%</b><em>{cd ? "ver el calibrado abajo" : "sin calibrar"}</em></div>
+              <div className="card"><small>{R.ctx ? "Score adaptativo · de 100" : "Score de factores"}</small><b>{Math.round(R.score[i] * 100)}</b><em>{rank >= 0 ? `#${rank + 1} de ${total.toLocaleString("es")}` : "fuera del filtro"}</em></div>
+              <div className="card"><small>Integridad de datos</small><b className={conf.conf < 0.6 ? "neg" : ""}>{Math.round(conf.conf * 100)}</b><em>{R.flagged[i] ? "Revisar la tesis" : conf.why.length ? `${conf.why.length} alerta${conf.why.length > 1 ? "s" : ""}` : "sin alertas"}</em></div>
+              <div className="card"><small>Retorno anual del promedio</small><b className={cagrClass(ev.cagr)}>{fmtPct(ev.cagr * 100)}</b><em>{fmtX(ev.E)} a {H}a · sin calibrar</em></div>
+              <div className="card"><small>Kelly individual teórico</small><b>{Math.round(ev.kelly * 100)}%</b><em>{cd ? "ver el calibrado abajo" : "sin calibrar"}</em></div>
             </div>
 
-            {cd ? <CalibratedBox dist={cd} pct={cal.pct[i]} H={H} kelly={calKelly(cd, H)} modelCagr={ev.cagr} capital={settings.capital} /> : <CalibratedNote cagr={ev.cagr} settings={settings} />}
-
+            {cd && <CalibratedBox dist={cd} pct={cal.pct[i]} H={H} kelly={calKelly(cd, H)} modelCagr={ev.cagr} capital={settings.capital} />}
+            <div className="valuation-grid" id="valuation">
             <div className="box">
-              <h4>Escenarios del modelo a {H} años <span className="small" style={{ fontWeight: 400 }}>· proyección fundamental, probabilidades por supuesto (no calibradas)</span></h4>
+              <h4>04 · Valor de cada dólar en {H} años</h4>
+              <div className="scenario-bars">
+              {[["Alcista",ev.bull,"var(--bull)"],["Base",ev.base,"var(--base)"],["Bajista",ev.bear,"var(--bear)"],["Ruina",.1,"var(--muted)"]].map(([name,x,color])=>{
+                const max=Math.max(2,ev.bull,ev.base,ev.bear);
+                return <div key={name}><span>{name}</span><div><i style={{width:x/max*100+"%",background:color}}/><b style={{left:100/max+"%"}}/></div><strong>{fmtX(x)}</strong></div>
+              })}</div>
+              <p className="sub">La marca vertical indica el capital inicial (1×). Probabilidades supuestas, sin calibración.</p>
               <table className="simple">
                 <thead><tr><th>Escenario</th><th>Probabilidad</th><th>Múltiplo</th><th>Retorno anual</th><th>${settings.capital.toLocaleString("es")} se vuelven</th></tr></thead>
                 <tbody>
@@ -195,7 +225,7 @@ export default function Detail({ D, meta, R, i, settings, rank, total, onClose, 
             </div>
 
             <div className="box">
-              <h4>Trayectoria año por año</h4>
+              <h4>Trayectorias del capital · escala logarítmica</h4>
               <PathChart H={H} capital={settings.capital} series={[
                 { name: "Alcista", color: "var(--bull)", data: ev.paths.bull, dash: "4 3" },
                 { name: "Base", color: "var(--base)", data: ev.paths.base, dash: "4 3" },
@@ -210,16 +240,14 @@ export default function Detail({ D, meta, R, i, settings, rank, total, onClose, 
                 </tbody>
               </table>
             </div>
+            </div>
           </>
         )}
 
-        <div className="box">
-          <h4>Qué hace</h4>
-          <div className="prose">{co == null ? "Cargando…" : co.desc || <span className="neu">Sin descripción disponible en la fuente pública. Industria: {meta.industryEs[ind]}.</span>}</div>
-          <h4 style={{ marginTop: 12 }}>Cómo gana dinero</h4>
-          <div className="prose">{meta.industryModel[ind] || "—"}</div>
-        </div>
-
+        {ev?.adaptive && <AdaptivePanel D={D} R={R} i={i} settings={settings} ev={ev} />}
+        <details className="box" id="business" open><summary>Descripción de la empresa · Yahoo Finance</summary>
+          <div className="prose">{co == null ? "Cargando…" : co.desc || "Sin descripción en la fuente."}</div>
+        </details>
         <SignalsBox co={co} isUS={isUS} />
 
         {factors.length > 0 && (
@@ -242,27 +270,14 @@ export default function Detail({ D, meta, R, i, settings, rank, total, onClose, 
           </div>
         )}
 
-        <div className="box">
-          <h4>Todas las métricas</h4>
-          {co == null ? "Cargando…" : meta.categories.map((c) => (
-            <div key={c} style={{ marginBottom: 10 }}>
-              <div style={{ color: "var(--accent2)", fontSize: 12, margin: "8px 0 4px", fontWeight: 600 }}>{c}</div>
-              <div className="mgrid">
-                {meta.catalog.filter((m) => m.cat === c).map((m) => (
-                  <div className="mrow" key={m.id} title={m.desc}><span>{m.label}</span><b>{fmtMetric(co.vals[m.id], m.id, m.unit)}</b></div>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-
+        <Benchmark D={D} meta={meta} R={R} i={i} settings={settings} onOpen={onOpen} />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button className="btn" onClick={() => update((s) => ({ excluded: excluded ? s.excluded.filter((x) => x !== D.sym[i]) : [...s.excluded, D.sym[i]] }))}>
-            {excluded ? "↺ Volver a permitir en el portafolio" : inPortfolio ? "✕ Sacar del portafolio" : "✕ Excluir del portafolio"}
+          <button className="btn" disabled={!!R.flagged[i] && !excluded} onClick={() => update((s) => ({ excluded: excluded ? s.excluded.filter((x) => x !== D.sym[i]) : [...s.excluded, D.sym[i]] }))}>
+            {excluded ? "↺ Volver a permitir en el portafolio" : R.flagged[i] ? "En revisión · fuera del portafolio" : inPortfolio ? "✕ Sacar del portafolio" : "✕ Excluir del portafolio"}
           </button>
           <a className="btn" href={tv} target="_blank" rel="noreferrer">Ver en TradingView ↗</a>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

@@ -83,6 +83,9 @@ export const METRICS = [
   { id: "ni_emp", tv: "net_income_per_employee_fy", label: "Utilidad por empleado", cat: "Rentabilidad", unit: "usd", better: 1, desc: "Utilidad neta por empleado." },
 
   // ---------- Flujo de caja
+  { id: "revenue_fy", tv: "total_revenue_fy", label: "Ventas del último ejercicio", cat: "Tamaño y acciones", unit: "usd", better: 0, desc: "Ventas anuales de la última cuenta de resultados completa, en USD." },
+  { id: "fcf_fy", tv: "free_cash_flow_fy", label: "Flujo libre del último ejercicio", cat: "Flujo de caja", unit: "usd", better: 1, desc: "Flujo de caja operativo después de inversión de capital del último ejercicio fiscal, en USD." },
+  { id: "fcf_m_fy", tv: "free_cash_flow_margin_fy", label: "Margen de flujo libre anual", cat: "Flujo de caja", unit: "pct", better: 1, desc: "Flujo libre dividido por ventas del mismo ejercicio. En ML se admite un ejercicio cerrado en los últimos 15 meses si falta el dato móvil." },
   { id: "fcf", tv: "free_cash_flow_ttm", label: "Flujo de caja libre (TTM)", cat: "Flujo de caja", unit: "usd", better: 1, desc: "Flujo operativo − capex." },
   { id: "fcf_m", tv: "free_cash_flow_margin_ttm", label: "Margen FCF", cat: "Flujo de caja", unit: "pct", better: 1, model: true, desc: "FCF / ventas." },
   { id: "cfo", tv: "cash_f_operating_activities_ttm", label: "Flujo operativo (TTM)", cat: "Flujo de caja", unit: "usd", better: 1, desc: "Caja generada por la operación." },
@@ -108,7 +111,7 @@ export const METRICS = [
   { id: "wc", tv: "working_capital_fq", label: "Capital de trabajo", cat: "Salud financiera", unit: "usd", better: 0, desc: "Activo corriente − pasivo corriente." },
   { id: "goodwill", tv: "goodwill_fq", label: "Goodwill", cat: "Salud financiera", unit: "usd", better: 0, desc: "Plusvalía por adquisiciones." },
   { id: "debt_g", tv: "total_debt_yoy_growth_fy", label: "Crecimiento de deuda YoY", cat: "Salud financiera", unit: "pct", better: -1, desc: "Variación anual de la deuda." },
-  { id: "runway", calc: true, label: "Runway de caja (años)", cat: "Salud financiera", unit: "num", better: 1, desc: "Si el FCF es negativo: caja / quema anual. Cuántos años puede operar sin levantar capital." },
+  { id: "runway", calc: true, label: "Runway de caja (años)", cat: "Salud financiera", unit: "num", better: 1, desc: "Si el FCF es negativo: caja / quema anual. Tope de 50 años. Sin quema de caja, no aplica." },
 
   // ---------- Eficiencia
   { id: "asset_turn", calc: true, label: "Rotación de activos", cat: "Eficiencia", unit: "x", better: 1, desc: "Ventas / activos totales." },
@@ -138,8 +141,8 @@ export const METRICS = [
   { id: "shares_g3", calc: true, srcLabel: "SEC EDGAR (dei / acciones diluidas)", label: "Dilución anual 3 años (EE.UU.)", cat: "Gobierno y señales", unit: "pct", better: -1, desc: "CAGR del número de acciones en 3 años (solo EE.UU.). Emisión crónica de acciones (SBC alto, ampliaciones para financiar pérdidas) es uno de los mayores frenos a un multibagger." },
 
   // ---------- Consenso de analistas
-  { id: "pt_avg", tv: "price_target_average", label: "Precio objetivo promedio", cat: "Consenso de analistas", unit: "num", better: 0, desc: "Precio objetivo medio de analistas (moneda de cotización)." },
-  { id: "pt_upside", calc: true, label: "Upside a precio objetivo", cat: "Consenso de analistas", unit: "pct", better: 1, desc: "Precio objetivo promedio / precio actual − 1." },
+  { id: "pt_avg", tv: "price_target_average", label: "Precio objetivo promedio", cat: "Consenso de analistas", unit: "num", better: 0, desc: "Objetivo medio del proveedor. Fuera de cotizaciones USD no se puede verificar que las monedas coincidan." },
+  { id: "pt_upside", calc: true, label: "Upside a precio objetivo", cat: "Consenso de analistas", unit: "pct", better: 1, desc: "Precio objetivo promedio / último precio − 1. Solo para cotizaciones en USD." },
   { id: "pt_high", tv: "price_target_high", label: "Precio objetivo máximo", cat: "Consenso de analistas", unit: "num", better: 0, desc: "Precio objetivo más optimista." },
   { id: "pt_low", tv: "price_target_low", label: "Precio objetivo mínimo", cat: "Consenso de analistas", unit: "num", better: 0, desc: "Precio objetivo más pesimista." },
   { id: "reco", tv: "recommendation_mark", label: "Recomendación analistas (1=compra fuerte, 5=venta)", cat: "Consenso de analistas", unit: "score", better: -1, desc: "Promedio de recomendaciones." },
@@ -170,4 +173,4 @@ export const METRICS = [
 export const ID_FIELDS = ["name", "description", "exchange", "country", "sector", "industry", "isin", "currency", "logoid", "typespecs"];
 
 // Campos crudos adicionales necesarios solo para cálculos
-export const RAW_EXTRA = ["ebitda_yoy_growth_fy", "total_assets_yoy_growth_fy", "total_revenue_fy"];
+export const RAW_EXTRA = ["ebitda_yoy_growth_fy", "total_assets_yoy_growth_fy", "total_revenue_fy", "fiscal_period_end_fy"];

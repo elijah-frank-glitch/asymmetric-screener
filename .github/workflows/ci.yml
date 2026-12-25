@@ -1,0 +1,27 @@
+name: Pruebas
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Dependencias sin vulnerabilidades altas
+        run: npm audit --audit-level=high
+      - name: Buscador, generador y calibración
+        run: npm run test:search
+      - run: npm run build
+      - name: Seguridad
+        run: npm run test:security

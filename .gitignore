@@ -4,6 +4,7 @@ public/data/
 public/*.xlsx
 data/universe.json
 data/derived.json
+data/audit/
 data/*.log
 .claude/
 .vercel/
@@ -13,3 +14,6 @@ data/*.tmp
 .env*
 data/backtest/raw/
 data/backtest/prices/
+
+__pycache__/
+*.pyc
