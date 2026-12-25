@@ -62,15 +62,17 @@ const AXES = [
   ["Crecimiento", "¿Vende más cada año?", ["rev_g", "rev_cagr5"], 1], ["Rentabilidad", "¿Gana bien sobre lo que invierte?", ["roic", "om"], 1], ["Ventaja", "¿Cuánto le queda de cada venta?", ["gm"], 1],
   ["Caja", "¿Convierte ventas en efectivo?", ["fcf_m"], 1], ["Solidez", "¿Aguanta una mala racha?", ["net_cash_pct", "altman"], 1], ["Precio", "¿Está barata frente a sus pares?", ["ps", "pe", "ev_ebitda"], -1],
 ];
-function Profile({ D, i, ready }) {
+function Profile({ D, i, ready, fin }) {
   const rows = useMemo(() => {
     if (!ready) return null;
     const { peers } = referenceGroup(D, i, "world");
-    return AXES.map(([name, q, ids, dir]) => {
+    // en bancos y aseguradoras, caja y margen bruto no describen el negocio: se mira el patrimonio
+    const axes = fin ? [AXES[0], ["Rentabilidad", "¿Gana bien sobre su patrimonio?", ["roe", "roa"], 1], ["Precio", "¿Está barata frente a sus pares?", ["pe"], -1]] : AXES;
+    return axes.map(([name, q, ids, dir]) => {
       const got = ids.map((id) => { const s = compareMetric(D, id, i, peers); if (!ok(s.pct)) return null; if (dir < 0 && !(s.value > 0)) return null; return dir < 0 ? 100 - s.pct : s.pct; }).filter(ok);
       return { name, q, n: peers.length, v: got.length ? got.reduce((a, b) => a + b, 0) / got.length : null };
     });
-  }, [D, i, ready]);
+  }, [D, i, ready, fin]);
   const word = (v) => (v >= 80 ? "Entre las mejores" : v >= 60 ? "Mejor que la mayoría" : v >= 40 ? "Promedio" : v >= 20 ? "Por debajo" : "Entre las más débiles");
   const price = (v) => (v >= 80 ? "De las más baratas" : v >= 60 ? "Más barata que la mayoría" : v >= 40 ? "Precio normal" : v >= 20 ? "Cara" : "De las más caras");
   return (
@@ -239,7 +241,7 @@ export default function QuickLook({ D, meta, i, co, onOpen, h: h0 }) {
   return (
     <section className="ql" id="quick" aria-label="Vista rápida">
       <p className="ql-sentence">{sentence(D, meta, i, v)}</p>
-      <div className="ql-grid two"><Hundred D={D} i={i} meta={meta} h={h} setH={setH} /><Profile D={D} i={i} ready={ready} /></div>
+      <div className="ql-grid two"><Hundred D={D} i={i} meta={meta} h={h} setH={setH} /><Profile D={D} i={i} ready={ready} fin={fin} /></div>
       <Builder D={D} meta={meta} i={i} v={v} />
       <div className="ql-grid two"><Checklist D={D} meta={meta} i={i} v={v} /><div className="ql-stack"><Hundred$ v={v} fin={fin} /><PriceCard D={D} meta={meta} i={i} v={v} /></div></div>
       <Similar D={D} meta={meta} i={i} onOpen={onOpen} />

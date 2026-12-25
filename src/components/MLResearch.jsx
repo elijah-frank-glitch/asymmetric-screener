@@ -14,8 +14,8 @@ const covers={"":"Todas las coberturas",known:"Mercados con prueba",US:"EE. UU."
 function Gauge({p,type}) {
   return <div className={"ml-gauge "+type}><div><i style={{width:Math.max(.4,p*100)+"%"}}/></div><b>{pct(p,p<.01?2:1)}</b></div>;
 }
-function Ranking({D,ml,study,h,rows,meta,setSel,state,sort,setSort,query,cmpSet,toggleCmp,full}) {
-  const [limit,setLimit]=useState(50),[raw,setRaw]=useState(false);
+function Ranking({D,ml,raw,setRaw,rows,meta,setSel,state,sort,setSort,query,cmpSet,toggleCmp,full}) {
+  const [limit,setLimit]=useState(50);
   const {j}=state;
   const extras=useMemo(()=>{
     if(query.length<2||rows.length>8)return [];
@@ -42,8 +42,8 @@ function Ranking({D,ml,study,h,rows,meta,setSel,state,sort,setSort,query,cmpSet,
               {targets.map((t,k)=><th key={k} className={k===j?"ml-good":""}>≥ {t}×</th>)}
               <th>Perder dinero</th><th title="Probabilidad de terminar con menos de la mitad">Perder &gt;50 %</th>
               <th title="Diferencia entre los dos clasificadores en puntos porcentuales">Desacuerdo</th><th>Comparar</th></tr></thead>
-            <tbody>{rows.slice(0,limit).map(({i,p,d,sym,country,market,size},k)=>{
-              const active=cmpSet.has(sym),show=raw?p:calibrated(study,market,h,p);
+            <tbody>{rows.slice(0,limit).map(({i,p,adj,d,sym,country,market,size},k)=>{
+              const active=cmpSet.has(sym),show=raw?p:adj;
               return <tr key={sym} onClick={()=>setSel(i)}>
                 <td><button className="ml-stock" title={D.name[i]} onClick={()=>setSel(i)}><span>{k+1}</span>
                   <span><strong>{D.ticker[i]}</strong> <em>{D.exchanges[D.exchange[i]]}</em><small>{D.name[i]}</small></span>
@@ -59,25 +59,26 @@ function Ranking({D,ml,study,h,rows,meta,setSel,state,sort,setSort,query,cmpSet,
         </div>
         {limit<rows.length&&<button className="ml-more" onClick={()=>setLimit(limit+50)}>Mostrar 50 más · {limit} de {num(rows.length)}</button>}
       </div>
-      <p className="ml-source"><b>Ajustada a lo ocurrido</b> corrige el exceso de optimismo con las pruebas fuera de muestra: conserva el orden y cambia el nivel. {h===5&&"A cinco años casi todas quedan cerca de la tasa base para 2×, porque ahí el modelo apenas distingue. El riesgo de pérdida sí muestra diferencias. "}«Extrapolación» señala mercados sin prueba local. FY identifica el uso del flujo anual cuando falta la cifra móvil. El desacuerdo mide la diferencia entre regresión logística y árboles en puntos porcentuales. Los intervalos de tamaño están en millones de USD. Puedes abrir una empresa para ver qué datos influyen más.</p>
+      <p className="ml-source"><b>Ajustada a lo ocurrido</b> corrige el exceso de optimismo con las pruebas fuera de muestra: conserva el orden dentro de cada mercado y cambia el nivel. {state.h===5&&"A cinco años casi todas quedan cerca de la tasa base para 2×, porque ahí el modelo apenas distingue. El riesgo de pérdida sí muestra diferencias. "}«Extrapolación» señala mercados sin prueba local. FY identifica el uso del flujo anual cuando falta la cifra móvil. El desacuerdo mide la diferencia entre regresión logística y árboles en puntos porcentuales. Los intervalos de tamaño están en millones de USD. Puedes abrir una empresa para ver qué datos influyen más.</p>
     </>}
   </>;
 }
 export default function MLResearch({D,meta,state,patch,setSel,cmpSet,toggleCmp,full}) {
   const {ml,study,error}=useResearch(meta);
   const [filterOpen,setFilterOpen]=useState(false);
-  const [q,setQ]=useState(""),[sort,setSort]=useState("goal");
+  const [q,setQ]=useState(""),[sort,setSort]=useState("goal"),[raw,setRaw]=useState(false);
   const {view,h,j,country,size,coverage}=state;
-  const list=useMemo(()=>ml&&ml.rows.every(r=>D.sym[r[0]]===r[1])?liveRows(D,ml,h):[],[ml,D,h]);
+  const list=useMemo(()=>ml&&ml.rows.every(r=>D.sym[r[0]]===r[1])?liveRows(D,ml,h).map(r=>({...r,adj:study?calibrated(study,r.market,h,r.p):r.p})):[],[ml,study,D,h]);
   const countries=useMemo(()=>({"":"Todos los países",...Object.fromEntries([...new Set(list.map(r=>r.country))].sort((a,b)=>countryEs(a).localeCompare(countryEs(b),"es")).map(c=>[c,countryEs(c)]))}),[list]);
   const rows=useMemo(()=>{
     const query=view==="list"?q.trim().toLowerCase():"";
     const a=list.filter(r=>(!country||country===r.country)&&sizeMatch(r.size,size)&&(!coverage||
       (coverage==="known"?r.market!=="other":r.market===coverage))&&(!query||
       (r.sym+" "+D.name[r.i]+" "+meta.industryEs[r.sector]).toLowerCase().includes(query)));
-    const score=r=>sort==="loss"?-r.p[3]:sort==="uncertainty"?-r.d[j]:sort==="balanced"?riskScore(r.p):D.cols.mcap[r.i];
-    return a.sort((x,y)=>(view!=="list"||sort==="goal"?0:score(y)-score(x))||order(x,y,j));
-  },[list,D,meta,q,sort,size,country,coverage,j,view]);
+    const by=r=>raw?r.p:r.adj;
+    const score=r=>sort==="goal"?by(r)[j]:sort==="loss"?-by(r)[3]:sort==="uncertainty"?-r.d[j]:sort==="balanced"?riskScore(r.p):D.cols.mcap[r.i];
+    return a.sort((x,y)=>(view!=="list"?0:score(y)-score(x))||order(x,y,j));
+  },[list,D,meta,q,sort,size,country,coverage,j,view,raw]);
   if(error||!ml||!study||!list.length)return <div className="ml-loader">{error||(!ml||!study?"Cargando pronósticos y validación…":"Los cortes de datos han cambiado. Recarga la web.")}</div>;
   const goal=targets[j],test=study.results["US-all-"+h],metric="ml"+goal,summary=test.scores[metric];
   const changeGoal=j=>{setSort("goal");patch({j})};
@@ -120,7 +121,7 @@ export default function MLResearch({D,meta,state,patch,setSel,cmpSet,toggleCmp,f
           <span>Las probabilidades son experimentales. El modelo principal no superó a SPY, a los pesos fijos ni al dinámico a cinco años.</span>
         </div>}
       </>}
-      {view==="list"&&<Ranking {...{D,ml,study,h,meta,rows,state,setSel,sort,setSort,cmpSet,toggleCmp,full}} query={q.trim()}/>}
+      {view==="list"&&<Ranking {...{D,ml,raw,setRaw,meta,rows,state,setSel,sort,setSort,cmpSet,toggleCmp,full}} query={q.trim()}/>}
       {view==="study"&&<MLStudy {...{study,state,patch}}/>}
       {view==="portfolio"&&<MLPortfolio {...{D,meta,rows,setSel,state}}/>}
       {view==="track"&&<MLTrack {...{D,meta,state,setSel}}/>}
