@@ -1,5 +1,6 @@
 // Orquestación del modelo sobre todo el universo. Compartido por el navegador y el build.
-import { percentileRanks, computeScores, evaluate, PRESETS, INFLATION } from "./model.js";
+import { computeScores, evaluate, PRESETS, INFLATION } from "./model.js";
+import { meaningless, rankColumn } from "./ratios.js";
 
 import { adaptiveContext, adaptiveEvaluation, reviewFlags } from "./adaptive.js";
 
@@ -43,7 +44,7 @@ const rankCache = new Map();
 let rankData;
 export function getRank(D, id) {
   if(rankData !== D) { rankCache.clear(); rankData=D; }
-  if (!rankCache.has(id)) rankCache.set(id, percentileRanks(D.cols[id], D.dirs[id] || 1));
+  if (!rankCache.has(id)) rankCache.set(id, rankColumn(D, id));
   return rankCache.get(id);
 }
 export function clearRankCache() { rankCache.clear(); }
@@ -141,6 +142,8 @@ export function passesFilters(D, i, F) {
   if (F.excludeIndustries?.length && F.excludeIndustries.includes(D.industries[D.industry[i]])) return false;
   for (const r of F.ranges || []) {
     const v = D.cols[r.id]?.[i];
+    // "PEG hasta 1" no incluye los negativos, salvo que el propio filtro pida valores bajo cero
+    if (meaningless(r.id, v) && r.max != null && r.max !== "" && !(Number(r.max) < 0) && !(r.min != null && r.min !== "" && Number(r.min) < 0)) return false;
     if (r.min != null && r.min !== "" && !(v >= Number(r.min))) return false;
     if (r.max != null && r.max !== "" && !(v <= Number(r.max))) return false;
   }

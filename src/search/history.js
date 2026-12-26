@@ -1,4 +1,5 @@
 // Comprobación histórica de una idea: qué pasó con las acciones de EE. UU. que cumplían las mismas condiciones numéricas.
+import { meaningless } from "../ratios.js";
 export const HISTORY_COLS = ["mcap", "revenue", "rev_g", "rev_cagr5", "gm", "nm", "fcf_m", "ebitda_m", "roic", "roe", "roa", "rd_rev", "net_cash_pct",
   "div_yield", "buyback", "ps", "pe", "bm", "fcf_yield", "ev_ebitda", "de", "gp_assets", "payout", "altman", "runway", "off_low", "cr", "shares_g1", "shares_g3"];
 const has = new Set(HISTORY_COLS);
@@ -15,7 +16,8 @@ export function loadHistory() {
 }
 
 // Condición numérica: { id, op: ">=" | "<=" | "between", a, b }. Un dato ausente nunca cumple.
-export const passes = (x, c) => ok(x) && (c.op === ">=" ? x >= c.a : c.op === "<=" ? x <= c.a : x >= c.a && x <= c.b);
+// "P/E menor a 15" tampoco incluye ratios negativos, salvo que el umbral pedido sea negativo.
+export const passes = (x, c) => ok(x) && !(meaningless(c.id, x) && !(c.a < 0)) && (c.op === ">=" ? x >= c.a : c.op === "<=" ? x <= c.a : x >= c.a && x <= c.b);
 export function historyMask(H, conds) {
   const n = H.year.length, mask = new Uint8Array(n).fill(1);
   for (const c of conds) {

@@ -106,3 +106,4 @@ figcaption i.up{background:light-dark(#2fa27c,#43c99d)}figcaption i.line{height:
 @media(prefers-reduced-motion:reduce){.ideas *{scroll-behavior:auto!important}}
 .idea-table .l span{max-width:none!important}
 .ml-count .ml-choice{margin-left:auto}
+.ideas .idea-table small.idea-review{display:block;color:light-dark(#8a5a05,#f3cd84);margin-top:3px;white-space:normal;max-width:46ch}

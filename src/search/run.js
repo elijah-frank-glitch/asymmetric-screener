@@ -16,6 +16,7 @@ export function criterionMask(D, meta, c, themes) {
     const a = new Set(c.industries || []), b = new Set(c.sectors || []);
     for (let i = 0; i < n; i++) out[i] = a.has(meta.industries[D.industry[i]]) || b.has(meta.sectors[D.sector[i]]) ? 1 : 0;
   } else if (c.kind === "theme") { const t = themes?.themes?.[c.id] || []; for (let k = 0; k < t.length; k += 2) out[t[k]] = 1; }
+  else if (c.kind === "any") for (const p of c.parts) { const m = criterionMask(D, meta, p, themes); for (let i = 0; i < n; i++) if (m[i]) out[i] = 1; }
   else if (c.kind === "text") for (const i of c.hits?.keys() || []) out[i] = 1;
   if (c.neg) for (let i = 0; i < n; i++) out[i] ^= 1;
   return out;
@@ -43,6 +44,7 @@ export function relevance(D, idea, i, themes) {
   for (const c of idea.criteria) {
     if (c.neg) continue;
     if (c.kind === "theme") { sum += 1.5 * (weightOf(themes, c.id, i) / 10); n += 1.5; }
+    else if (c.kind === "any") { const w = c.parts.filter((p) => p.kind === "theme").map((p) => weightOf(themes, p.id, i)); if (w.length) { sum += 1.5 * (Math.max(...w) / 10); n += 1.5; } }
     else if (c.kind === "text") { sum += 1.5 * ((c.hits?.get(i) || 0) / (c.max || 1)); n += 1.5; }
     else if (c.kind === "metric" && c.id !== "mcap") {
       const r = D.cols[c.id] ? getRank(D, c.id)[i] : NaN; // percentil orientado: 1 = lo favorable

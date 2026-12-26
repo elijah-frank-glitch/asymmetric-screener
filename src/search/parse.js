@@ -5,9 +5,9 @@ import { THEMES } from "./themes.js";
 import { countryEs } from "../countries.js";
 
 export const MAX_QUERY = 240;
-const num = "(\\d{1,3}(?:[.,]\\d{3})+(?![\\d])|\\d+(?:[.,]\\d+)?)";
+const num = "(-?\\d{1,3}(?:[.,]\\d{3})+(?![\\d])|-?\\d+(?:[.,]\\d+)?)";
 export function toNumber(s) {
-  if (/^\d{1,3}(?:[.,]\d{3})+$/.test(s)) return Number(s.replace(/[.,]/g, ""));
+  if (/^-?\d{1,3}(?:[.,]\d{3})+$/.test(s)) return Number(s.replace(/[.,]/g, ""));
   return Number(s.replace(",", "."));
 }
 const money = (x) => (x >= 1e12 ? `$${+(x / 1e12).toFixed(2)}T` : x >= 1e9 ? `$${+(x / 1e9).toFixed(2)}B` : `$${+(x / 1e6).toFixed(1)}M`);
@@ -15,7 +15,7 @@ const money = (x) => (x >= 1e12 ? `$${+(x / 1e12).toFixed(2)}T` : x >= 1e9 ? `$$
 // ---------- métricas con número: [id, unidad, etiqueta, alias, escala]
 export const METRICS = [
   ["rev_cagr5", "%", "Crecimiento de ventas a 5 años", "crecimiento (?:de (?:las )?)?ventas (?:a|de|en) (?:5|cinco) anos|ventas a (?:5|cinco) anos|cagr"],
-  ["rev_g", "%", "Crecimiento de ventas", "crecimiento(?: anual)?(?: de(?: las| los)? (?:ventas|ingresos))?|(?:ventas|ingresos) crec(?:en|iendo)|crec(?:en|iendo|er|e|zcan)"],
+  ["rev_g", "%", "Crecimiento de ventas", "crecimiento(?: anual)?(?: de(?: las| los)? (?:ventas|ingresos))?|(?:ventas|ingresos) crec(?:en|iendo)|cre(?:cen|ciendo|cer|ce|zcan)"],
   ["gm", "%", "Margen bruto", "margen(?:es)? brutos?"],
   ["om", "%", "Margen operativo", "margen(?:es)? operativos?"],
   ["fcf_m", "%", "Margen de flujo libre", "margen(?:es)? (?:de )?(?:fcf|flujo(?: de caja)? libre|caja libre)"],
@@ -25,10 +25,10 @@ export const METRICS = [
   ["roa", "%", "ROA", "roa|retorno sobre activos"],
   ["fcf_yield", "%", "Rendimiento de flujo libre", "fcf yield|(?:rendimiento|yield) (?:de |del )?(?:fcf|flujo(?: de caja)? libre)"],
   ["div_yield", "%", "Dividendo", "(?:rendimiento (?:por|de|del) )?dividendos?|dividend yield"],
-  ["ev_ebitda", "x", "EV/EBITDA", "ev ?/ ?ebitda"],
-  ["ps", "x", "Precio / ventas", "p ?/ ?s|precio ?(?:/|sobre|a) ?ventas"],
-  ["pe", "x", "P/E", "p ?/ ?e|per|precio ?(?:/|sobre|a) ?(?:beneficios?|utilidad(?:es)?|ganancias?)"],
-  ["pb", "x", "Precio / valor en libros", "p ?/ ?(?:b|vl)|precio ?(?:/|sobre|a) ?(?:valor en )?libros"],
+  ["ev_ebitda", "x", "EV/EBITDA", "ev ?/? ?ebitda"],
+  ["ps", "x", "Precio / ventas", "p ?/ ?s|ps|precio ?(?:/|sobre|a) ?ventas"],
+  ["pe", "x", "P/E", "p ?/ ?e|pe|per|precio ?(?:/|sobre|a) ?(?:beneficios?|utilidad(?:es)?|ganancias?)"],
+  ["pb", "x", "Precio / valor en libros", "p ?/ ?(?:b|vl)|pb|precio ?(?:/|sobre|a) ?(?:valor en )?libros"],
   ["peg", "x", "PEG", "peg"],
   ["de", "x", "Deuda / patrimonio", "deuda ?(?:/|sobre|a) ?(?:patrimonio|capital)|apalancamiento"],
   ["rd_rev", "%", "I+D / ventas", "i ?\\+ ?d|investigacion y desarrollo|r ?& ?d"],
@@ -47,50 +47,64 @@ export const METRICS = [
 ].map(([id, unit, label, alias]) => ({ id, unit, label, alias }));
 const byId = Object.fromEntries(METRICS.map((m) => [m.id, m]));
 
-const GE = "(?:>=?|≥|(?:mayor(?:es)?|superior(?:es)?)(?: o igual)?(?: a| al| que| de| del)?|(?:por )?(?:encima|arriba) (?:de|del)|mas (?:de|del|que)|sobre|minimo(?: de| del)?|(?:de )?al menos|de por lo menos|por lo menos|desde|supere?n? (?:el |los )?)";
-const LE = "(?:<=?|≤|(?:menor(?:es)?|inferior(?:es)?)(?: o igual)?(?: a| al| que| de| del)?|(?:por )?debajo (?:de|del)|menos (?:de|del|que)|maximo(?: de| del)?|como maximo|hasta|no mas (?:de|del)|que no supere?n?(?: el)?)";
+const GE = "(?:>=?|≥|no (?:sean? |esten? )?(?:menor(?:es)?|inferior(?:es)?)(?: a| al| que| de| del)?|no menos (?:de|del|que)|(?:mayor(?:es)?|superior(?:es)?)(?: o igual)?(?: a| al| que| de| del)?|(?:por )?(?:encima|arriba) (?:de|del)|mas (?:de|del|que)|sobre|minimo(?: de| del)?|(?:de )?al menos|de por lo menos|por lo menos|desde|supere?n? (?:el |los )?)";
+const LE = "(?:<=?|≤|(?:menor(?:es)?|inferior(?:es)?)(?: o igual)?(?: a| al| que| de| del)?|(?:por )?debajo (?:de|del)|menos (?:de|del|que)|maximo(?: de| del)?|como maximo|hasta|no mas (?:de|del)|(?:que )?no supere?n?(?: el| los)?|no (?:sean? |esten? )?(?:mayor(?:es)?|superior(?:es)?)(?: a| al| que| de| del)?)";
 const UNIT = "\\s*(%|por ?ciento|x\\b|veces|mil millones|mil m\\b|billones|billon|trillones|bn\\b|b\\b|t\\b|millones|millon|mm\\b|m\\b|k\\b|mil\\b)?(?:\\s*(?:de )?(?:dolares|usd|us\\$|\\$))?";
 const SCALE = { "mil millones": 1e9, "mil m": 1e9, billones: 1e12, billon: 1e12, trillones: 1e12, t: 1e12, bn: 1e9, b: 1e9, millones: 1e6, millon: 1e6, mm: 1e6, m: 1e6, k: 1e3, mil: 1e3 };
 const cash = (v, u) => (SCALE[u] ? v * SCALE[u] : v < 1e5 ? v * 1e6 : v); // "ventas > 500" se lee como millones
 
 // ---------- frases cualitativas → condición explícita (umbral visible y editable)
+// [patrón, condiciones, etiqueta, contraria]. "contraria" es lo que significa la frase negada ("que no paguen dividendo"):
+//   sin indicar → se invierte la comparación si hay una sola condición; null → no tiene un contrario claro y se avisa.
 const c = (id, op, a, b) => ({ id, op, a, b });
 const QUAL = [
-  ["(?:sin|con cero|cero) deudas?|deuda cero|libres? de deuda|caja neta|mas (?:caja|efectivo) que deuda", [c("net_cash_pct", ">=", 0)], "Más caja que deuda"],
-  ["(?:poca|baja|escasa|bajo nivel de) deuda|poco endeudad[ao]s?|bajo (?:endeudamiento|apalancamiento)|(?:balance|finanzas) (?:solido|solidas|sano|sanas|fuerte)s?", [c("de", "<=", 0.5)], "Poca deuda"],
-  ["(?:muy|altamente) endeudad[ao]s?|mucha deuda", [c("de", ">=", 1.5)], "Muy endeudadas"],
-  ["(?:muy|super|ultra) baratas?|(?:gangas?|infravaloradas?|subvaluadas?|subvaloradas?)", [c("ev_ebitda", "between", 0, 8), c("fcf_yield", ">=", 6)], "Muy baratas"],
-  ["baratas?|precio razonable|value|buen precio|a descuento", [c("ps", "<=", 2), c("fcf_yield", ">=", 4)], "Baratas"],
-  ["(?:hiper ?crecimiento|crec(?:en|er|iendo|e|zcan) (?:muy|super) rapid[ao](?:mente)?|crecimiento (?:explosivo|muy alto|acelerado))", [c("rev_g", ">=", 30)], "Hipercrecimiento"],
-  ["(?:alto|fuerte|gran|buen) crecimiento|crec(?:en|er|iendo|e|zcan) (?:rapid[ao](?:mente)?|mucho|bien|fuerte)|de crecimiento|growth", [c("rev_g", ">=", 15)], "Crecimiento alto"],
-  ["crecimiento (?:estable|constante|sostenido)|crec(?:en|er|iendo|e) (?:de forma )?(?:estable|constante|sostenid[ao])(?:mente)?", [c("rev_cagr5", ">=", 8), c("rev_g", ">=", 5)], "Crecimiento sostenido"],
+  ["(?:sin(?: nada de)?|con cero|cero) deudas?(?! (?:excesiv|elevad|alt|grand))|deuda cero|libres? de deuda|caja neta|mas (?:caja|efectivo) que deuda|no (?:tengan?|tienen?) (?:nada de )?deudas?(?! (?:excesiv|elevad|alt|grand))", [c("net_cash_pct", ">=", 0)], "Más caja que deuda"],
+  ["(?:poca o (?:ninguna|nada de)|poca|baja|escasa|apenas|bajo nivel de) deuda|deuda (?:baja|moderada|escasa|controlada)|poco endeudad[ao]s?|bajo (?:endeudamiento|apalancamiento)|(?:balance|finanzas) (?:solido|solidas|sano|sanas|fuerte)s?", [c("de", "<=", 0.5)], "Poca deuda"],
+  ["(?:(?:muy|altamente|demasiado|tan) )?endeudad[ao]s?|(?:mucha|tanta|demasiada|alta|gran|excesiva) deuda|deuda (?:alta|elevada|excesiva|grande)|(?:alto|mucho|demasiado) (?:endeudamiento|apalancamiento)", [c("de", ">=", 1.5)], "Muy endeudadas"],
+  ["(?:tengan?|tienen?|tener) deudas?|(?<=ni )deudas?(?! (?:excesiv|elevad|alt|grand))", [c("net_cash_pct", "<=", 0)], "Más deuda que caja"],
+  ["(?:muy|super|ultra) barat[ao]s?|(?:gangas?|infravalorad[ao]s?|subvaluad[ao]s?|subvalorad[ao]s?)", [c("ev_ebitda", "between", 0, 8), c("fcf_yield", ">=", 6)], "Muy baratas", null],
+  ["barat[ao]s?|precio razonable|value|buen precio|a descuento", [c("ps", "<=", 2), c("fcf_yield", ">=", 4)], "Baratas", null],
+  ["(?:muy )?(?:car[ao]s|sobrevalorad[ao]s?|sobrevaluad[ao]s?)", [], "Caras", null],
+  ["(?:poco|bajo|escaso|lento) crecimiento|crecimiento (?:bajo|lento|escaso|debil)|cre(?:cen|cer|ciendo|ce|zcan) (?:poco|lento|lentamente)", [c("rev_g", "<=", 5)], "Crecimiento bajo"],
+  ["(?:hiper ?crecimiento|cre(?:cen|cer|ciendo|ce|zcan) (?:muy|super) rapid[ao](?:mente)?|crecimiento (?:explosivo|muy alto|acelerado))", [c("rev_g", ">=", 30)], "Hipercrecimiento"],
+  ["(?:crecimiento|cre(?:cen|cer|ciendo|ce|zcan)) (?:a |de |en )?(?:un )?(?:ritmo de )?dos digitos|(?:crecimiento|cre(?:cen|cer|ciendo|ce|zcan)) (?:a |de |en )?(?:un )?(?:ritmo de )?doble digito", [c("rev_g", ">=", 10)], "Crecimiento de doble dígito"],
+  ["(?:alto|fuerte|gran|buen) crecimiento|crecimiento (?:alto|fuerte|elevado)|cre(?:cen|cer|ciendo|ce|zcan) (?:rapid[ao](?:mente)?|mucho|bien|fuerte)|de crecimiento|growth", [c("rev_g", ">=", 15)], "Crecimiento alto"],
+  ["crecimiento (?:estable|constante|sostenido)|cre(?:cen|cer|ciendo|ce|zcan) (?:de forma )?(?:estable|constante|sostenid[ao])(?:mente)?", [c("rev_cagr5", ">=", 8), c("rev_g", ">=", 5)], "Crecimiento sostenido", null],
+  ["en crecimiento|(?:que )?(?:crezcan|crecen)(?! (?:mas|menos|muy|a |al |entre|por|un ))", [c("rev_g", ">=", 5)], "En crecimiento"],
+  ["(?:bajo|bajos|poco|escaso) margen(?:es)?(?: brutos?)?|margen(?:es)? (?:brutos? )?(?:bajo|escaso)s?", [c("gm", "<=", 20)], "Margen bruto bajo"],
   ["(?:(?:alto|altos|buen|buenos|gran|grandes) margen(?:es)?(?: brutos?)?|margen(?:es)? (?:brutos? )?(?:alto|elevado|bueno)s?)", [c("gm", ">=", 50)], "Margen bruto alto"],
+  ["poco rentables?|(?:baja|poca|escasa) rentabilidad", [c("roic", "<=", 5)], "Baja rentabilidad sobre capital"],
   ["(?:alta|buena|gran) rentabilidad|muy rentables?|alta calidad|(?:de )?calidad|compounders?", [c("roic", ">=", 15)], "Alta rentabilidad sobre capital"],
-  ["rentables?|con (?:ganancias|utilidades|beneficios)|que gan(?:en|an) dinero|sin perdidas", [c("nm", ">=", 0)], "Con utilidad neta"],
-  ["(?:con|en|que tengan|que tienen) perdidas|que pierd(?:en|an) dinero|no rentables?", [c("nm", "<=", 0)], "Con pérdidas"],
-  ["(?:que )?gener(?:an|en|adoras? de|ando|a) (?:mucha |buena )?(?:caja|efectivo|flujo(?: de caja)?)(?: libre)?|flujo(?: de caja)?(?: libre)? positivo", [c("fcf_m", ">=", 5)], "Generan caja"],
-  ["(?:que )?quem(?:an|en|a) (?:caja|efectivo)", [c("fcf_m", "<=", 0)], "Queman caja"],
-  ["(?:sin|que no|no) (?:diluci?o?n?|diluy?[ae]n?|emitan acciones)|(?:que )?recompr(?:an|en|a|ando)(?: (?:sus )?acciones)?|con recompras?(?: de acciones)?", [c("buyback", ">=", 1)], "Recompran acciones"],
+  ["sin perdidas|rentables?|con (?:ganancias|utilidades|beneficios)|(?:que )?(?:gan(?:en|an|ando|ar)) dinero", [c("nm", ">=", 0)], "Con utilidad neta"],
+  ["(?:con|en|tengan?|tienen?|den|dan|registren|registran) perdidas|(?<=ni )perdidas|(?:que )?(?:pierd(?:en|an)|perd(?:iendo|er|ido)) dinero", [c("nm", "<=", 0)], "Con pérdidas"],
+  ["(?:que )?gener(?:an|en|adoras? de|ando|a|e|ar) (?:mucha |buena )?(?:caja|efectivo|flujo(?: de caja)?)(?: libre)?|flujo(?: de caja)?(?: libre)? positivo", [c("fcf_m", ">=", 5)], "Generan caja", [c("fcf_m", "<=", 0)]],
+  ["(?:que )?quem(?:an|en|a|e|ar|ando) (?:caja|efectivo|dinero)|flujo(?: de caja)?(?: libre)? negativo", [c("fcf_m", "<=", 0)], "Queman caja"],
+  ["(?:decrec\\w+|crecimiento (?:de ventas )?negativo|(?:ventas|ingresos) (?:cayendo|en caida|a la baja|decrecientes))", [c("rev_g", "<=", 0)], "Ventas en caída"],
+  ["(?:sin|que no|no) (?:diluci?o?n?|diluy?[ae]n?(?: (?:al accionista|a (?:los|sus) accionistas))?|emit[ae]n acciones)", [c("buyback", ">=", 0)], "No emiten acciones en neto"],
+  ["(?:que )?dilu(?:yan|yen|ya|ye|ir)(?: (?:al accionista|a (?:los|sus) accionistas))?|diluciones|dilucion", [c("buyback", "<=", 0)], "Emiten acciones en neto"],
+  ["(?:que )?recompr(?:an|en|a|ando)(?: (?:sus )?acciones)?|(?:con )?recompras(?: de acciones)?", [c("buyback", ">=", 1)], "Recompran acciones"],
   ["sin dividendos?", [c("div_yield", "<=", 0.01)], "Sin dividendo"],
-  ["(?:con|que (?:paguen|pagan|den|repartan|reparten)) (?:buen(?:os)? |altos? )?dividendos?|dividendos?|dividenderas?", [c("div_yield", ">=", 2)], "Pagan dividendo"],
-  ["(?:dirigid[ao]s? por|con|lideradas? por) (?:su |sus |el |un )?fundador(?:es)?|fundador(?:es)? al mando|founder[- ]led", [c("founder", ">=", 1)], "Dirigida por su fundador"],
+  ["(?:poco|bajo|escaso) dividendo|dividendo (?:bajo|escaso|pequeno)", [c("div_yield", "between", 0.01, 2)], "Dividendo bajo", null],
+  ["(?:con|que (?:paguen|pagan|den|repartan|reparten)) (?:buen(?:os)? |altos? )?dividendos?|(?:buen(?:os)? |altos? )?dividendos?|dividenderas?", [c("div_yield", ">=", 2)], "Pagan dividendo", [c("div_yield", "<=", 0.01)]],
+  ["(?:(?:dirigid[ao]s? por|con|lideradas? por) )?(?:su |sus |el |un )?fundador(?:es)?(?: al mando)?|fundador(?:es)? al mando|founder[- ]led", [c("founder", ">=", 1)], "Dirigida por su fundador", [c("founder", "<=", 0)]],
   ["(?:con )?(?:piel en el juego|skin in the game|insiders? (?:altos?|comprometidos?|con participacion)|directivos? (?:accionistas?|con acciones))", [c("insider_pct", ">=", 10)], "Directivos con ≥10%"],
-  ["(?:poco (?:conocidas?|seguidas?|descubiertas?)|desconocidas?|olvidadas?|bajo el radar|under the radar|joyas? ocultas?)", [c("inst_pct", "<=", 20)], "Poca presencia institucional"],
+  ["(?:poco (?:conocid[ao]s?|seguid[ao]s?|descubiert[ao]s?)|desconocid[ao]s?|olvidad[ao]s?|bajo el radar|under the radar|joyas? ocultas?)", [c("inst_pct", "<=", 20)], "Poca presencia institucional"],
   ["cerca de (?:sus? )?minimos?(?: de (?:52 semanas|un ano))?|en minimos", [c("off_low", "<=", 15)], "Cerca de mínimos de 52 semanas"],
-  ["(?:que hayan caido|que cayeron|muy caidas?|castigadas?|golpeadas?|desplomadas?)(?: mucho)?", [c("off_high", "<=", -40)], "Caída ≥40% desde máximos"],
-  ["(?:con )?momentum|en tendencia alcista|que (?:esten|estan|vienen) subiendo", [c("perf_1y", ">=", 25)], "Precio al alza"],
+  ["(?:que hayan caido|hayan caido|que cayeron|muy caid[ao]s?|castigad[ao]s?|golpead[ao]s?|desplomad[ao]s?)(?: mucho)?", [c("off_high", "<=", -40)], "Caída ≥40% desde máximos"],
+  ["(?:con )?momentum|en tendencia alcista|(?:que )?(?:esten|estan|vienen) subiendo", [c("perf_1y", ">=", 25)], "Precio al alza"],
   ["(?:analistas|estimados|estimaciones) (?:subiendo|al alza|mejorando)|revisiones? al alza", [c("eps_rev30", ">=", 1)], "Analistas suben estimados"],
-  ["(?:alta|mucha|fuerte) (?:inversion en )?(?:i ?\\+ ?d|innovacion|investigacion)|innovadoras?|disruptivas?", [c("rd_rev", ">=", 10)], "Alta inversión en I+D"],
-  ["(?:poco volatiles?|baja volatilidad|defensivas?|estables?)", [c("beta", "<=", 0.8)], "Baja volatilidad"],
+  ["(?:alta|mucha|fuerte) (?:inversion en )?(?:i ?\\+ ?d|innovacion|investigacion)|innovador[ae]s?|innovadores|disruptiv[ao]s?", [c("rd_rev", ">=", 10)], "Alta inversión en I+D"],
+  ["(?:poco volatiles?|baja volatilidad|defensiv[ao]s?|estables?)", [c("beta", "<=", 0.8)], "Baja volatilidad"],
+  ["(?:muy )?volatil(?:es)?|(?:alta|mucha) volatilidad", [c("beta", ">=", 1.3)], "Alta volatilidad"],
 ];
 
 // ---------- tamaño (USD)
 const SIZE = [
   ["nano ?caps?", c("mcap", "<=", 5e7), "Nano caps"],
-  ["micro ?caps?|muy pequenas?|diminutas?", c("mcap", "<=", 3e8), "Micro caps (hasta $300M)"],
+  ["micro ?caps?|muy pequen[ao]s?|diminut[ao]s?", c("mcap", "<=", 3e8), "Micro caps (hasta $300M)"],
   ["small (?:y|and|&|o) mid ?caps?|small[ /-]mid ?caps?|smid", c("mcap", "between", 3e8, 1e10), "Small y mid caps"],
-  ["small ?caps?|(?:empresas |companias |acciones )?(?:pequenas?|chicas?)", c("mcap", "between", 3e8, 2e9), "Small caps ($300M–$2B)"],
-  ["mid ?caps?|(?:empresas |companias |acciones )?medianas?", c("mcap", "between", 2e9, 1e10), "Mid caps ($2B–$10B)"],
+  ["small ?caps?|(?:empresas |companias |acciones )?(?:pequen[ao]s?|chic[ao]s?)", c("mcap", "between", 3e8, 2e9), "Small caps ($300M–$2B)"],
+  ["mid ?caps?|(?:empresas |companias |acciones )?median[ao]s?", c("mcap", "between", 2e9, 1e10), "Mid caps ($2B–$10B)"],
   ["mega ?caps?|gigantes?", c("mcap", ">=", 2e11), "Mega caps (≥$200B)"],
   ["(?:large|big) ?caps?|(?:empresas |companias |acciones )?grandes?|blue ?chips?", c("mcap", ">=", 1e10), "Grandes (≥$10B)"],
 ];
@@ -149,8 +163,21 @@ const FILL = new Set(("a al algo algun alguna algunas acciones accion alto alta 
   "desde donde el ella ellas ellos empresa empresas en encuentra encuentrame entre es esa esas ese eso esos esta estan estas este esten esto estos fabrican fabriquen fabricantes haga hagan hacen hacer hay idea ideas invertir inversion la las le les lo los " +
   "lista listame mas me mercado mercados mejor mejores mis mucha muchas mucho muchos muestra muestrame mundo mundial muy necesito negocio negocios ni no nos o otra otras otro otros para pero pequeno poder podria podrian pueda puedan pueden por porque " +
   "posible potencial presencia probabilidad proximo proximas proxima productoras productores que quiero relacionadas relacionados sea sean sector ser si sin sobre solo son su sus tal tambien tan te tenga tengan tienen tiene tipo toda todas todo todos trabajen trabajan " +
-  "un una unas uno unos vea vendan venden vende y ya yo e u se expuestas expuestos dedicadas dedicadan dedican dediquen dedicados cotizan cotizadas cotice coticen bolsa bolsas horizonte plazo largo corto medio anos ano ganar dinero dolares usd nivel niveles industria industrias").split(" "));
-const NEG = /(?:\bsin|\bno(?: sean?| estar?| quiero| incluy\w+)?|\bexcepto|\bexcluy\w+|\bexcluir|\bfuera de|\bmenos|\bsalvo|\bnada de|\bevit\w+)\s+(?:de |en |las? |los? |el |a )?$/;
+  "un una unas uno unos vea vendan venden vende y ya yo e u se expuestas expuestos dedicadas dedicadan dedican dediquen dedicados cotizan cotizadas cotice coticen bolsa bolsas horizonte plazo largo corto medio relacion relaciones exposicion vinculo vinculos contacto anos ano ganar dinero dolares usd nivel niveles industria industrias").split(" "));
+// Una negación alcanza a la condición si entre ambas solo hay palabras de enlace: "que no | paguen | dividendo".
+const NEGATOR = "sin|no(?! solo| obstante)|ni|nunca|tampoco|nada(?: de)?|excepto|salvo|menos|fuera de|evit\\w*|exclu\\w+|descart\\w+";
+const LINK = "quiero|quisiera|queremos|busco|deseo|me|interes\\w+|gust\\w+|sea|sean|son|es|este|esten|esta|estan|tenga|tengan|tiene|tienen|tener|haya|hayan|han|hay|sigan?|siguen?|pagado|tenido|repartido|pague|paguen|paga|pagan|pagar|repart\\w+|den|dan|dar|ofre\\w+|registr\\w+|invert\\w+|inviert\\w+|incluy\\w+|incluir|cotic\\w+|cotiz\\w+|vengan|vienen|operen?|" +
+  "sector|paises|pais|industria|industrias|empresas?|companias?|acciones|accion|negocios?|firmas?|valores|que|de|del|en|con|a|al|la|las|los|el|lo|un|una|unas|unos|su|sus|ningun[ao]?|exposicion|relacion|relaciones|vinculos?|contacto|historial|presencia|politica|todavia|aun|ya|muy|tan|demasiad[ao]s?|excesiv[ao]s?";
+const NEG = new RegExp(`(?<![a-z0-9])(?:${NEGATOR})\\s+(?:(?:${LINK}|ni)\\s+)*$`);
+// Hay una negación en la misma frase, pero con palabras que no conozco en medio ("que no dependan de China", "sin caer en
+// mínimos"): aplicar la condición podría devolver justo lo contrario, así que no se aplica y se avisa.
+const FAR = new RegExp(`(?<![a-z0-9])(?:(?:no|nunca|tampoco|ni|evit\\w*|exclu\\w+|descart\\w+)(?! (?:solo|obstante))|sin(?= [a-z]+[aei]r(?:se)? ))((?:\\s+(?!(?:y|e|o|u|pero|aunque|sino)\\s)[a-z0-9./&+-]+){1,6})\\s+$`);
+const ONLY = new RegExp(`(?<![a-z0-9])no (?:solo|solamente|unicamente)\\s+(?:(?:${LINK})\\s+)*$`);
+const REJECT = /(?<![a-z0-9])(?:no (?:quiero|busco|queremos|me (?:interes\w+|gust\w+))|evit\w*|exclu\w+|descart\w+)(?![a-z0-9])/;
+// palabras financieras sueltas: buscarlas en la descripción de la empresa no dice nada, así que se avisa
+const FINANCE = /^(?:mayor(?:es)?|menor(?:es)?|superior(?:es)?|inferior(?:es)?|crec\w*|crezca\w*|deudas?|caja|dividendos?|margen(?:es)?|ventas|ingresos|utilidad(?:es)?|beneficios?|perdidas?|ganancias?|rentab\w*|recompra\w*|subid[ao]s?|subir|caido|precio|riesgo|digitos?|doble)$/;
+const FLIP = { ">=": "<=", "<=": ">=" };
+const YEARS = { un: 1, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9, diez: 10, quince: 15, veinte: 20 };
 const B = "(?<![a-z0-9])", E = "(?![a-z0-9])";
 const rx = (s, f = "") => new RegExp(B + "(?:" + s + ")" + E, f);
 const compiled = {
@@ -158,6 +185,7 @@ const compiled = {
     const link = "(?:\\s+(?:de|del|sea|es|esta|este|que sea|anual|este|a|al))*\\s*";
     return { m, rules: [
       [new RegExp(`${B}(?:${m.alias})${link}(?:de )?entre(?: el| los)?\\s*\\$?${num}${UNIT}\\s*(?:y|a|-)(?: el| los)?\\s*\\$?${num}${UNIT}`), "between"],
+      [new RegExp(`${B}(?:${m.alias})${link}${GE}\\s*\\$?${num}${UNIT}\\s*(?:,|y|e|pero)?\\s*(?:que )?${LE}\\s*\\$?${num}${UNIT}`), "between"],
       [new RegExp(`${B}(?:${m.alias})${link}${GE}\\s*\\$?${num}${UNIT}`), ">="],
       [new RegExp(`${B}(?:${m.alias})${link}${LE}\\s*\\$?${num}${UNIT}`), "<="],
       [new RegExp(`${GE}\\s*\\$?${num}${UNIT}\\s+(?:de |del |en )(?:el |la |los |las )?(?:${m.alias})${E}`), ">="],
@@ -165,7 +193,7 @@ const compiled = {
       ...(m.id === "mcap" || m.id === "pe" || m.id === "ps" ? [] : [[new RegExp(`${B}(?:${m.alias})${link}\\s*${num}\\s*%`), ">="]]),
     ] };
   }),
-  qual: QUAL.map(([p, conds, label]) => ({ re: rx(p), conds, label })),
+  qual: QUAL.map(([p, conds, label, opposite]) => ({ re: rx(p), conds, label, opposite: opposite !== undefined ? opposite : conds.length === 1 && FLIP[conds[0].op] ? [{ ...conds[0], op: FLIP[conds[0].op] }] : null })),
   size: SIZE.map(([p, cond, label]) => ({ re: rx(p), cond, label })),
   themes: THEMES.map((t) => ({ t, re: rx(t.es.join("|")), len: Math.max(...t.es.map((x) => x.length)) })).sort((a, b) => b.len - a.len),
   regions: REGIONS.map(([p, label, list]) => ({ re: rx(p), label, list })),
@@ -177,38 +205,41 @@ export function conditionLabel(x) {
   const m = byId[x.id], u = m?.unit ?? (["net_cash_pct","off_low","eps_rev30"].includes(x.id) ? "%" : "");
   const f = (v) => (u === "$" ? money(v) : `${+(+v).toFixed(2)}${u === "%" ? "%" : u === "x" ? "×" : ""}`);
   const name = x.name ?? m?.label ?? ({ net_cash_pct: "Caja neta / capitalización", founder: "Fundador al mando", off_low: "Sobre su mínimo de 52 semanas", eps_rev30: "Revisión de estimados a 30 días" })[x.id] ?? x.id;
-  if (x.id === "founder") return name;
+  if (x.id === "founder") return x.op === "<=" ? "Sin fundador al mando" : name;
   return `${name} ${x.op === "between" ? `${f(x.a)} – ${f(x.b)}` : `${x.op === ">=" ? "≥" : "≤"} ${f(x.a)}`}`;
 }
 
 // D y meta son opcionales (solo hacen falta para "parecidas a X", bolsas y nombres de empresa).
 export function parseIdea(input, D, meta) {
   const raw = String(input ?? "").slice(0, MAX_QUERY);
-  let s = " " + fold(raw).replace(/[“”"'()¿?¡!;:]/g, " ").replace(/,(?!\d)/g, " , ").replace(/\s+/g, " ") + " ";
-  const out = { raw, criteria: [], goal: null, horizon: null, similar: null, unknown: [] };
-  const eat = (m) => { const at = m.index; s = s.slice(0, at) + " ".repeat(1) + "|" + s.slice(at + m[0].length); return s.slice(0, at); };
+  let s = " " + fold(raw).replace(/[−–]/g, "-").replace(/[“”"'()¿?¡!;:]/g, " ").replace(/,(?!\d)/g, " , ").replace(/\s+/g, " ") + " ";
+  const said = s; // copia intacta: `s` se va tachando sin cambiar de longitud, así las posiciones siguen valiendo
+  const out = { raw, criteria: [], goal: null, horizon: null, similar: null, unknown: [], excluded: [], unused: [], notes: [] };
+  const note = (x) => { if (!out.notes.includes(x)) out.notes.push(x); };
+  const blank = (from, to, mark) => { s = s.slice(0, from) + (mark + " ".repeat(to - from)).slice(0, to - from) + s.slice(to); };
+  const eat = (m) => blank(m.index, m.index + m[0].length, "|");
   const negated = (m) => {
-    const before = s.slice(Math.max(0, m.index - 24), m.index), n = before.match(NEG);
-    if (n) { const from = m.index - n[0].length; s = s.slice(0, from) + " ".repeat(n[0].length) + s.slice(m.index); }
+    const n = s.slice(0, m.index).match(NEG);
+    if (n) blank(n.index, m.index, "");
     return !!n;
   };
-  const add = (x) => { const k = JSON.stringify([x.kind, x.id, x.op, x.a, x.b, x.label]); if (!out.criteria.some((y) => y.key === k)) out.criteria.push({ ...x, key: k }); };
+  const add = (x) => { const k = JSON.stringify([x.kind, x.id, x.op, x.a, x.b, x.label, !!x.neg]); if (!out.criteria.some((y) => y.key === k)) out.criteria.push({ ...x, key: k }); };
   const metric = (x, label, src) => {
     const prev = out.criteria.findIndex((y) => y.kind === "metric" && y.id === x.id && (y.op === x.op || y.op === "between" || x.op === "between"));
     if (prev >= 0) return; // lo primero que se dijo manda
     add({ kind: "metric", ...x, label: label ?? null, src });
   };
+  const unclear = (src) => note(`No apliqué «${src}» porque no sé qué quieres excluir exactamente. Escríbelo con un número, por ejemplo «margen neto mayor a 5%».`);
+  // "no quiero empresas chinas que paguen dividendo": no se sabe si el rechazo alcanza también a lo segundo
+  const doubtful = (start) => REJECT.test(said.slice(0, start).split(/ , | pero | aunque | sino | y /).at(-1));
   let m;
-  // horizonte y objetivo
-  if ((m = s.match(new RegExp(`${B}(?:en|a|dentro de|plazo de|horizonte de) (?:los proximos )?(1|un|3|tres|5|cinco|10|diez) anos?${E}`))) && !/ventas a $|ventas en $/.test(s.slice(0, m.index + 0) + "")) {
-    const before = s.slice(Math.max(0, m.index - 30), m.index);
-    if (!/(?:crecimiento|ventas|cagr)[a-z ]*$/.test(before)) { out.horizon = { 1: 1, un: 1, 3: 3, tres: 3, 5: 5, cinco: 5, 10: 5, diez: 5 }[m[1]]; eat(m); }
-  }
-  if ((m = s.match(rx("(?:que )?(?:puedan? |podrian? |con potencial (?:de|para) |para )?(?:hacer|llegar a|multiplicar(?:se)?(?: por)?|ser|dar|subir|un)?\\s*(\\d{1,3}) ?(?:x|veces)|multiplicar(?:se)? por (\\d{1,3})")))) {
-    const v = +(m[1] || m[2]);
-    if (v >= 2) { out.goal = v >= 5 ? 5 : v >= 3 ? 3 : 2; eat(m); }
-  } else if ((m = s.match(rx("(?:que )?(?:puedan? |podrian? |para )?(duplicar(?:se)?|dupliquen|triplicar(?:se)?|tripliquen|quintuplicar(?:se)?|multibaggers?|ten ?baggers?|100 ?baggers?)(?: (?:mi|el|su) (?:dinero|capital|valor|precio))?")))) {
-    out.goal = /^dup/.test(m[1]) ? 2 : /^tri/.test(m[1]) ? 3 : 5; eat(m);
+  // horizonte
+  if ((m = s.match(new RegExp(`${B}(?:en|a|dentro de|plazo de|horizonte de) (?:los proximos )?(\\d{1,2}|${Object.keys(YEARS).join("|")}) anos?${E}`)))) {
+    const before = s.slice(Math.max(0, m.index - 30), m.index), asked = YEARS[m[1]] ?? +m[1];
+    if (asked > 0 && !/(?:crecimiento|ventas|cagr|retorno|rendimiento|subida)[a-z ]*$/.test(before)) {
+      out.horizon = asked <= 1 ? 1 : asked <= 3 ? 3 : 5; eat(m);
+      if (out.horizon !== asked) note(`Pediste ${asked} años. El historial solo permite comprobar 1, 3 y 5 años, así que lo de abajo corresponde a ${out.horizon} ${out.horizon === 1 ? "año" : "años"} y no responde a tu plazo.`);
+    }
   }
   // parecidas a X
   if (D && (m = s.match(/(?<![a-z0-9])(?:parecid[ao]s? a|similar(?:es)? a|del estilo de|tipo|como|la proxima|el proximo|la siguiente|proxima)(?: la| el| una?)? ([a-z0-9.&-]{2,20}(?: [a-z0-9.&-]{2,20})?)(?![a-z0-9])/))) {
@@ -227,31 +258,115 @@ export function parseIdea(input, D, meta) {
     if (op === "between") { let a = read(g[0], g[1] || g[3]), b = read(g[2], g[3]); if (a > b) [a, b] = [b, a]; x = c(def.id, "between", a, b); }
     else x = c(def.id, op, read(g[0], g[1]));
     if (!Number.isFinite(x.a) || (op === "between" && !Number.isFinite(x.b))) continue;
-    const src = m[0].trim(); eat(m); metric(x, null, src);
+    const src = m[0].trim(), neg = negated(m); eat(m);
+    if ((neg && op === "between") || (!neg && doubtful(m.index))) unclear(src);
+    else metric(neg ? { ...x, op: FLIP[x.op] } : x, null, src);
     break;
   }
-  for (const { re, conds, label } of compiled.qual) if ((m = s.match(re))) { const src = m[0].trim(); eat(m); conds.forEach((x) => metric(x, conds.length === 1 ? label : null, src)); }
+  // objetivo (después de las métricas: el "8x" de "EV/EBITDA menor a 8x" no es una meta)
+  if ((m = s.match(rx("(?:que )?(?:puedan? |podrian? |con potencial (?:de|para) |para )?(?:hacer|llegar a|multiplicar(?:se)?(?: por)?|ser|dar|subir|un)?\\s*(?<![.,\\d])(\\d{1,3}) ?(?:x|veces)(?! (?:las? |los? |el |sus? )?(?:utilidad|beneficio|ganancia|venta|ingreso|ebitda|valor|flujo|caja|deuda))|multiplicar(?:se)? por (\\d{1,3})")))) {
+    const v = +(m[1] || m[2]);
+    if (v >= 2) { out.goal = v >= 5 ? 5 : v >= 3 ? 3 : 2; eat(m); if (v !== out.goal) note(`Pediste ${v}×. El historial solo permite comprobar 2×, 3× y 5×, así que lo de abajo corresponde a ${out.goal}×, una meta más fácil que la tuya.`); }
+  } else if ((m = s.match(rx("(?:que )?(?:puedan? |podrian? |para )?(duplicar(?:se)?|dupliquen|triplicar(?:se)?|tripliquen|quintuplicar(?:se)?|multibaggers?|ten ?baggers?|100 ?baggers?)(?: (?:mi|el|su) (?:dinero|capital|valor|precio))?")))) {
+    out.goal = /^dup/.test(m[1]) ? 2 : /^tri/.test(m[1]) ? 3 : 5; eat(m);
+    const v = /^ten/.test(m[1]) ? 10 : /^100/.test(m[1]) ? 100 : 0;
+    if (v) note(`Pediste ${v}×. El historial solo permite comprobar 2×, 3× y 5×, así que lo de abajo corresponde a 5×, una meta más fácil que la tuya.`);
+  }
+
+  // Primero se localiza todo, después se decide a qué alcanza cada negación y al final se crean los criterios.
+  const items = [];
+  const find = (group, re, data) => { if (!(m = s.match(re))) return; const src = m[0].trim(), only = s.slice(0, m.index).match(ONLY);
+    if (only) { blank(only.index, m.index + m[0].length, "|"); note(`«no solo ${src}» no limita la búsqueda, así que no lo usé como condición.`); return; }
+    const end = m.index + m[0].length, after = s.slice(end).match(/^ no(?=\s*(?:[,|]|$|(?:y|pero) ))/); // "bancos no"
+    if (after) blank(end, end + 3, "");
+    const neg = negated(m) || !!after, far = neg ? null : s.slice(0, m.index).match(FAR);
+    if (far) { note(`No apliqué «${(far[0].trim() + " " + src).replace(/\s+/g, " ")}» porque no entendí la negación y podría darte lo contrario. Escríbelo de otra forma.`); eat(m); return; }
+    eat(m); items.push({ group, start: m.index, end, src, neg, ...data }); };
+  for (const x of compiled.qual) find("qual", x.re, { x });
+  for (const x of compiled.size) find("size", x.re, { x });
+  if (meta) for (const e of meta.exchanges) if (e.length >= 3) find("exchange", rx(fold(e).replace(/[^a-z0-9]/g, ".")), { list: [e], label: e });
+  // temas antes que industrias: "minera de oro" es más específico que "minera"
+  for (const { t, re } of compiled.themes) find("theme", re, { id: t.id, label: t.label });
+  for (const x of compiled.industries) find("industry", x.re, { industries: x.industries, sectors: x.sectors, label: x.label });
+  for (const x of compiled.regions) find("place", x.re, { list: x.list, label: x.label, region: true });
+  for (const x of compiled.places) find("place", x.re, { list: [x.name], label: countryEs(x.name) });
+
+  // enumeraciones: "excepto China, Japón y Corea" excluye las tres; "bancos o aseguradoras" admite cualquiera
+  const sorted = [...items].sort((a, b) => a.start - b.start), runs = [];
+  const kindOf = (x) => x && (x.group === "theme" ? "industry" : x.group); // un tema y una industria se pueden enumerar juntos
+  for (const it of sorted) {
+    const last = runs.at(-1), prev = last?.items.at(-1);
+    const link = kindOf(prev) === kindOf(it) && !(it.neg && !prev.neg) && said.slice(prev.end, it.start).match(/^\s*(,?\s*(?:y|e|o|u|ni)|,)\s+(?:(?:de|la|las|el|los)\s+)*$/);
+    if (link) { last.items.push(it); last.links.push(link[1].replace(/[,\s]/g, "")); } else runs.push({ items: [it], links: [] });
+  }
+  for (const { items: run, links } of runs) {
+    if (run.length < 2 || !run[0].neg || run.every((x) => x.neg)) continue;
+    const reach = run[0].group === "qual" ? links.every((l) => l === "o" || l === "u") : links.some(Boolean);
+    if (reach) run.forEach((x) => { x.neg = true; });
+    else if (run[0].group !== "qual") note(`No sé si también quieres excluir «${run.filter((x) => !x.neg).map((x) => x.src).join(", ")}». Por ahora lo busco. Para excluirlo, escribe «sin ${run[0].src} ni ${run.find((x) => !x.neg).src}».`);
+  }
+
+  for (const { x, neg, src, start } of items.filter((i) => i.group === "qual")) {
+    const conds = neg ? x.opposite : x.conds;
+    if (!conds?.length || (!neg && doubtful(start))) unclear((neg ? "no " : "") + src);
+    else conds.forEach((y) => metric(y, conds.length === 1 && !neg ? x.label : null, (neg ? "no " : "") + src));
+  }
   // tamaño: varias menciones se unen ("small y mid caps")
-  const sizes = [];
-  for (const z of compiled.size) if ((m = s.match(z.re))) { const neg = negated(m); eat(m); if (!neg) sizes.push(z); }
+  const all = items.filter((i) => i.group === "size"), sizes = all.filter((i) => !i.neg).map((i) => i.x);
   if (sizes.length && !out.criteria.some((x) => x.id === "mcap")) {
     const lo = Math.min(...sizes.map((z) => (z.cond.op === "<=" ? 0 : z.cond.a))), hi = Math.max(...sizes.map((z) => (z.cond.op === ">=" ? Infinity : z.cond.op === "<=" ? z.cond.a : z.cond.b)));
     const cond = hi === Infinity ? c("mcap", ">=", lo) : lo === 0 ? c("mcap", "<=", hi) : c("mcap", "between", lo, hi);
     metric(cond, sizes.length === 1 ? sizes[0].label : null, "tamaño");
   }
-  // bolsas
-  if (meta) for (const e of meta.exchanges) if (e.length >= 3 && (m = s.match(rx(fold(e).replace(/[^a-z0-9]/g, ".")))) ) { const neg = negated(m); eat(m); add({ kind: "exchange", list: [e], neg, label: e }); }
-  // temas antes que industrias: "minera de oro" es más específico que "minera"
-  for (const { t, re } of compiled.themes) if ((m = s.match(re))) { const neg = negated(m); eat(m); add({ kind: "theme", id: t.id, neg, label: t.label }); }
-  for (const x of compiled.industries) if ((m = s.match(x.re))) { const neg = negated(m); eat(m); add({ kind: "industry", industries: x.industries, sectors: x.sectors, neg, label: x.label }); }
-  for (const x of compiled.regions) if ((m = s.match(x.re))) { const neg = negated(m); eat(m); add({ kind: "place", list: x.list, neg, label: x.label }); }
-  for (const x of compiled.places) if ((m = s.match(x.re))) { const neg = negated(m); eat(m); add({ kind: "place", list: [x.name], neg, label: countryEs(x.name) }); }
-  // resto: palabras libres para el índice de texto
-  for (const w of s.replace(/\|/g, " ").split(/[^a-z0-9.&+-]+/)) {
-    const t = w.replace(/^[.&+-]+|[.&+-]+$/g, "");
-    if (t.length < 3 || FILL.has(t) || /^\d/.test(t) || out.unknown.includes(t)) continue;
-    out.unknown.push(t);
+  for (const { x: { cond }, src } of all.filter((i) => i.neg)) {
+    if (sizes.length) continue; // "small caps, no grandes": el tamaño pedido ya lo excluye
+    if (cond.op !== "between") metric(c("mcap", FLIP[cond.op], cond.a), null, "no " + src);
+    else if (cond.a <= 3e8) metric(c("mcap", ">=", cond.b), null, "no " + src);
+    else unclear("no " + src);
   }
+  // una empresa solo tiene un país, una bolsa y una industria: varias menciones enlazadas son alternativas
+  const runOf = (it) => runs.find((r) => r.items.includes(it));
+  const join = (group, same, make) => {
+    const left = items.filter((i) => i.group === group);
+    while (left.length) {
+      const a = left.shift(), mates = a.neg ? [] : left.filter((b) => !b.neg && same(a, b));
+      mates.forEach((b) => left.splice(left.indexOf(b), 1));
+      add(make([a, ...mates], a.neg, [a, ...mates].map((x) => x.label).join(" o ")));
+    }
+  };
+  const linked = (a, b) => runOf(a) === runOf(b), or = (a, b) => linked(a, b) && runOf(a).links.every((l) => l !== "y" && l !== "e") && runOf(a).links.some(Boolean);
+  const flat = (xs, k) => [...new Set(xs.flatMap((x) => x[k] || []))];
+  join("exchange", () => true, (xs, neg, label) => ({ kind: "exchange", list: flat(xs, "list"), neg, label }));
+  // "bancos o aseguradoras", "litio o cobre": basta con cumplir una de las opciones
+  const part = (it) => (it.group === "theme" ? { kind: "theme", id: it.id, label: it.label } : { kind: "industry", industries: it.industries || [], sectors: it.sectors || [], label: it.label });
+  const either = new Set();
+  for (const it of items) {
+    if (it.neg || either.has(it) || kindOf(it) !== "industry") continue;
+    const mates = items.filter((b) => !b.neg && kindOf(b) === "industry" && (b === it || or(it, b)));
+    if (mates.length < 2 || !mates.some((b) => b.group === "theme")) continue;
+    mates.forEach((b) => either.add(b));
+    add({ kind: "any", id: mates.map((b) => b.id || b.label).join("|"), parts: mates.map(part), neg: false, label: mates.map((b) => b.label).join(" o ") });
+  }
+  for (const it of items) if (it.group === "theme" && !either.has(it)) add({ ...part(it), neg: it.neg });
+  items.splice(0, items.length, ...items.filter((it) => !either.has(it)));
+  join("industry", linked, (xs, neg, label) => ({ kind: "industry", industries: flat(xs, "industries"), sectors: flat(xs, "sectors"), neg, label }));
+  join("place", (a, b) => linked(a, b) || (!a.region && !b.region), (xs, neg, label) => ({ kind: "place", list: flat(xs, "list"), neg, label }));
+
+  // resto: palabras libres para el índice de texto. Tras un "sin…" se marcan para excluir, nunca para buscar.
+  let off = null;
+  const pending = () => { if (off && !off.used) note(`Hay un «${off.word}» que no supe aplicar. Revisa las condiciones antes de usar el resultado.`); off = null; };
+  const isNeg = new RegExp(`^(?:${NEGATOR.replace(/\(\?! solo\| obstante\)|\(\?: de\)\?|\|menos|\|fuera de/g, "")})$`);
+  const words = s.match(/[a-z0-9.&+-]+|[|,]/g) || [];
+  words.forEach((w, k) => {
+    if (w === "|" || w === "," || w === "pero" || w === "aunque" || (off?.used && (w === "y" || w === "con"))) { pending(); return; }
+    if (isNeg.test(w) && !(w === "no" && /^(?:solo|obstante)$/.test(words[k + 1]))) { pending(); off = { word: w, used: false }; return; }
+    const t = w.replace(/^[.&+-]+|[.&+-]+$/g, "");
+    if (t.length < 3 || FILL.has(t) || /^\d/.test(t)) return;
+    if (FINANCE.test(t)) { if (!out.unused.includes(t)) out.unused.push(t); if (off) off.used = true; return; }
+    if (off) { off.used = true; if (!out.excluded.includes(t)) out.excluded.push(t); }
+    if (!out.unknown.includes(t)) out.unknown.push(t);
+  });
+  pending();
   return out;
 }
 

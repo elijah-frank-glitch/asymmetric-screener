@@ -60,6 +60,10 @@ const C = cols;
       cols.mcap_fix[i] = Math.round((best / m) * 100) / 100;
       if (C.ev[i] != null) C.ev[i] = C.ev[i] + (best - m);
       C.mcap[i] = best;
+      // los múltiplos publicados se calcularon con la capitalización equivocada: se rehacen con la corregida
+      if (C.ev_rev?.[i] != null) C.ev_rev[i] = C.ev[i] != null && C.revenue[i] > 0 ? C.ev[i] / C.revenue[i] : null;
+      if (C.ev_ebitda?.[i] != null) C.ev_ebitda[i] = C.ev[i] > 0 && C.ebitda[i] > 0 ? C.ev[i] / C.ebitda[i] : null;
+      if (C.pfcf?.[i] != null) C.pfcf[i] = C.fcf[i] > 0 ? best / C.fcf[i] : null;
       fixed++;
     }
   }

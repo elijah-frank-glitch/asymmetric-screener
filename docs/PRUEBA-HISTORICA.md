@@ -2,6 +2,8 @@
 
 **Dictamen del 17 de diciembre de 2026 · evidencia parcial.** En esta réplica para grandes empresas de EE. UU., el aprendizaje alteró las puntuaciones, pero eligió los mismos conjuntos de 20 acciones que las reglas de negocio en las 24 combinaciones de entrada y plazo. Las reglas con aprendizaje rindieron menos que los pesos fijos en los tres horizontes. No hay base para promover los modelos sectoriales ni para presentar una probabilidad fiable de duplicación.
 
+> **Cambio posterior (26 de diciembre de 2026).** El modelo de Mayer, uno de los cinco que combina el adaptativo, premiaba por error repartir más dividendo. Ahora premia reinvertir. `backtest.json`, `calibration.json`, `adaptive-backtest.json` y la evidencia de los expertos se recalcularon. Este estudio con miembros históricos **no**, porque sus datos de origen no están en el repositorio: describe el modelo anterior al cambio. En el backtest de EE. UU. la corrección no mejoró a Mayer (top 20 a cinco años, 13,1 % anual frente a 13,7 %).
+
 ## Resultados de la prueba cronológica
 
 Rendimiento bruto anualizado, media geométrica de múltiplos terminales a igual plazo. Cada entrada es una cartera equiponderada independiente en su fecha de formación. Los periodos de tres y cinco años se solapan. No se suman como si fueran apuestas independientes.

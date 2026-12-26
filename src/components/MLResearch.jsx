@@ -4,7 +4,7 @@ import {useResearch,duration,num,pct,originNames,universeNames} from "../ml/rese
 import {liveRows,order,sizeMatch} from "../ml/live.js";
 import {horizons,targets} from "../ml/features.js";
 import {countryEs} from "../countries.js";
-import {calibrated} from "../ml/calibrate.js";
+import {adjusted} from "../ml/calibrate.js";
 import {riskScore} from "../ml/robust.js";
 import MLStudy,{Choice,Picker,MLReturns} from "./MLStudy.jsx";
 import {MLPortfolio,MLTrack} from "./MLPortfolio.jsx";
@@ -17,6 +17,7 @@ function Gauge({p,type}) {
 function Ranking({D,ml,raw,setRaw,rows,meta,setSel,state,sort,setSort,query,cmpSet,toggleCmp,full}) {
   const [limit,setLimit]=useState(50);
   const {j}=state;
+  const grouped=useMemo(()=>[...new Set(rows.filter(r=>r.same[j]).map(r=>originNames[r.market]))],[rows,j]);
   const extras=useMemo(()=>{
     if(query.length<2||rows.length>8)return [];
     const ids=new Set(ml.rows.map(r=>r[0])),q=query.toLowerCase();
@@ -36,13 +37,14 @@ function Ranking({D,ml,raw,setRaw,rows,meta,setSel,state,sort,setSort,query,cmpS
             <option value="loss">Menor riesgo de pérdida</option><option value="uncertainty">Menor desacuerdo</option>
             <option value="cap">Mayor capitalización</option></select></label>
         </div>
+        {!raw&&sort==="goal"&&rows.some(r=>r.same[j])&&<p className="ml-note">{rows.every(r=>r.same[j])?"En ninguno de estos mercados el modelo":grouped.join(", ")+": el modelo no"} <b>distingue</b> qué empresa llegará a {targets[j]}× en {duration(state.h)}. En las pruebas, la diferencia entre la peor y la mejor fue de menos de un punto o venía de mezclar países. Por eso se muestra la tasa del grupo y se ordena por tamaño. No es un ranking.</p>}
         <div className="ml-scroll">
           <table className="ml-table ml-stocks">
             <thead><tr><th>Empresa</th><th>País · referencia</th><th>Tamaño USD</th>
               {targets.map((t,k)=><th key={k} className={k===j?"ml-good":""}>≥ {t}×</th>)}
               <th>Perder dinero</th><th title="Probabilidad de terminar con menos de la mitad">Perder &gt;50 %</th>
               <th title="Diferencia entre los dos clasificadores en puntos porcentuales">Desacuerdo</th><th>Comparar</th></tr></thead>
-            <tbody>{rows.slice(0,limit).map(({i,p,adj,d,sym,country,market,size},k)=>{
+            <tbody>{rows.slice(0,limit).map(({i,p,adj,same,d,sym,country,market,size},k)=>{
               const active=cmpSet.has(sym),show=raw?p:adj;
               return <tr key={sym} onClick={()=>setSel(i)}>
                 <td><button className="ml-stock" title={D.name[i]} onClick={()=>setSel(i)}><span>{k+1}</span>
@@ -50,7 +52,7 @@ function Ranking({D,ml,raw,setRaw,rows,meta,setSel,state,sort,setSort,query,cmpS
                 </button></td>
                 <td><span>{countryEs(country)}</span><small className={market==="other"?"ml-caution":""}>{originNames[market]}{ml.fiscal[i]?" · FY":""}</small></td>
                 <td>{fmtUsd(D.cols.mcap[i])}<small>{{micro:"Micro",small:"Small",mid:"Mid",large:"Grande"}[size]}</small></td>
-                {show.map((v,t)=><td key={t} title={raw?undefined:"Salida directa del modelo: "+pct(p[t])} className={j===t?"ml-active":""}><Gauge p={v} type={t>2?"loss":t===j?"goal":""}/></td>)}
+                {show.map((v,t)=><td key={t} title={raw?undefined:(same[t]?"Tasa de todo el grupo. El modelo no distingue entre estas empresas para esta meta. ":"")+"Salida directa del modelo: "+pct(p[t])} className={j===t?"ml-active":""}><Gauge p={v} type={t>2?"loss":t===j?"goal":""}/>{!raw&&same[t]&&t===j&&<small className="ml-caution">igual para el grupo</small>}</td>)}
                 <td><span title="Diferencia absoluta, en puntos porcentuales">{(100*d[j]).toFixed(1).replace(".",",")} pp</span></td>
                 <td><button className="ml-add" aria-label={(active?"Quitar ":"Comparar ")+sym} aria-pressed={active} disabled={!active&&full} onClick={e=>{e.stopPropagation();toggleCmp(sym)}}>{active?"✓":"+"}</button></td>
               </tr>
@@ -59,7 +61,7 @@ function Ranking({D,ml,raw,setRaw,rows,meta,setSel,state,sort,setSort,query,cmpS
         </div>
         {limit<rows.length&&<button className="ml-more" onClick={()=>setLimit(limit+50)}>Mostrar 50 más · {limit} de {num(rows.length)}</button>}
       </div>
-      <p className="ml-source"><b>Ajustada a lo ocurrido</b> corrige el exceso de optimismo con las pruebas fuera de muestra: conserva el orden dentro de cada mercado y cambia el nivel. {state.h===5&&"A cinco años casi todas quedan cerca de la tasa base para 2×, porque ahí el modelo apenas distingue. El riesgo de pérdida sí muestra diferencias. "}«Extrapolación» señala mercados sin prueba local. FY identifica el uso del flujo anual cuando falta la cifra móvil. El desacuerdo mide la diferencia entre regresión logística y árboles en puntos porcentuales. Los intervalos de tamaño están en millones de USD. Puedes abrir una empresa para ver qué datos influyen más.</p>
+      <p className="ml-source"><b>Ajustada a lo ocurrido</b> corrige el exceso de optimismo con las pruebas fuera de muestra: conserva el orden dentro de cada mercado y cambia el nivel. Donde no hay diferencias reales entre empresas, muestra una sola cifra para todo el grupo. {state.h===5&&"A cinco años casi todas quedan cerca de la tasa base para 2×, porque ahí el modelo apenas distingue. El riesgo de pérdida sí muestra diferencias. "}«Extrapolación» señala mercados sin prueba local. FY identifica el uso del flujo anual cuando falta la cifra móvil. El desacuerdo mide la diferencia entre regresión logística y árboles en puntos porcentuales. Los intervalos de tamaño están en millones de USD. Puedes abrir una empresa para ver qué datos influyen más.</p>
     </>}
   </>;
 }
@@ -68,7 +70,7 @@ export default function MLResearch({D,meta,state,patch,setSel,cmpSet,toggleCmp,f
   const [filterOpen,setFilterOpen]=useState(false);
   const [q,setQ]=useState(""),[sort,setSort]=useState("goal"),[raw,setRaw]=useState(false);
   const {view,h,j,country,size,coverage}=state;
-  const list=useMemo(()=>ml&&ml.rows.every(r=>D.sym[r[0]]===r[1])?liveRows(D,ml,h).map(r=>({...r,adj:study?calibrated(study,r.market,h,r.p):r.p})):[],[ml,study,D,h]);
+  const list=useMemo(()=>ml&&ml.rows.every(r=>D.sym[r[0]]===r[1])?liveRows(D,ml,h).map(r=>({...r,...(study?adjusted(study,r.market,h,r.p):{adj:r.p,same:[]})})):[],[ml,study,D,h]);
   const countries=useMemo(()=>({"":"Todos los países",...Object.fromEntries([...new Set(list.map(r=>r.country))].sort((a,b)=>countryEs(a).localeCompare(countryEs(b),"es")).map(c=>[c,countryEs(c)]))}),[list]);
   const rows=useMemo(()=>{
     const query=view==="list"?q.trim().toLowerCase():"";
@@ -76,8 +78,8 @@ export default function MLResearch({D,meta,state,patch,setSel,cmpSet,toggleCmp,f
       (coverage==="known"?r.market!=="other":r.market===coverage))&&(!query||
       (r.sym+" "+D.name[r.i]+" "+meta.industryEs[r.sector]).toLowerCase().includes(query)));
     const by=r=>raw?r.p:r.adj;
-    const score=r=>sort==="goal"?by(r)[j]:sort==="loss"?-by(r)[3]:sort==="uncertainty"?-r.d[j]:sort==="balanced"?riskScore(r.p):D.cols.mcap[r.i];
-    return a.sort((x,y)=>(view!=="list"?0:score(y)-score(x))||order(x,y,j));
+    const score=r=>sort==="goal"?by(r)[j]:sort==="loss"?-by(r)[3]:sort==="uncertainty"?-r.d[j]:sort==="balanced"?riskScore(by(r)):D.cols.mcap[r.i];
+    return a.sort((x,y)=>(view!=="list"?0:score(y)-score(x)||(raw?0:D.cols.mcap[y.i]-D.cols.mcap[x.i]))||order(x,y,j));
   },[list,D,meta,q,sort,size,country,coverage,j,view,raw]);
   if(error||!ml||!study||!list.length)return <div className="ml-loader">{error||(!ml||!study?"Cargando pronósticos y validación…":"Los cortes de datos han cambiado. Recarga la web.")}</div>;
   const goal=targets[j],test=study.results["US-all-"+h],metric="ml"+goal,summary=test.scores[metric];

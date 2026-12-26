@@ -8,8 +8,14 @@ import { avColor } from "./Screener.jsx";
 import { calOutcomes, RF_ANNUAL } from "../calcore.js";
 import { commonShock, simulatedRisk, simulationMatrix } from "../correlations.js";
 import CorrelationMatrix from "./CorrelationMatrix.jsx";
+import { useFile } from "../ml/research.js";
 
 const PAL = ["var(--s-green)", "var(--s-cyan)", "var(--s-blue)", "var(--s-violet)", "var(--s-pink)", "var(--s-amber)", "var(--s-orange)", "var(--s-lime)", "var(--s-sky)", "var(--s-magenta)"];
+// Lo que pasó de verdad con carteras del modelo adaptativo (docs/PRUEBA-HISTORICA.md). Solo existe a 1, 3 y 5 años.
+function useDoubleRecord(active, H) {
+  const { data } = useFile(active ? "/pit-study.json" : null, "1"), r = data?.byHorizon?.[H];
+  return r ? { doubles: r.summary.learned.doubles, n: r.periods.length, from: r.periods[0].year, to: r.periods.at(-1).year } : null;
+}
 const chance = (p, test) => Math.round(100 * p.outcomes.reduce((s, [prob, x]) => s + (test(x) ? prob : 0), 0)) + "%";
 
 export default function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, cal }) {
@@ -18,6 +24,7 @@ export default function Portfolio({ D, meta, R, portfolio, settings, update, set
   const H = settings.horizon;
   const isAdaptive = settings.preset === "adaptive";
   const matrixRef = useRef(null);
+  const record = useDoubleRecord(isAdaptive, H);
   const results = useMemo(() => {
     if (!portfolio?.picks.length) return null;
     const simulated = simulationMatrix(portfolio.picks);
@@ -67,7 +74,7 @@ export default function Portfolio({ D, meta, R, portfolio, settings, update, set
         </div>
       </div>
       {report && (
-        <PrintReport D={D} meta={meta} portfolio={portfolio} settings={settings} calC={calC} calPort={calPort} results={results}
+        <PrintReport D={D} meta={meta} portfolio={portfolio} settings={settings} calC={calC} calPort={calPort} results={results} record={record}
           autoPrint={report === "print"} onClose={closeReport} />
       )}
       <p className="lead">
@@ -133,11 +140,11 @@ export default function Portfolio({ D, meta, R, portfolio, settings, update, set
             <div className="card"><small>Mediana simulada</small><b className={cagrClass(medCagr)}>{fmtUsd(cap * dist.median)}</b><em>{fmtX(dist.median)} · {fmtPct(medCagr * 100)} anual</em></div>
             <div className="card"><small>Valor esperado (media) en {H}a</small><b className={cagrClass(cagr)}>{fmtUsd(cap * E)}</b><em>{fmtX(E)} · {fmtPct(cagr * 100)} anual · geométrico {fmtPct(geoCagr * 100)}</em></div>
             <div className="card"><small>Rango 10%–90%</small><b style={{ fontSize: 15 }}>{fmtX(dist.p10)} – {fmtX(dist.p90)}</b><em>{fmtUsd(cap * dist.p10)} a {fmtUsd(cap * dist.p90)}</em></div>
-            <div className="card"><small>Simulaciones con pérdida</small><b className={dist.pLoss > 0.25 ? "neg" : ""}>{(dist.pLoss * 100).toFixed(1)}%</b><em>≥2× {(dist.p2x * 100).toFixed(1)}% · ≥5× {(dist.p5x * 100).toFixed(1)}%</em></div>
+            <div className="card"><small>Simulaciones con pérdida</small><b className={dist.pLoss > 0.25 ? "neg" : ""}>{(dist.pLoss * 100).toFixed(1)}%</b><em>{isCal ? <>≥2× {(dist.p2x * 100).toFixed(1)}% · ≥5× {(dist.p5x * 100).toFixed(1)}%</> : record ? <>Duplicaron en la prueba histórica: {record.doubles} de {record.n} carteras</> : "Sin prueba histórica de cuántas carteras se duplican"}</em></div>
           </div>
 
           {isAdaptive && results?.shock && <div className="warnbox">
-            <b>El porcentaje de duplicación es una frecuencia simulada.</b> Con estos mismos resultados por acción, si las peores caídas coincidieran, la frecuencia de pérdida cambiaría de {(dist.pLoss*100).toFixed(1)}% a {(results.shock.pLoss*100).toFixed(1)}%. Revisa la cobertura de la matriz antes de interpretar la diversificación.
+            <b>Estas simulaciones no sirven para saber si la cartera se duplicará.</b> {record && <>De {record.n} carteras de 20 acciones compradas entre {record.from} y {record.to} y mantenidas {H} {H === 1 ? "año" : "años"}, {record.doubles === 0 ? "ninguna se duplicó" : record.doubles === 1 ? "se duplicó una" : `se duplicaron ${record.doubles}`}. Son grandes empresas de EE. UU., pocas pruebas y con años compartidos. </>}Con estos mismos resultados por acción, si las peores caídas coincidieran, la frecuencia de pérdida cambiaría de {(dist.pLoss*100).toFixed(1)}% a {(results.shock.pLoss*100).toFixed(1)}%. Revisa la cobertura de la matriz antes de interpretar la diversificación.
           </div>}
           {cash > 0.005 && (
             <div className="box small" style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
@@ -172,7 +179,7 @@ export default function Portfolio({ D, meta, R, portfolio, settings, update, set
             </div>
             <div style={{ overflowX: "auto" }}>
               <table className="simple">
-                <thead><tr><th>Empresa</th><th>Peso</th><th>Monto</th>{calC && <th title="Mediana anualizada de la distribución calibrada">Ret. calibrado</th>}<th title="Frecuencia de pérdida según la distribución seleccionada">P(pérdida)</th><th title="Frecuencia de duplicación según la distribución seleccionada">P(≥2×)</th><th title="Proyección del modelo, sin calibrar">Ret. modelo</th>{!isCal && <><th>Múltiplo esp.</th><th>Alc. / Base / Baj.</th><th>P(ruina)</th></>}<th>Valor final esp.</th></tr></thead>
+                <thead><tr><th>Empresa</th><th>Peso</th><th>Monto</th>{calC && <th title="Mediana anualizada de la distribución calibrada">Ret. calibrado</th>}<th title="Frecuencia de pérdida según la distribución seleccionada">P(pérdida)</th>{isCal && <th title="Frecuencia de duplicación según la distribución seleccionada">P(≥2×)</th>}<th title="Proyección del modelo, sin calibrar">Ret. modelo</th>{!isCal && <><th>Múltiplo esp.</th><th>Alc. / Base / Baj.</th><th>P(ruina)</th></>}<th>Valor final esp.</th></tr></thead>
                 <tbody>
                   {picks.map((p, j) => (
                     <tr key={p.i} style={{ cursor: "pointer" }} onClick={() => setSel(p.i)}>
@@ -186,7 +193,7 @@ export default function Portfolio({ D, meta, R, portfolio, settings, update, set
                       <td>{fmtUsd(cap * w[j])}</td>
                       {calC && <td className={cagrClass(calC[j])}>{fmtPct(calC[j] * 100)}</td>}
                       <td>{chance(p, x => x < 1)}</td>
-                      <td>{chance(p, x => x >= 2)}</td>
+                      {isCal && <td>{chance(p, x => x >= 2)}</td>}
                       <td className={cagrClass(p.cagr)}>{fmtPct(p.cagr * 100)}</td>
                       {!isCal && <><td>{fmtX(p.E)}</td>
                       <td><span className="scen" style={{ justifyContent: "flex-end" }}><span className="b">{fmtX(p.bull, 1)}</span><span className="m">{fmtX(p.base, 1)}</span><span className="r">{fmtX(p.bear, 1)}</span></span></td>
@@ -194,8 +201,8 @@ export default function Portfolio({ D, meta, R, portfolio, settings, update, set
                       <td>{fmtUsd(cap * w[j] * (isCal && p.cal ? p.cal.mean : p.E))}</td>
                     </tr>
                   ))}
-                  {cash > 1e-6 && <tr><td style={{ fontFamily: "var(--sans)" }}>Efectivo (3% anual)</td><td>{(cash * 100).toFixed(1)}%</td><td>{fmtUsd(cap * cash)}</td>{calC && <td>{fmtPct(3)}</td>}<td>0%</td><td>0%</td><td>{fmtPct(3)}</td>{!isCal && <><td>{fmtX(Math.pow(1.03, H))}</td><td></td><td>0%</td></>}<td>{fmtUsd(cap * cash * Math.pow(1.03, H))}</td></tr>}
-                  <tr className="tot"><td style={{ fontFamily: "var(--sans)" }}>Portafolio</td><td>100%</td><td>{fmtUsd(cap)}</td>{calC && <td className={cagrClass(calPort)}>{fmtPct(calPort * 100)}</td>}<td>{Math.round(dist.pLoss * 100)}%</td><td>{Math.round(dist.p2x * 100)}%</td><td className={cagrClass(modelCagr)}>{fmtPct(modelCagr * 100)}</td>{!isCal && <><td>{fmtX(E)}</td><td></td><td></td></>}<td>{fmtUsd(cap * E)}</td></tr>
+                  {cash > 1e-6 && <tr><td style={{ fontFamily: "var(--sans)" }}>Efectivo (3% anual)</td><td>{(cash * 100).toFixed(1)}%</td><td>{fmtUsd(cap * cash)}</td>{calC && <td>{fmtPct(3)}</td>}<td>0%</td>{isCal && <td>0%</td>}<td>{fmtPct(3)}</td>{!isCal && <><td>{fmtX(Math.pow(1.03, H))}</td><td></td><td>0%</td></>}<td>{fmtUsd(cap * cash * Math.pow(1.03, H))}</td></tr>}
+                  <tr className="tot"><td style={{ fontFamily: "var(--sans)" }}>Portafolio</td><td>100%</td><td>{fmtUsd(cap)}</td>{calC && <td className={cagrClass(calPort)}>{fmtPct(calPort * 100)}</td>}<td>{Math.round(dist.pLoss * 100)}%</td>{isCal && <td>{Math.round(dist.p2x * 100)}%</td>}<td className={cagrClass(modelCagr)}>{fmtPct(modelCagr * 100)}</td>{!isCal && <><td>{fmtX(E)}</td><td></td><td></td></>}<td>{fmtUsd(cap * E)}</td></tr>
                 </tbody>
               </table>
             </div>

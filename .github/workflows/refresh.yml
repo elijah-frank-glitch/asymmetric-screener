@@ -25,6 +25,11 @@ jobs:
         run: node scripts/fetch-profiles.mjs || true
       - name: Señales cualitativas (insiders, short interest, fundador, revisiones EPS)
         run: node scripts/fetch-signals.mjs --budgetMin 90 || true
+      # Si algo falla aquí, no hay commit y la web sigue con los datos de la semana anterior
+      - name: Construir el índice de búsqueda
+        run: node scripts/build-search.mjs
+      - name: Pruebas antes de publicar
+        run: npm test && node scripts/test-ui.mjs
       - name: Commit (dispara el redeploy en Vercel)
         run: |
           git config user.name "asymmetric-bot"

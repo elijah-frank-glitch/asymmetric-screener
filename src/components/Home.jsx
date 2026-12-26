@@ -4,7 +4,7 @@ import { ensureMetrics } from "../data.js";
 import { useWatch, toggleWatch, addWatch, createList, removeList, renameList, MAX_LISTS } from "../watch.js";
 import { useFile, useResearch } from "../ml/research.js";
 import { region, unpack } from "../ml/live.js";
-import { calibrated } from "../ml/calibrate.js";
+import { adjusted, calibrator } from "../ml/calibrate.js";
 import { priceHistory } from "../priceHistory.js";
 import { fmtUsd, fmtX } from "../format.js";
 import { countryEs } from "../countries.js";
@@ -85,12 +85,13 @@ function Movers({ D, R, list, scope, onOpen }) {
     <div className="hm-two">{col("Más suben", up, "good")}{col("Más caen", down, "bad")}</div>
     <p className="hm-fine">{scope} Cambio de precio en moneda local, sin dividendos. Se omiten las empresas con integridad de datos menor a 75.</p></section>;
 }
-function ModelPicks({ list, odds, D, onOpen, openTab }) {
+function ModelPicks({ list, odds, usRate, D, onOpen, openTab }) {
   const have = list.filter((i) => odds?.has(i));
   const col = (title, note, a, k) => <div><h4>{title}</h4>{a.map((i) => <div className="hm-pick" key={i}><Company D={D} i={i} onOpen={onOpen} /><b className={k ? "" : "good"}>{prob(odds.get(i).p[k])}</b></div>)}<p className="hm-fine">{note}</p></div>;
-  const by = (j, dir) => [...have].sort((a, b) => dir * (odds.get(a).p[j] - odds.get(b).p[j]) || dir * (odds.get(a).raw[j] - odds.get(b).raw[j])).slice(0, 5);
+  // solo se ordena por una meta cuando el modelo distingue empresas; si no, se dice
+  const by = (j, dir) => have.filter((i) => !odds.get(i).same[j]).sort((a, b) => dir * (odds.get(a).p[j] - odds.get(b).p[j]) || dir * (odds.get(a).raw[j] - odds.get(b).raw[j])).slice(0, 5);
   return <section className="hm-card"><div className="hm-head"><h3>Según el modelo, a {H} años</h3><button className="hm-link" onClick={() => openTab("ml")}>Ver probabilidades →</button></div>
-    {have.length ? <div className="hm-two">{col("Más opciones de duplicar", "Probabilidad de 2× o más.", by(0, -1), 0)}{col("Menos riesgo de perder", "Probabilidad de terminar con pérdida.", by(3, 1), 3)}</div> : <p className="hm-empty">{odds ? "El modelo no emite pronóstico para las empresas de esta lista." : "Cargando…"}</p>}
+    {have.length ? <div className="hm-two">{by(0, -1).length ? col("Más opciones de duplicar", "Probabilidad de 2× o más.", by(0, -1), 0) : <div><h4>Más opciones de duplicar</h4><p className="hm-empty">A {H} años el modelo no distingue qué empresa se duplicará, así que no hay un orden que mostrar. En EE. UU. lo logró cerca de {prob(usRate)} de las empresas de la prueba.</p></div>}{col("Menos riesgo de perder", "Probabilidad de terminar con pérdida.", by(3, 1), 3)}</div> : <p className="hm-empty">{odds ? "El modelo no emite pronóstico para las empresas de esta lista." : "Cargando…"}</p>}
     <p className="hm-fine">Probabilidades corregidas con las pruebas históricas. Fuera de EE. UU., China e India se extrapolan, porque no hay prueba propia. No son una recomendación.</p></section>;
 }
 
@@ -166,7 +167,7 @@ export default function Home({ D, meta, R, ranked, rankPos, setSel, openTab, cmp
   const odds = useMemo(() => {
     if (!ml || !study) return null;
     const want = new Set(list), m = new Map();
-    for (const r of ml.rows) if (want.has(r[0]) && D.sym[r[0]] === r[1]) { const raw = unpack(r[4]).p, k = region(D, r[0]); m.set(r[0], { raw, p: calibrated(study, k, H, raw), other: k === "other" }); }
+    for (const r of ml.rows) if (want.has(r[0]) && D.sym[r[0]] === r[1]) { const raw = unpack(r[4]).p, k = region(D, r[0]); m.set(r[0], { raw, p: adjusted(study, k, H, raw).adj, same: adjusted(study, k, H, raw).same, other: k === "other" }); }
     return m;
   }, [ml, study, list, D]);
   if (!R) return <main className="main hm"><div className="loading">Calculando el ranking…</div></main>;
@@ -179,7 +180,7 @@ export default function Home({ D, meta, R, ranked, rankPos, setSel, openTab, cmp
       {!list.length ? <section className="hm-card hm-start"><h3>Esta lista está vacía</h3><p>Escribe una empresa en el campo de arriba, o pulsa el corazón en cualquier ficha o tabla.</p><div><button className="btn primary" onClick={() => openTab("ideas")}>Buscar ideas</button><button className="btn" onClick={() => openTab("screener")}>Abrir el Screener</button></div></section> : <>
         <div className="hm-grid"><Watchful D={D} R={R} list={list} ready={ready} onOpen={setSel} /><Upcoming D={D} list={list} ready={ready} onOpen={setSel} /></div>
         <Rows {...{ D, meta, R, list, rankPos, odds, returns, ready, watch, setSel, cmpSet, toggleCmp, full }} />
-        <div className="hm-grid even"><Movers D={D} R={R} list={isRank ? ranked : list} scope={isRank ? "Entre todas las que pasan tus filtros." : "Entre las de esta lista."} onOpen={setSel} /><ModelPicks list={list} odds={odds} D={D} onOpen={setSel} openTab={openTab} /></div>
+        <div className="hm-grid even"><Movers D={D} R={R} list={isRank ? ranked : list} scope={isRank ? "Entre todas las que pasan tus filtros." : "Entre las de esta lista."} onOpen={setSel} /><ModelPicks usRate={study ? calibrator(study, "US", H, 0)?.base : null} list={list} odds={odds} D={D} onOpen={setSel} openTab={openTab} /></div>
       </>}
       <p className="hm-fine">Datos al {new Date(meta.fetchedAt).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" })}; no son precios en vivo. Herramienta de investigación, no asesoría financiera.</p>
     </div></main>

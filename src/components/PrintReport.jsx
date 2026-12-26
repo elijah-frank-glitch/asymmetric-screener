@@ -41,7 +41,7 @@ function presetInfo(settings) {
   return { name: p.name, desc: p.desc };
 }
 
-export default function PrintReport({ D, meta, portfolio, settings, calC, calPort, results, autoPrint, onClose }) {
+export default function PrintReport({ D, meta, portfolio, settings, calC, calPort, results, record, autoPrint, onClose }) {
   const { picks, w, dist, path, pathBull, pathBase, pathBear, cash } = portfolio;
   const H = settings.horizon;
   const cap = settings.capital;
@@ -137,12 +137,13 @@ export default function PrintReport({ D, meta, portfolio, settings, calC, calPor
           <div><small>Valor esperado a {yrs(H)}</small><b className={tone(cagr)}>{fmtUsd(cap * E)}</b><em>{fmtX(E)} · {fmtPct(cagr * 100)} anual</em></div>
           <div><small>Resultado mediano</small><b>{fmtUsd(cap * dist.median)}</b><em>{fmtX(dist.median)} · {fmtPct(medCagr * 100)} anual</em></div>
           <div><small>Rango 10%–90%</small><b>{fmtX(dist.p10)} – {fmtX(dist.p90)}</b><em>{fmtUsd(cap * dist.p10)} a {fmtUsd(cap * dist.p90)}</em></div>
-          <div><small>Prob. de perder dinero</small><b className={dist.pLoss > 0.25 ? "pr-neg" : ""}>{pct0(dist.pLoss)}</b><em>al final del horizonte</em></div>
+          <div><small>Simulaciones con pérdida</small><b className={dist.pLoss > 0.25 ? "pr-neg" : ""}>{pct0(dist.pLoss)}</b><em>al final del horizonte</em></div>
         </div>
         <table className="pr-t pr-probs">
-          <thead><tr><th>Probabilidad de terminar con…</th><th>≥ 2x</th><th>≥ 5x</th><th>≥ 10x</th><th>&lt; 1x (pérdida)</th></tr></thead>
+          <thead><tr><th>Simulaciones que terminan con…</th><th>≥ 2x</th><th>≥ 5x</th><th>≥ 10x</th><th>&lt; 1x (pérdida)</th></tr></thead>
           <tbody><tr><td>Portafolio completo (6,000 simulaciones con correlación)</td><td>{pct0(dist.p2x)}</td><td>{pct0(dist.p5x)}</td><td>{pct0(dist.p10x)}</td><td>{pct0(dist.pLoss)}</td></tr></tbody>
         </table>
+        {settings.preset === "adaptive" && <p className="pr-fine"><b>Son simulaciones, no probabilidades comprobadas.</b> {record ? `En la prueba histórica, ${record.doubles} de ${record.n} carteras de 20 acciones se duplicaron en ${yrs(H)} (compras de ${record.from} a ${record.to}, grandes empresas de EE. UU.).` : "No hay prueba histórica para este plazo."}</p>}
 
         <p className="pr-fine">El 95% central de las simulaciones abarca {fmtX(results.risk.low)} a {fmtX(results.risk.high)}. Es un rango condicionado a los supuestos y no mide la confianza estadística.
           {results.shock && <> Al alinear de peor a mejor los resultados de cada empresa, con iguales pesos y efectivo, la pérdida aparece en {pct0(results.shock.pLoss)} de las simulaciones y la duplicación o más en {pct0(results.shock.p2x)}.</>}</p>
