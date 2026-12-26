@@ -20,7 +20,7 @@ body{background:var(--bg)}
 /* Cabecera: mismos elementos y orden de siempre */
 header.top{box-shadow:var(--shadow)}
 .top .tabs button{border-radius:8px;font-weight:550}
-.top .tabs button:hover{color:var(--text);background:var(--soft)}
+.top .tabs button:hover:not(.on){color:var(--text);background:var(--soft)}
 .icon-btn{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);cursor:pointer;flex:none}
 .icon-btn:hover{color:var(--text);border-color:var(--accent)}
 .icon-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
