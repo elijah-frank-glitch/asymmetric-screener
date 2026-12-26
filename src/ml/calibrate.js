@@ -50,3 +50,16 @@ export function calibrated(study, market, h, p) {
   f[3] = Math.min(f[3], 1 - f[0]); f[4] = Math.min(f[3], f[4]);
   return f;
 }
+
+// ¿El modelo separa unas empresas de otras para esta meta? Si entre la peor y la mejor hay menos de un punto porcentual,
+// la cifra describe al mercado entero y no a la empresa: se muestra la tasa del grupo y no se usa para ordenar.
+// India y los mercados sin prueba se ajustan con una mezcla de países, y esa mezcla crea diferencias que no son del modelo:
+// ahí se exige además que separe dentro de EE. UU. o dentro de China, los dos mercados con muestra grande.
+const spread = (study, market, h, j) => { const c = calibrator(study, market, h, j); return c ? c.hi - c.lo : 0; };
+export function separates(study, market, h, j) {
+  return spread(study, market, h, j) >= 0.01 && (market === "US" || market === "CN" || ["US", "CN"].some((k) => spread(study, k, h, j) >= 0.01));
+}
+export function adjusted(study, market, h, p) {
+  const same = p.map((_, j) => !separates(study, market, h, j));
+  return { same, adj: calibrated(study, market, h, p).map((v, j) => (same[j] ? calibrator(study, market, h, j)?.base ?? v : v)) };
+}

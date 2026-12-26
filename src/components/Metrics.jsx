@@ -64,7 +64,7 @@ export default function Metrics({ D, meta, settings, update }) {
                     <td className="c"><input type="checkbox" checked={settings.columns.includes(m.id)} onChange={(e) => toggleCol(m.id, e.target.checked)} /></td>
                     <td className="c"><input type="checkbox" checked={W[m.id] > 0} onChange={(e) => toggleModel(m.id, e.target.checked)} /></td>
                     <td className="c">{W[m.id] > 0 ? <><WeightInput value={W[m.id]} onCommit={(v) => setW(m.id, v)} /><div className="small">{Math.round((W[m.id] / totalW) * 100)}%</div></> : <span className="small">—</span>}</td>
-                    <td className="c small">{m.better > 0 ? "↑ mejor" : m.better < 0 ? "↓ mejor" : "↑ (neutral)"}</td>
+                    <td className="c small">{m.better > 0 ? "↑ mejor" : m.better < 0 ? "↓ mejor" : m.id === "payout" ? "neutral (↓ al puntuar)" : "↑ (neutral)"}</td>
                   </tr>
                 ))}
               </tbody>

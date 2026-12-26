@@ -52,8 +52,8 @@ export function sectorCase(c,H){
      s=>ratio*(1.02+.03*s)**H*Math.max(0,c.fcf_m/100+.03*s)*(9+3*s)/(1+.15*debt)/dil(s));
  }
  if(!finite(c.rev_g))return wait("Falta crecimiento interanual.");
- const g=cap((c.rev_g+(finite(c.rev_cagr5)?c.rev_cagr5:0))/200,-.08,.2);
- return run("Crecimiento inicial "+(100*g).toFixed(1)+"% ±5 puntos, converge al 3%. Margen de caja ±5 puntos y múltiplo de caja de 15 a 29. Revisar compensación en acciones."+note,s=>{
+ const g=cap((finite(c.rev_cagr5)?(c.rev_g+c.rev_cagr5)/2:c.rev_g)/100,-.08,.2);
+ return run("Crecimiento inicial "+(100*g).toFixed(1)+"% ±5 puntos, converge al 3%."+(finite(c.rev_cagr5)?"":" Falta el historial de cinco años: usa solo el último año.")+" Margen de caja ±5 puntos y múltiplo de caja de 15 a 29. Revisar compensación en acciones."+note,s=>{
    let sales=ratio;
    for(let i=0;i<H;i++)sales*=(1.03+(g+.05*s-.03)*.75**i)**Math.min(1,H-i);
    return sales*Math.max(0,cap(c.fcf_m/100,-.1,.4)+.05*s)*(22+7*s)/dil(s);

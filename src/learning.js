@@ -1,4 +1,5 @@
-import { PRESETS, computeScores, percentileRanks } from "./model.js";
+import { PRESETS, computeScores } from "./model.js";
+import { rankColumn } from "./ratios.js";
 
 export const experts = ["value", "quality", "mayer", "disrupt", "adn"];
 export const profiles = ["presión financiera", "expansión", "rentable", "transición"];
@@ -19,7 +20,7 @@ export function expertFactors(D, rank) {
     const total = Object.values(w).reduce((a,b)=>a+b,0);
     const coverage = new Float32Array(D.n);
     for (const k of keys) {
-      if (!ranks[k]) ranks[k] = D.cols[k] ? (rank ? rank(D,k) : percentileRanks(D.cols[k],D.dirs[k])) : new Float32Array(D.n).fill(NaN);
+      if (!ranks[k]) ranks[k] = D.cols[k] ? (rank ? rank(D,k) : rankColumn(D,k)) : new Float32Array(D.n).fill(NaN);
       for (let i=0;i<D.n;i++) if (Number.isFinite(ranks[k][i])) coverage[i] += w[k]/total;
     }
     return { score:computeScores(D.n,ranks,w), coverage };

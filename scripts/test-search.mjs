@@ -3,9 +3,10 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { parseIdea, findCompany } from "../src/search/parse.js";
 import { THEMES } from "../src/search/themes.js";
-import { historyMask, evaluate, growthOdds, inHistory } from "../src/search/history.js";
+import { historyMask, passes, evaluate, growthOdds, inHistory } from "../src/search/history.js";
 import { generateTheses, splitYears, GENES, fitness } from "../src/search/generate.js";
-import { calibrator, calibrated } from "../src/ml/calibrate.js";
+import { rankColumn } from "../src/ratios.js";
+import { calibrator, calibrated, adjusted, separates } from "../src/ml/calibrate.js";
 import { build, neededGrowth } from "../src/scenario.js";
 
 const read = (f) => JSON.parse(readFileSync(new URL("../" + f, import.meta.url)));
@@ -37,6 +38,88 @@ assert.equal(new Set(THEMES.map((t) => t.id)).size, THEMES.length, "ids de tema 
 for (const t of THEMES) { new RegExp(t.en.join("|")); assert.equal(t.es.join("").normalize("NFD").replace(/[\u0300-\u036f]/g, ""), t.es.join(""), "los alias no llevan acentos: " + t.id); }
 console.log("OK · intérprete: números, rangos, negaciones, tamaños, lugares, metas y entradas vacías");
 
+// ---- frases reales: ninguna puede devolver lo contrario de lo pedido
+const show = (q) => { const p = parseIdea(q); return [...p.criteria.map((x) => (x.neg ? "-" : "") + (x.kind === "metric" ? `${x.id}${x.op === "between" ? `[${x.a},${x.b}]` : x.op + x.a}` : x.kind === "any" ? x.parts.map((y) => y.id || y.label).join("|") : x.id || x.label)), ...(p.notes.length ? ["aviso"] : [])].sort().join(" "); };
+const PHRASES = `
+que no paguen dividendo = div_yield<=0.01
+que no quiero que paguen dividendos = div_yield<=0.01
+sin historial de dividendos = div_yield<=0.01
+que paguen dividendos altos = div_yield>=2
+que no quemen caja = fcf_m>=0
+biotech que no queme caja = Biotecnología fcf_m>=0
+crecimiento alto pero sin quemar caja = fcf_m>=0 rev_g>=15
+que no generen caja = fcf_m<=0
+que no pierdan dinero = nm>=0
+no quiero que pierdan dinero = nm>=0
+que no tengan pérdidas = nm>=0
+no rentables = nm<=0
+que todavía no sean rentables = nm<=0
+nada rentables = nm<=0
+poco rentables = roic<=5
+no muy endeudadas = de<=1.5
+sin mucha deuda = de<=1.5
+que no tengan mucha deuda = de<=1.5
+sin deuda excesiva = de<=1.5
+evitando empresas endeudadas = de<=1.5
+muy endeudadas = de>=1.5
+que tengan poca o ninguna deuda = de<=0.5
+que no tengan deuda = net_cash_pct>=0
+sin pérdidas ni deuda = net_cash_pct>=0 nm>=0
+sin deuda ni pérdidas = net_cash_pct>=0 nm>=0
+que no paguen dividendo ni tengan deuda = div_yield<=0.01 net_cash_pct>=0
+que no diluyan = buyback>=0
+que ni diluyan ni quemen caja = buyback>=0 fcf_m>=0
+sin recompras = buyback<=1
+sin fundador = founder<=0
+no volátiles = beta<=1.3
+que no crezcan = rev_g<=5
+poco crecimiento = rev_g<=5
+que no tengan crecimiento negativo = rev_g>=0
+que no sean de alto crecimiento = rev_g<=15
+que crezcan más de 20% = rev_g>=20
+crecimiento mayor al 20 y menor al 50 = rev_g[20,50]
+crecimiento no menor al 10% = rev_g>=10
+no más de 20% de crecimiento = rev_g<=20
+que no tengan margen bruto mayor a 40% = gm<=40
+margen neto mayor a -5% = nm>=-5
+margen neto no mayor a 10% = nm<=10
+pe menor a 10 = pe<=10
+P/E que no supere 15 = pe<=15
+bancos baratos = Bancos fcf_yield>=4 ps<=2
+no baratas = aviso
+que no sean caras = aviso
+que no sean grandes = mcap<=10000000000
+no pequeñas = mcap>=2000000000
+no quiero bancos, aseguradoras o mineras = -Bancos -Minería -insurance
+bancos o aseguradoras = insurance|Bancos
+no quiero biotech ni bancos = -Bancos -Biotecnología
+rentables y no endeudadas = de<=1.5 nm>=0
+que nunca hayan pagado dividendo = div_yield<=0.01
+que no estén perdiendo dinero = nm>=0
+que el P/E no sea mayor a 20 = pe<=20
+sin caer en mínimos = aviso
+que no trabajen con bancos = aviso
+que no me hagan perder dinero = aviso
+bancos no = -Bancos`.trim().split("\n").map((x) => x.split(" = "));
+for (const [q, want] of PHRASES) assert.equal(show(q), want.split(" ").sort().join(" "), q);
+{ // lugares, plazos y metas que el historial no cubre
+  assert.deepEqual(kinds("sin exposición a China", "place"), ["-China"]);
+  assert.deepEqual(kinds("excepto China, Japón y Corea", "place"), ["-China", "-Japón", "-Corea del Sur"]);
+  assert.deepEqual(kinds("rentables pero que no sean chinas", "place"), ["-China"]);
+  assert.deepEqual(kinds("no solo China", "place"), []);
+  { const p = parseIdea("que no dependan de China"); assert(!p.criteria.some((x) => x.kind === "place" && !x.neg) && p.notes.length, "ante la duda avisa, no filtra al revés"); }
+  const doubt = parseIdea("no quiero empresas chinas que paguen dividendo"); assert(!doubt.criteria.some((x) => x.id === "div_yield") && doubt.notes.length === 1);
+  const far = parseIdea("hacer 10x en 10 años"); assert(far.goal === 5 && far.horizon === 5 && far.notes.length === 2 && far.notes.every((x) => /10/.test(x)));
+  assert.equal(parseIdea("triplicar en 3 años").notes.length, 0);
+  assert.deepEqual(parseIdea("robótica sin tabaco").excluded, ["tabaco"], "lo negado que no conoce se marca para excluir, no para buscar");
+  // un ratio negativo no es barato ni sano
+  assert(!passes(-3, { id: "peg", op: "<=", a: 1 }) && passes(0.8, { id: "peg", op: "<=", a: 1 }) && passes(-3, { id: "nm", op: "<=", a: 1 }) && passes(-3, { id: "peg", op: "<=", a: -1 }));
+  const D = { n: 4, cols: { peg: [-2, 0.5, 3, null], payout: [0, 90, -40, 30] }, dirs: { peg: -1, payout: 1 } };
+  assert.deepEqual([...rankColumn(D, "peg")], [NaN, 1, 0, NaN]);
+  assert.deepEqual([...rankColumn(D, "payout")], [1, 0, NaN, 0.5], "para Mayer, reinvertir es mejor que repartir");
+}
+console.log("OK ·", PHRASES.length, "frases reales, negaciones y avisos");
+
 // ---- historial y generador
 const H = read("public/search-history.json"), n = H.year.length;
 assert(Object.values(H.cols).every((c) => c.length === n) && H.company.length === n);
@@ -67,6 +150,13 @@ for (const mk of ["US", "CN", "IN", "other"]) for (const h of [1, 3, 5]) {
 }
 { const r = study.results["US-all-5"].reliability[0], c = calibrator(study, "US", 5, 0); // no puede prometer más que lo observado en sus tramos
   assert(c.hi <= Math.max(...["US", "USX"].flatMap((k) => study.results[k + "-all-5"].reliability[0].bins.map((b) => b.actual))) + 1e-9); assert(r.forecast > r.actual); }
+// donde el modelo no distingue, todas reciben la misma cifra; donde sí, se conserva
+assert(!separates(study, "US", 5, 0) && !separates(study, "other", 5, 0) && !separates(study, "CN", 1, 0) && separates(study, "US", 5, 3) && separates(study, "US", 1, 0));
+for (const mk of ["US", "CN", "IN", "other"]) for (const h of [1, 3, 5]) {
+  const a = adjusted(study, mk, h, [0.9, 0.5, 0.3, 0.1, 0.02]), b = adjusted(study, mk, h, [0.02, 0.01, 0, 0.95, 0.9]);
+  a.same.forEach((same, j) => { if (same) assert.equal(a.adj[j], b.adj[j]); });
+  for (const { adj } of [a, b]) assert(adj[2] <= adj[1] + 0.005 && adj[1] <= adj[0] && adj[4] <= adj[3] && adj[0] + adj[3] <= 1 + 1e-9);
+}
 console.log("OK · calibración monótona y coherente en 4 mercados y 3 plazos");
 
 // ---- constructor de escenarios

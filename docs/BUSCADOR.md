@@ -29,3 +29,11 @@ Múltiplo = ventas × margen × P/E ÷ acciones. Muestra con qué frecuencia emp
 
 ## Seguridad
 `npm run test:security` cubre inyección, CSP, links compartidos hostiles, consultas patológicas, secretos y permisos de los workflows. `npm run preview:headers` sirve la compilación local con las cabeceras de producción.
+
+## Negaciones y avisos
+
+- «Que no paguen dividendo» se convierte en la condición contraria. Cada frase cualitativa declara la suya en `QUAL` (`src/search/parse.js`).
+- Si hay una negación con palabras que no se entienden («que no dependan de China»), la condición no se aplica y se avisa. Nunca se filtra al revés en silencio.
+- Los plazos y metas sin historial (10 años, 10×) se avisan, además de usar el más cercano.
+- P/E, PEG, P/FCF, P/S, P/B, deuda/patrimonio, EV/EBITDA y payout negativos no cumplen un «menor que» ni puntúan como favorables (`src/ratios.js`).
+- `scripts/test-search.mjs` contiene las frases de prueba. Una frase nueva que falle se añade ahí antes de corregirla.

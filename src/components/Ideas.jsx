@@ -1,11 +1,12 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./ideas.css";
 import { ensureMetrics } from "../data.js";
-import { DEFAULT_FILTERS, passesFilters } from "../engine.js";
+import { DEFAULT_FILTERS, passesFilters, companyInputs } from "../engine.js";
+import { reviewFlags } from "../adaptive.js";
 import { fmtUsd, fmtMetric } from "../format.js";
 import { useResearch, useFile, originNames, num } from "../ml/research.js";
 import { liveRows } from "../ml/live.js";
-import { calibrated } from "../ml/calibrate.js";
+import { adjusted } from "../ml/calibrate.js";
 import { riskScore } from "../ml/robust.js";
 import { targets, horizons } from "../ml/features.js";
 import { parseIdea, conditionLabel, METRICS, MAX_QUERY } from "../search/parse.js";
@@ -48,7 +49,7 @@ function Chip({ c, onRemove, onEdit }) {
   useEffect(() => { if (edit) input.current?.select(); }, [edit]);
   const numeric = c.kind === "metric" && c.op !== "between" && c.id !== "founder" && unitOf[c.id] !== "$";
   const text = c.kind === "metric" ? conditionLabel(c) : c.label;
-  const kind = { metric: "Dato", theme: "Tema", industry: "Industria", place: "Lugar", exchange: "Bolsa", text: "Texto" }[c.kind];
+  const kind = { metric: "Dato", theme: "Tema", industry: "Industria", place: "Lugar", exchange: "Bolsa", text: "Texto", any: "Cualquiera" }[c.kind];
   const commit = (v) => { const x = Number(String(v).replace(",", ".")); if (v !== "" && Number.isFinite(x)) onEdit(x); setEdit(false); };
   return (
     <span className={`idea-chip k-${c.kind} ${c.neg ? "neg" : ""}`} title={c.src ? `Leído de: “${c.src}”` : ""}>
@@ -170,10 +171,10 @@ export default function Ideas({ D, meta, R, query, setQuery, setSel, cmpSet, tog
     // palabras que la gramática no conoce → índice de texto (traducidas si hace falta)
     const get = fetchShard(meta), left = [];
     for (const w of p.unknown.slice(0, 6)) {
-      const en = toEnglish(w), r = (en && await textHits(en, get, shardOf)) || await textHits(w, get, shardOf);
-      if (r) p.criteria.push({ kind: "text", key: "t:" + w, label: en && en !== w ? `${w} (${en})` : w, ...r }); else left.push(w);
+      const neg = p.excluded.includes(w), en = toEnglish(w), r = (en && await textHits(en, get, shardOf)) || await textHits(w, get, shardOf);
+      if (r) p.criteria.push({ kind: "text", key: "t:" + w, neg, label: en && en !== w ? `${w} (${en})` : w, ...r }); else left.push(w);
     }
-    p.unknown = left;
+    p.unknown = [...left, ...p.unused];
     await ensureMetrics(D, [...new Set(p.criteria.filter((c) => c.kind === "metric").map((c) => c.id))]).catch(() => {});
     if (id !== job.current) return;
     setIdea(p); setRevision((r) => r + 1); setBusy(false);
@@ -186,7 +187,7 @@ export default function Ideas({ D, meta, R, query, setQuery, setSel, cmpSet, tog
   const forecasts = useMemo(() => {
     if (!ml || !study) return null;
     const m = new Map();
-    for (const r of liveRows(D, ml, h)) m.set(r.i, { ...r, adj: calibrated(study, r.market, h, r.p) });
+    for (const r of liveRows(D, ml, h)) m.set(r.i, { ...r, ...adjusted(study, r.market, h, r.p) });
     return m;
   }, [D, ml, study, h]);
   const cap = idea?.criteria.find((c) => c.kind === "metric" && c.id === "mcap");
@@ -203,11 +204,12 @@ export default function Ideas({ D, meta, R, query, setQuery, setSel, cmpSet, tog
     if (!run) return [];
     const list = (alike ? run.hits.filter((i) => alike.has(i)) : run.hits).map((i) => ({ i, f: forecasts?.get(i), rel: alike ? alike.get(i).match : relevance(D, idea, i, themes) }));
     const key = {
-      match: (r) => r.rel, balance: (r) => (r.f ? riskScore(r.f.p) : -9), goal: (r) => r.f?.p[j] ?? -1, loss: (r) => (r.f ? -r.f.p[3] : -9), size: (r) => D.cols.mcap[r.i], small: (r) => -D.cols.mcap[r.i],
+      match: (r) => r.rel, balance: (r) => (r.f ? riskScore(r.f.adj) : -9), goal: (r) => r.f?.adj[j] ?? -1, loss: (r) => (r.f ? -r.f.adj[3] : -9), size: (r) => D.cols.mcap[r.i], small: (r) => -D.cols.mcap[r.i],
     }[sort];
     return list.sort((a, b) => key(b) - key(a) || (b.f ? 1 : 0) - (a.f ? 1 : 0) || D.cols.mcap[b.i] - D.cols.mcap[a.i]);
   }, [run, alike, forecasts, idea, themes, sort, j, D]);
 
+  const heldBack = useMemo(() => rows.reduce((s, r) => s + (R?.flagged?.[r.i] ? 1 : 0), 0), [rows, R]);
   const conds = useMemo(() => (idea ? idea.criteria.filter((c) => c.kind === "metric" && inHistory(c.id)) : []), [idea]);
   const skipped = idea ? idea.criteria.filter((c) => !(c.kind === "metric" && inHistory(c.id))).map((c) => (c.kind === "metric" ? conditionLabel(c) : c.label)) : [];
   // el generador parte de lo que no puede aprender (tema, lugar, industria…) y combina el resto
@@ -257,6 +259,7 @@ export default function Ideas({ D, meta, R, query, setQuery, setSel, cmpSet, tog
               {empty && <span className="idea-fine">Ninguna condición. Se muestran todas las empresas con liquidez y datos suficientes.</span>}
             </div>
             {idea.unknown.length > 0 && <p className="idea-warn">No encontré cómo usar: {idea.unknown.map((w) => <b key={w}>{w}</b>)}. Prueba con otra palabra o con el nombre en inglés.</p>}
+            {idea.notes.map((x) => <p key={x} className="idea-warn">{x}</p>)}
             {themeError && idea.criteria.some((c) => c.kind === "theme") && <p className="idea-warn">No se pudo cargar el índice de temas. Recarga la página.</p>}
             <div className="idea-goal"><span>Meta</span><Choice title="Múltiplo objetivo" choices={targets.map((t) => [t, t + "×"])} value={goal} set={setGoal} /><span>en</span><Choice title="Plazo" choices={horizons.map((y) => [y, y + (y === 1 ? " año" : " años")])} value={h} set={setH} /></div>
           </section>
@@ -269,18 +272,20 @@ export default function Ideas({ D, meta, R, query, setQuery, setSel, cmpSet, tog
                 <option value="match">{alike ? "Más parecidas" : "Mejor coincidencia"}</option><option value="balance">Equilibrio retorno y riesgo</option><option value="goal">Mayor probabilidad de {goal}×</option><option value="loss">Menor riesgo de pérdida</option><option value="size">Más grandes</option><option value="small">Más pequeñas</option></select></label></div>
             {rows.length < 8 && run.relax.length > 0 && <div className="idea-relax"><span>{rows.length ? "Pocas opciones." : "Ninguna cumple todo a la vez."} Si quitas una condición:</span>
               {run.relax.slice(0, 4).map(({ c, k, gain }) => <button key={k} onClick={() => removeAt(k)}><s>{c.kind === "metric" ? conditionLabel(c) : c.label}</s> <b>+{num(gain)}</b></button>)}</div>}
+            {heldBack > 0 && <p className="idea-fine"><b>{num(heldBack)} de {num(rows.length)}</b> {heldBack === 1 ? "está" : "están"} en revisión: algún dato no cuadra o el modelo no cubre su tipo de negocio. {heldBack === 1 ? "Sale" : "Salen"} aquí con el motivo, pero no {heldBack === 1 ? "entra" : "entran"} en el ranking ni en la cartera.</p>}
             {rows.length > 0 && <div className="ml-listbox"><div className="ml-scroll"><table className="ml-table ml-stocks idea-table">
               <thead><tr><th>Empresa</th><th className="l">Por qué aparece</th><th>Tamaño</th>{shown.map((c) => <th key={c.key}>{cat[c.id]?.label.replace(/ \(.*\)/, "") ?? c.id}</th>)}
                 <th title={`Probabilidad de terminar en ${goal}× o más a ${h} años, corregida con lo que ocurrió de verdad en las pruebas`}>≥ {goal}× ajustada</th><th title="Probabilidad ajustada de terminar con menos dinero">Perder dinero</th><th>Comparar</th></tr></thead>
               <tbody>{rows.slice(0, limit).map(({ i, f }, k) => {
                 const tags = alike ? [...alike.get(i).shared] : idea.criteria.filter((c) => !c.neg && c.kind === "theme").map((c) => ({ id: c.id, label: c.label }));
                 const more = themesOf(themes, i).filter((t) => !tags.some((x) => x.id === t.id)).slice(0, Math.max(0, 3 - tags.length)), active = cmpSet.has(D.sym[i]);
+                const review = R?.flagged?.[i] ? reviewFlags(companyInputs(D, i, R.quality[i])) : [];
                 return <tr key={D.sym[i]} onClick={() => setSel(i)}>
                   <td><button className="ml-stock" title={D.name[i]} onClick={(e) => { e.stopPropagation(); setSel(i); }}><span>{k + 1}</span><span className="av" style={{ background: avColor(D.ticker[i]) }}>{D.ticker[i].slice(0, 2)}</span><span><strong>{D.ticker[i]}</strong> <em>{D.exchanges[D.exchange[i]]}</em><small>{D.name[i]}</small></span></button></td>
-                  <td className="l"><span>{meta.industryEs[D.industry[i]]} · {countryEs(meta.countries[D.country[i]])}</span><small>{tags.map((t) => <i key={t.id} className="tag-hit">{t.label}</i>)}{more.map((t) => <i key={t.id}>{t.label}</i>)}</small></td>
+                  <td className="l"><span>{meta.industryEs[D.industry[i]]} · {countryEs(meta.countries[D.country[i]])}</span><small>{tags.map((t) => <i key={t.id} className="tag-hit">{t.label}</i>)}{more.map((t) => <i key={t.id}>{t.label}</i>)}</small>{review.length > 0 && <small className="idea-review" title={review.join(".\n") + "."}><b>En revisión</b> {review[0].split(". ")[0]}{review.length > 1 && ` y ${review.length - 1} más`}</small>}</td>
                   <td>{fmtUsd(D.cols.mcap[i])}</td>
                   {shown.map((c) => <td key={c.key}>{fmtMetric(D.cols[c.id]?.[i], c.id, cat[c.id]?.unit)}</td>)}
-                  {f ? <><td className="ml-good"><b>{pc(f.adj[j])}</b>{f.market === "other" && <small className="ml-caution" title="Mercado sin prueba histórica propia">extrapolada</small>}</td><td>{pc(f.adj[3])}</td></> : <td colSpan={2} className="ml-caution"><small title="Datos incompletos o tipo de negocio que el modelo no cubre (bancos, seguros). Abre la ficha para ver el motivo.">sin pronóstico</small></td>}
+                  {f ? <><td className="ml-good"><b>{pc(f.adj[j])}</b>{f.same[j] && <small className="ml-caution" title="El modelo no distingue entre las empresas de este mercado para esta meta y plazo. La cifra es la tasa de todo el grupo.">igual para el grupo</small>}{f.market === "other" && <small className="ml-caution" title="Mercado sin prueba histórica propia">extrapolada</small>}</td><td>{pc(f.adj[3])}</td></> : <td colSpan={2} className="ml-caution"><small title="Datos incompletos o tipo de negocio que el modelo no cubre (bancos, seguros). Abre la ficha para ver el motivo.">sin pronóstico</small></td>}
                   <td><button className="ml-add" aria-label={(active ? "Quitar " : "Comparar ") + D.sym[i]} aria-pressed={active} disabled={!active && full} onClick={(e) => { e.stopPropagation(); toggleCmp(D.sym[i]); }}>{active ? "✓" : "+"}</button></td>
                 </tr>;
               })}</tbody></table></div>
