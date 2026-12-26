@@ -4,6 +4,8 @@ import { CORE_IDS, runModel, passesFilters, DEFAULT_FILTERS, detail } from "./en
 import { strategies as PRESETS } from "./adaptive.js";
 import { buildWeights, portfolioDistribution } from "./model.js";
 import {defaultsML,validML} from "./ml/research.js";
+import Home from "./components/Home.jsx";
+import { visit } from "./watch.js";
 import Ideas from "./components/Ideas.jsx";
 import TopSearch from "./components/TopSearch.jsx";
 import { MAX_QUERY } from "./search/parse.js";
@@ -132,6 +134,7 @@ export default function App() {
       return [...c, sym];
     });
   }, []);
+  useEffect(() => { if (D && sel != null) visit(D.sym[sel]); }, [D, sel]);
   const cmpSet = useMemo(() => new Set(cmp), [cmp]);
 
   const update = useCallback((patch) => setSettings((s) => ({ ...s, ...(typeof patch === "function" ? patch(s) : patch) })), []);
@@ -334,7 +337,7 @@ export default function App() {
           </div>
         </div>
         <nav className="tabs">
-          {[["ideas","Buscar ideas"],["ml","Probabilidades"],["screener", "Screener"], ["portfolio", `Portafolio (${portfolio?.picks.length ?? 0})`], ["track", "Track record"], ["backtest", "Backtest"],["metrics", "Métricas y modelo"], ["method", "Metodología"]].map(([k, l]) => (
+          {[["ideas","Buscar ideas"],["ml","Probabilidades"],["screener", "Screener"], ["portfolio", `Portafolio (${portfolio?.picks.length ?? 0})`], ["track", "Track record"], ["backtest", "Backtest"],["metrics", "Métricas y modelo"], ["method", "Metodología"], ["home", "Mi panel"]].map(([k, l]) => (
             <button key={k} className={tab === k ? "on" : ""} onClick={() => {setTab(k); setSideOpen(false);}}>{l}</button>
           ))}
         </nav>
@@ -347,9 +350,11 @@ export default function App() {
         </div>
         <button className="btn small" onClick={() => doShare()} title="Copiar un link con tus ajustes actuales">🔗 Compartir</button>
         <a className="btn small" href="/Universo_Global_Multibagger.xlsx" title="Exportación del modelo clásico ADN a 5 años" download>Excel ADN</a>
+        <ThemeButton />
       </header>
 
       <Suspense fallback={<main className="main"><div className="loading">Cargando…</div></main>}>
+      {tab === "home" && <Home D={D} meta={meta} R={R} ranked={ranked} rankPos={rankPos} setSel={setSel} openTab={setTab} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} />}
       {tab === "ideas" && <Ideas D={D} meta={meta} R={R} query={ideaQuery} setQuery={setIdeaQuery} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} openTab={setTab} />}
       {tab==="ml"&&<MLResearch D={D} meta={meta} state={mlState} patch={patchML} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length>=MAX_COMPARE}/>}
       {tab === "screener" && (
@@ -384,7 +389,7 @@ export default function App() {
       {sel != null && R && (
         <>
           <div className="overlay" onClick={() => setSel(null)} />
-          <Detail mlState={tab==="ml"?mlState:null} key={D.sym[sel]} onOpen={setSel} D={D} meta={meta} R={R} i={sel} settings={settings} cal={cal} rank={rankPos[sel]} total={ranked.length} onClose={() => setSel(null)}
+          <Detail mlState={tab==="ml"?mlState:null} key={D.sym[sel]} onOpen={setSel} openTab={(k) => { setSel(null); setTab(k); }} D={D} meta={meta} R={R} i={sel} settings={settings} cal={cal} rank={rankPos[sel]} total={ranked.length} onClose={() => setSel(null)}
             inPortfolio={pickSet.has(sel)} update={update}
             inCompare={cmpSet.has(D.sym[sel])} cmpFull={cmp.length >= MAX_COMPARE} onCompare={() => toggleCmp(D.sym[sel])}
             onShare={() => doShare({ sym: D.sym[sel] }, `${D.name[sel]} · Asymmetric`)} />
@@ -412,6 +417,17 @@ export default function App() {
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
+}
+
+function ThemeButton() {
+  const [dark, setDark] = useState(() => document.documentElement.dataset.theme === "dark");
+  const flip = () => {
+    const next = !dark; setDark(next);
+    document.documentElement.dataset.theme = next ? "dark" : "light";
+    try { localStorage.setItem("asymmetric.theme.v1", next ? "dark" : "light"); } catch {}
+  };
+  return <button className="icon-btn" onClick={flip} aria-label={dark ? "Usar tema claro" : "Usar tema oscuro"} title={dark ? "Tema claro" : "Tema oscuro"}>
+    <svg viewBox="0 0 24 24" aria-hidden="true">{dark ? <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" /></> : <path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z" />}</svg></button>;
 }
 
 export function Logo() {

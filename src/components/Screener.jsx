@@ -1,9 +1,9 @@
 import React, { useMemo, useRef, useState, useEffect } from "react";
 import { countryEs } from "../countries.js";
+import { useWatch, toggleWatch } from "../watch.js";
 import { fmtUsd, fmtPct, fmtX, fmtMetric, cagrClass } from "../format.js";
 
 const ROW = 49;
-const savedKey="asymmetric.watch.v1";
 function Range({bear,base,bull}) {
   const pos=v=>Math.max(0,Math.min(100,(Math.log2(Math.max(.01,v))+2)*100/6));
   return <div className="price-band" title={"Bajista "+fmtX(bear)+" · base "+fmtX(base)+" · alcista "+fmtX(bull)}>
@@ -25,15 +25,9 @@ export default function Screener({ D, meta, R, ranked: input, held, universe, to
 
   const H = settings.horizon;
   const [view,setView]=useState("all");
-  const [saved,setSaved]=useState(()=>{
-    try {return new Set(JSON.parse(localStorage.getItem(savedKey)||"[]"));} catch{return new Set();}
-  });
-  const toggleSaved=(s)=>{
-    const next=new Set(saved);
-    if(next.has(s))next.delete(s);else next.add(s);
-    setSaved(next);
-    try{localStorage.setItem(savedKey,JSON.stringify([...next]));}catch{}
-  };
+  const watch=useWatch();
+  const saved=useMemo(()=>new Set(watch.lists[0].syms),[watch]);
+  const toggleSaved=(s)=>toggleWatch(s);
   const savedRows=useMemo(()=>D.sym.map((s,i)=>saved.has(s)?i:-1).filter(i=>i>=0),[saved,D]);
   const doubles=useMemo(()=>R?universe.filter(i=>R.base[i]>=2):[],[universe,R]);
   const ranked=useMemo(()=>{

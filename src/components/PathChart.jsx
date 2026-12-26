@@ -25,23 +25,23 @@ export default function PathChart({ series, H, height = 220, capital }) {
         }}>
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={P.l} x2={W - P.r} y1={ys(t)} y2={ys(t)} stroke={t === 1 ? "#2a3858" : "#16203a"} strokeDasharray={t === 1 ? "" : "3 3"} />
-            <text x={P.l - 8} y={ys(t) + 4} textAnchor="end" fontSize="10" fill="#5d6a86" fontFamily="JetBrains Mono">{t}x</text>
+            <line x1={P.l} x2={W - P.r} y1={ys(t)} y2={ys(t)} stroke={t === 1 ? "var(--line2)" : "var(--line)"} strokeDasharray={t === 1 ? "" : "3 3"} />
+            <text x={P.l - 8} y={ys(t) + 4} textAnchor="end" fontSize="10" fill="var(--dim)" fontFamily="JetBrains Mono">{t}x</text>
           </g>
         ))}
         {Array.from({ length: steps + 1 }, (_, t) => (
-          <text key={t} x={xs(t)} y={height - 8} textAnchor="middle" fontSize="10" fill="#5d6a86" fontFamily="JetBrains Mono">{t === 0 ? "hoy" : `a${yearLabel(t)}`}</text>
+          <text key={t} x={xs(t)} y={height - 8} textAnchor="middle" fontSize="10" fill="var(--dim)" fontFamily="JetBrains Mono">{t === 0 ? "hoy" : `a${yearLabel(t)}`}</text>
         ))}
         {series.map((s) => (
           <polyline key={s.name} fill="none" stroke={s.color} strokeWidth={s.bold ? 2.6 : 1.5} strokeDasharray={s.dash || ""}
             points={[[0, 1], ...s.data.map((v, t) => [t + 1, v])].map(([t, v]) => `${xs(t)},${ys(v)}`).join(" ")} />
         ))}
-        {hover && <line x1={xs(hover)} x2={xs(hover)} y1={P.t} y2={height - P.b} stroke="#5d6a86" strokeDasharray="2 2" />}
+        {hover && <line x1={xs(hover)} x2={xs(hover)} y1={P.t} y2={height - P.b} stroke="var(--dim)" strokeDasharray="2 2" />}
         {hover && series.map((s) => <circle key={s.name} cx={xs(hover)} cy={ys(s.data[hover - 1])} r="3.5" fill={s.color} />)}
       </svg>
       {hover && (
-        <div style={{ position: "absolute", top: 6, left: `${(xs(hover) / W) * 100}%`, transform: "translateX(-50%)", background: "#0b1220", border: "1px solid #2a3858", borderRadius: 7, padding: "6px 9px", fontSize: 11, pointerEvents: "none", whiteSpace: "nowrap" }}>
-          <div style={{ color: "#8b97b0", marginBottom: 3 }}>Año {yearLabel(hover)}</div>
+        <div style={{ position: "absolute", top: 6, left: `${(xs(hover) / W) * 100}%`, transform: "translateX(-50%)", background: "var(--panel)", border: "1px solid var(--line2)", borderRadius: 7, padding: "6px 9px", fontSize: 11, pointerEvents: "none", whiteSpace: "nowrap" }}>
+          <div style={{ color: "var(--muted)", marginBottom: 3 }}>Año {yearLabel(hover)}</div>
           {series.map((s) => (
             <div key={s.name} style={{ color: s.color, fontFamily: "JetBrains Mono" }}>
               {s.name}: {fmtX(s.data[hover - 1])}{capital ? ` · $${Math.round(capital * s.data[hover - 1]).toLocaleString("es")}` : ""}

@@ -7,7 +7,7 @@ import PathChart from "./PathChart.jsx";
 import { avColor } from "./Screener.jsx";
 
 const MAIN_CATS = ["Valuación", "Crecimiento", "Rentabilidad", "Salud financiera", "Gobierno y señales"];
-const LINE = ["#34d399", "#60a5fa", "#fbbf24", "#f472b6"];
+const LINE = ["var(--s-green)", "var(--s-blue)", "var(--s-amber)", "var(--s-pink)"];
 const ok = (x) => typeof x === "number" && Number.isFinite(x);
 
 // Índices de las celdas con el mejor valor según la dirección (1 = más alto es mejor, −1 = más bajo)

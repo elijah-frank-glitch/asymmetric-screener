@@ -11,6 +11,7 @@ import { detail, confidence, getRank } from "../engine.js";
 import { fmtUsd, fmtPct, fmtX, fmtMetric, cagrClass } from "../format.js";
 import PathChart from "./PathChart.jsx";
 import { avColor } from "./Screener.jsx";
+import Overview from "./Overview.jsx";
 import { useCalibration, theoryOf, calKelly } from "../calibration.js";
 import CalibratedBox from "./CalibratedBox.jsx";
 
@@ -118,7 +119,7 @@ function SignalsBox({ co, isUS }) {
   );
 }
 
-export default function Detail({ D, mlState, meta, R, i, settings, rank, total, onClose, onOpen, inPortfolio, update, inCompare, cmpFull, onCompare, onShare, cal }) {
+export default function Detail({ D, mlState, meta, R, i, settings, rank, total, onClose, onOpen, openTab, inPortfolio, update, inCompare, cmpFull, onCompare, onShare, cal }) {
   const [co, setCo] = useState(null);
   const panel=React.useRef(null);
   useEffect(() => {
@@ -183,10 +184,12 @@ export default function Detail({ D, mlState, meta, R, i, settings, rank, total, 
           </div>
         </div>
         </div>
-        <nav className="research-nav">{[["quick","Vista rápida"],["ql-builder","Tu escenario"],["ml-detail","Probabilidades"],["summary","Tesis"],...(ev?[["valuation","Valoración"]]:[]),...(ev?.adaptive?[["engine","Pesos y sensibilidad"]]:[]),["business","Negocio y señales"],["bench-metrics",meta.catalog.length+" métricas"],["bench-competition","Competencia y moat"]].map(([id,label])=><button key={id} onClick={()=>document.getElementById(id)?.scrollIntoView({block:"start"})}>{label}</button>)}</nav>
+        <nav className="research-nav">{[["overview","Resumen"],["quick","Vista rápida"],["ql-builder","Tu escenario"],["ml-detail","Probabilidades"],["summary","Tesis"],...(ev?[["valuation","Valoración"]]:[]),...(ev?.adaptive?[["engine","Pesos y sensibilidad"]]:[]),["business","Negocio y señales"],["bench-metrics",meta.catalog.length+" métricas"],["bench-competition","Competencia y moat"]].map(([id,label])=><button key={id} onClick={()=>document.getElementById(id)?.scrollIntoView({block:"start"})}>{label}</button>)}</nav>
       </div>
       <div className="db">
         <div className="research-line"><span>ANÁLISIS DE EMPRESA · {new Date(meta.fetchedAt).toLocaleDateString("es")}</span><span>{co?.vals?.price!=null ? co.vals.price+" "+D.cur[i]+" · " : ""}Capitalización {fmtUsd(D.cols.mcap[i])}</span></div>
+        <Overview D={D} meta={meta} i={i} co={co} ev={ev} H={H} onOpen={onOpen} openTab={openTab} />
+        <div className="ql-divider">Vista rápida</div>
         <QuickLook D={D} meta={meta} i={i} co={co} onOpen={onOpen} h={mlState?.h} />
         <div className="ql-divider">Análisis en profundidad</div>
         <MLDetail D={D} i={i} meta={meta} settings={mlState}/>

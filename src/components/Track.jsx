@@ -8,9 +8,9 @@ import "../evidence.css";
 
 const LOG_URL = "https://github.com/elijah-frank-glitch/asymmetric-screener/tree/main/data/predictions";
 const DEFAULT_THEORY = "adaptive";
-const PAL = { adaptive: "#34d399", adn: "#60a5fa", mayer: "#22d3ee", value: "#fbbf24", disrupt: "#a78bfa", quality: "#f472b6" };
-const EXTRA = ["#fbbf24", "#fb923c", "#4ade80", "#38bdf8", "#e879f9"];
-const BENCH_COLORS = ["#e6ebf5", "#8b97b0"];
+const PAL = { adaptive: "var(--s-green)", adn: "var(--s-blue)", mayer: "var(--s-cyan)", value: "var(--s-amber)", disrupt: "var(--s-violet)", quality: "var(--s-pink)" };
+const EXTRA = ["var(--s-amber)", "var(--s-orange)", "var(--s-lime)", "var(--s-sky)", "var(--s-magenta)"];
+const BENCH_COLORS = ["var(--text)", "var(--muted)"];
 
 const ok = (x) => typeof x === "number" && Number.isFinite(x);
 const pct = (x, d = 1) => (ok(x) ? fmtPct(x * 100, d) : "—");
@@ -282,14 +282,14 @@ function TrackChart({ snaps, theories, benches, spy }) {
         }}>
         {ticks.map((t) => (
           <g key={t.toFixed(6)}>
-            <line x1={P.l} x2={W - P.r} y1={ys(t)} y2={ys(t)} stroke={t === 0 ? "#2a3858" : "#16203a"} strokeDasharray={t === 0 ? "" : "3 3"} />
-            <text x={P.l - 8} y={ys(t) + 4} textAnchor="end" fontSize="10" fill="#5d6a86" fontFamily="JetBrains Mono">{fmtPct(t * 100, tickDec)}</text>
+            <line x1={P.l} x2={W - P.r} y1={ys(t)} y2={ys(t)} stroke={t === 0 ? "var(--line2)" : "var(--line)"} strokeDasharray={t === 0 ? "" : "3 3"} />
+            <text x={P.l - 8} y={ys(t) + 4} textAnchor="end" fontSize="10" fill="var(--dim)" fontFamily="JetBrains Mono">{fmtPct(t * 100, tickDec)}</text>
           </g>
         ))}
         {pts.map((p, i) => (i % labelEvery === 0 || i === n - 1) && (
-          <text key={p.date} x={xs(i)} y={height - 9} textAnchor="middle" fontSize="10" fill="#5d6a86" fontFamily="JetBrains Mono">{fmtDate(p.date, false)}</text>
+          <text key={p.date} x={xs(i)} y={height - 9} textAnchor="middle" fontSize="10" fill="var(--dim)" fontFamily="JetBrains Mono">{fmtDate(p.date, false)}</text>
         ))}
-        {hover != null && <line x1={xs(hover)} x2={xs(hover)} y1={P.t} y2={height - P.b} stroke="#5d6a86" strokeDasharray="2 2" />}
+        {hover != null && <line x1={xs(hover)} x2={xs(hover)} y1={P.t} y2={height - P.b} stroke="var(--dim)" strokeDasharray="2 2" />}
         {series.map((s) => {
           const segs = [];
           let cur = [];
@@ -301,15 +301,15 @@ function TrackChart({ snaps, theories, benches, spy }) {
                 <polyline key={j} fill="none" stroke={s.color} strokeWidth={s.bold ? 2.6 : s.bench ? 1.6 : 1.4} strokeDasharray={s.dash || ""} opacity={s.bench || s.bold ? 1 : 0.85} points={g.join(" ")} />
               ))}
               {s.data.map((v, i) => ok(v) && (
-                <circle key={i} cx={xs(i)} cy={ys(v)} r={hover === i ? 4 : s.bold ? 3.2 : 2.4} fill={s.bench ? "#0b1220" : s.color} stroke={s.color} strokeWidth={s.bench ? 1.5 : 0} />
+                <circle key={i} cx={xs(i)} cy={ys(v)} r={hover === i ? 4 : s.bold ? 3.2 : 2.4} fill={s.bench ? "var(--panel)" : s.color} stroke={s.color} strokeWidth={s.bench ? 1.5 : 0} />
               ))}
             </g>
           );
         })}
       </svg>
       {hover != null && pts[hover] && (
-        <div style={{ position: "absolute", top: 6, left: `${Math.min(80, Math.max(20, (xs(hover) / W) * 100))}%`, transform: "translateX(-50%)", background: "#0b1220", border: "1px solid #2a3858", borderRadius: 7, padding: "6px 9px", fontSize: 11, pointerEvents: "none", whiteSpace: "nowrap", zIndex: 2 }}>
-          <div style={{ color: "#8b97b0", marginBottom: 3 }}>Registro del {fmtDate(pts[hover].date)} · {daysLabel(pts[hover].days)}</div>
+        <div style={{ position: "absolute", top: 6, left: `${Math.min(80, Math.max(20, (xs(hover) / W) * 100))}%`, transform: "translateX(-50%)", background: "var(--panel)", border: "1px solid var(--line2)", borderRadius: 7, padding: "6px 9px", fontSize: 11, pointerEvents: "none", whiteSpace: "nowrap", zIndex: 2 }}>
+          <div style={{ color: "var(--muted)", marginBottom: 3 }}>Registro del {fmtDate(pts[hover].date)} · {daysLabel(pts[hover].days)}</div>
           {series.map((s) => (
             <div key={s.key} style={{ color: s.color, fontFamily: "JetBrains Mono" }}>{s.name}: {pct(s.data[hover], 2)}</div>
           ))}

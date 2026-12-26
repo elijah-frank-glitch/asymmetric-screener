@@ -11,13 +11,13 @@ import { loadBacktest } from "../backtestData.js";
 // Consume /backtest.json (ver docs/BACKTEST_CONTRACT.md §2).
 
 const DEFAULT_THEORY = "adn";
-const PAL = { adn: "#34d399", mayer: "#22d3ee", value: "#60a5fa", disrupt: "#a78bfa", quality: "#f472b6" };
-const EXTRA = ["#fbbf24", "#fb923c", "#4ade80", "#38bdf8", "#e879f9"];
+const PAL = { adn: "var(--s-green)", mayer: "var(--s-cyan)", value: "var(--s-blue)", disrupt: "var(--s-violet)", quality: "var(--s-pink)" };
+const EXTRA = ["var(--s-amber)", "var(--s-orange)", "var(--s-lime)", "var(--s-sky)", "var(--s-magenta)"];
 const SERIES = [
-  { key: "top5", name: "Portafolio Kelly de 5", color: "#34d399" },
-  { key: "top20", name: "Top 20 (igual peso)", color: "#22d3ee" },
-  { key: "universe", name: "Universo filtrado", color: "#8b97b0" },
-  { key: "spy", name: "S&P 500 (SPY)", color: "#e6ebf5" },
+  { key: "top5", name: "Portafolio Kelly de 5", color: "var(--s-green)" },
+  { key: "top20", name: "Top 20 (igual peso)", color: "var(--s-cyan)" },
+  { key: "universe", name: "Universo filtrado", color: "var(--muted)" },
+  { key: "spy", name: "S&P 500 (SPY)", color: "var(--text)" },
 ];
 const H_LABEL = { 1: "1 año", 3: "3 años", 5: "5 años" };
 
@@ -122,7 +122,7 @@ export function BacktestView({ B }) {
           </details>
         )}
         {(runAt && !Number.isNaN(runAt.getTime())) || B.universe ? (
-          <div className="small" style={{ marginTop: 6, color: "#d9c49a" }}>
+          <div className="small" style={{ marginTop: 6, color: "var(--warn)" }}>
             {B.universe ? <>Universo: {B.universe}</> : null}
             {B.universe && runAt && !Number.isNaN(runAt.getTime()) ? " · " : null}
             {runAt && !Number.isNaN(runAt.getTime()) ? <>Generado el {runAt.toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" })}</> : null}
@@ -286,13 +286,13 @@ function ReturnsChart({ rows, h }) {
           }}>
           <defs>
             <pattern id="bt-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-              <line x1="0" y1="0" x2="0" y2="5" stroke="#070b14" strokeWidth="2.2" />
+              <line x1="0" y1="0" x2="0" y2="5" stroke="var(--bg)" strokeWidth="2.2" />
             </pattern>
           </defs>
           {ticks.map((t) => (
             <g key={t.toFixed(6)}>
-              <line x1={P.l} x2={W - P.r} y1={ys(t)} y2={ys(t)} stroke={t === 0 ? "#2a3858" : "#16203a"} strokeDasharray={t === 0 ? "" : "3 3"} />
-              <text x={P.l - 7} y={ys(t) + 4} textAnchor="end" fontSize="10" fill="#5d6a86" fontFamily="JetBrains Mono">{fmtPct(t * 100, dec)}</text>
+              <line x1={P.l} x2={W - P.r} y1={ys(t)} y2={ys(t)} stroke={t === 0 ? "var(--line2)" : "var(--line)"} strokeDasharray={t === 0 ? "" : "3 3"} />
+              <text x={P.l - 7} y={ys(t) + 4} textAnchor="end" fontSize="10" fill="var(--dim)" fontFamily="JetBrains Mono">{fmtPct(t * 100, dec)}</text>
             </g>
           ))}
           {rows.map((r, i) => {
@@ -312,7 +312,7 @@ function ReturnsChart({ rows, h }) {
                     </g>
                   ) : <rect key={s.key} x={x} y={y} width={bw - 1} height={hh} fill={s.color} opacity={s.key === "universe" ? 0.75 : 0.95} />;
                 })}
-                <text x={P.l + i * gw + gw / 2} y={height - 9} textAnchor="middle" fontSize="10" fill={r?.partial ? "#fbbf24" : "#5d6a86"} fontFamily="JetBrains Mono">
+                <text x={P.l + i * gw + gw / 2} y={height - 9} textAnchor="middle" fontSize="10" fill={r?.partial ? "var(--s-amber)" : "var(--dim)"} fontFamily="JetBrains Mono">
                   {n > 10 ? `'${yearOf(r?.date).slice(2)}` : yearOf(r?.date)}{r?.partial ? "*" : ""}
                 </text>
               </g>
@@ -321,8 +321,8 @@ function ReturnsChart({ rows, h }) {
         </svg>
       </div>
       {hr && (
-        <div style={{ position: "absolute", top: 6, left: `${Math.min(78, Math.max(22, ((P.l + (hover + 0.5) * gw) / W) * 100))}%`, transform: "translateX(-50%)", background: "#0b1220", border: "1px solid #2a3858", borderRadius: 7, padding: "6px 9px", fontSize: 11, pointerEvents: "none", whiteSpace: "nowrap", zIndex: 2 }}>
-          <div style={{ color: "#8b97b0", marginBottom: 3 }}>Desde el {fmtDate(hr.date)} · {hr.partial ? <span style={{ color: "var(--warn)" }}>periodo incompleto (hasta el corte)</span> : hLabel(h)}{ok(hr.n) ? ` · ${hr.n.toLocaleString("es")} empresas` : ""}</div>
+        <div style={{ position: "absolute", top: 6, left: `${Math.min(78, Math.max(22, ((P.l + (hover + 0.5) * gw) / W) * 100))}%`, transform: "translateX(-50%)", background: "var(--panel)", border: "1px solid var(--line2)", borderRadius: 7, padding: "6px 9px", fontSize: 11, pointerEvents: "none", whiteSpace: "nowrap", zIndex: 2 }}>
+          <div style={{ color: "var(--muted)", marginBottom: 3 }}>Desde el {fmtDate(hr.date)} · {hr.partial ? <span style={{ color: "var(--warn)" }}>periodo incompleto (hasta el corte)</span> : hLabel(h)}{ok(hr.n) ? ` · ${hr.n.toLocaleString("es")} empresas` : ""}</div>
           {SERIES.map((s) => (
             <div key={s.key} style={{ color: s.color, fontFamily: "JetBrains Mono" }}>{s.name}: {pct(hr[s.key])}</div>
           ))}
@@ -332,7 +332,7 @@ function ReturnsChart({ rows, h }) {
         {SERIES.map((s) => <span key={s.key}><i style={{ background: s.color, height: 8, width: 8, borderRadius: 2 }} />{s.name}</span>)}
         {anyPartial && (
           <span>
-            <i style={{ width: 10, height: 8, borderRadius: 2, background: "repeating-linear-gradient(45deg, #8b97b0 0 2px, #070b14 2px 4px)" }} />
+            <i style={{ width: 10, height: 8, borderRadius: 2, background: "repeating-linear-gradient(45deg, var(--muted) 0 2px, var(--bg) 2px 4px)" }} />
             periodo incompleto (<span style={{ color: "var(--warn)" }}>*</span>)
           </span>
         )}
@@ -360,24 +360,24 @@ function CalibChart({ calib, color }) {
       <svg viewBox={`0 0 ${W} ${height}`} width="100%" style={{ display: "block" }}>
         {ticks.map((t) => (
           <g key={t.toFixed(6)}>
-            <line x1={P.l} x2={W - P.r} y1={ys(t)} y2={ys(t)} stroke={t === 0 ? "#2a3858" : "#16203a"} strokeDasharray={t === 0 ? "" : "3 3"} />
-            <text x={P.l - 7} y={ys(t) + 4} textAnchor="end" fontSize="11" fill="#5d6a86" fontFamily="JetBrains Mono">{fmtPct(t * 100, dec)}</text>
+            <line x1={P.l} x2={W - P.r} y1={ys(t)} y2={ys(t)} stroke={t === 0 ? "var(--line2)" : "var(--line)"} strokeDasharray={t === 0 ? "" : "3 3"} />
+            <text x={P.l - 7} y={ys(t) + 4} textAnchor="end" fontSize="11" fill="var(--dim)" fontFamily="JetBrains Mono">{fmtPct(t * 100, dec)}</text>
           </g>
         ))}
         {calib.map((c, i) => {
           const gx = P.l + i * gw + gw * 0.15;
           return (
             <g key={c.decile}>
-              {bar(c.expCagr, gx, "#5d6a86", 0.6, "e")}
+              {bar(c.expCagr, gx, "var(--dim)", 0.6, "e")}
               {bar(c.realCagr, gx + bw, color, 0.95, "r")}
-              <text x={P.l + i * gw + gw / 2} y={height - 18} textAnchor="middle" fontSize="11" fill="#8b97b0" fontFamily="JetBrains Mono">{c.decile}</text>
+              <text x={P.l + i * gw + gw / 2} y={height - 18} textAnchor="middle" fontSize="11" fill="var(--muted)" fontFamily="JetBrains Mono">{c.decile}</text>
             </g>
           );
         })}
-        <text x={P.l + (W - P.l - P.r) / 2} y={height - 3} textAnchor="middle" fontSize="10" fill="#5d6a86">decil (1 = mayor retorno esperado)</text>
+        <text x={P.l + (W - P.l - P.r) / 2} y={height - 3} textAnchor="middle" fontSize="10" fill="var(--dim)">decil (1 = mayor retorno esperado)</text>
       </svg>
       <div className="legend">
-        <span><i style={{ background: "#5d6a86", height: 8, width: 8, borderRadius: 2 }} />CAGR esperado por el modelo</span>
+        <span><i style={{ background: "var(--dim)", height: 8, width: 8, borderRadius: 2 }} />CAGR esperado por el modelo</span>
         <span><i style={{ background: color, height: 8, width: 8, borderRadius: 2 }} />CAGR realizado</span>
       </div>
     </div>
@@ -392,10 +392,10 @@ function Spark({ data }) {
   const bw = W / data.length;
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} style={{ display: "block" }}>
-      <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="#2a3858" />
+      <line x1="0" x2={W} y1={H / 2} y2={H / 2} stroke="var(--line2)" />
       {data.map((d, i) => ok(d.ic) && (
         <rect key={i} x={i * bw + 1} width={Math.max(1, bw - 2)} y={d.ic >= 0 ? H / 2 - (d.ic / m) * (H / 2 - 1) : H / 2}
-          height={Math.max(1, (Math.abs(d.ic) / m) * (H / 2 - 1))} fill={d.ic >= 0 ? "#34d399" : "#f87171"}>
+          height={Math.max(1, (Math.abs(d.ic) / m) * (H / 2 - 1))} fill={d.ic >= 0 ? "var(--s-green)" : "var(--neg)"}>
           <title>{`${yearOf(d.date)}: ${d.ic.toFixed(3)}`}</title>
         </rect>
       ))}

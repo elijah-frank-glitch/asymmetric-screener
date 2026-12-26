@@ -1,0 +1,28 @@
+/* Tema claro y oscuro. Cada color es light-dark(claro, oscuro); el oscuro conserva los valores originales. */
+:root{
+  color-scheme:light;
+  --bg:light-dark(#f5f7f8,#080f1a); --bg2:light-dark(#ffffff,#0c1524); --panel:light-dark(#ffffff,#111c2d); --panel2:light-dark(#eef2f4,#17263b);
+  --line:light-dark(#e1e7eb,#213149); --line2:light-dark(#ccd5db,#33465e);
+  --text:light-dark(#15212c,#e6ebf5); --muted:light-dark(#4f5f6d,#a8b7cb); --dim:light-dark(#667582,#92a4bb);
+  --accent:light-dark(#0b7a56,#34d399); --accent2:light-dark(#0a6c88,#22d3ee); --warn:light-dark(#8a5700,#fbbf24); --neg:light-dark(#b4343a,#f87171);
+  --pos1:light-dark(#3b7560,#a7f3d0); --pos2:light-dark(#18794e,#4ade80); --pos3:light-dark(#0b7a56,#34d399);
+  --bull:light-dark(#0b7a56,#34d399); --base:light-dark(#2563b8,#60a5fa); --bear:light-dark(#b4343a,#f87171); --exp:light-dark(#8a5700,#fbbf24);
+  --s-green:light-dark(#0b8a60,#34d399); --s-cyan:light-dark(#0a86a3,#22d3ee); --s-blue:light-dark(#2f6fd0,#60a5fa); --s-violet:light-dark(#7a56d8,#a78bfa); --s-pink:light-dark(#c63f8c,#f472b6);
+  --s-amber:light-dark(#a86a00,#fbbf24); --s-orange:light-dark(#c2560f,#fb923c); --s-lime:light-dark(#3b8a2a,#4ade80); --s-sky:light-dark(#0b7cba,#38bdf8); --s-magenta:light-dark(#a93cc0,#e879f9);
+  --soft:light-dark(#f3f6f8,#142338); --good-bg:light-dark(#e2f3ec,#143a33); --bad-bg:light-dark(#faeaea,#43252b);
+  --shadow:light-dark(0 1px 2px #1423320d,0 0 #0000);
+}
+:root[data-theme=dark]{color-scheme:dark}
+.prose,.case ul{color:var(--text)}
+.warnbox{color:light-dark(#6d4600,#f5deb0)}
+body{background:var(--bg)}
+
+/* Cabecera: mismos elementos y orden de siempre */
+header.top{box-shadow:var(--shadow)}
+.top .tabs button{border-radius:8px;font-weight:550}
+.top .tabs button:hover{color:var(--text);background:var(--soft)}
+.icon-btn{width:32px;height:32px;display:grid;place-items:center;border-radius:8px;border:1px solid var(--line2);background:var(--panel);color:var(--muted);cursor:pointer;flex:none}
+.icon-btn:hover{color:var(--text);border-color:var(--accent)}
+.icon-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:901px) and (max-width:1480px){.top .brand small{display:none}.top .tabs button{padding-inline:7px}.top .tabs{flex-shrink:0}.top .top-search{flex:1 1 110px;max-width:200px}.top .top-search input{width:100%}}
+@media(min-width:901px) and (max-width:1240px){.top .tabs{flex:0 1 auto;overflow-x:auto;min-width:0}.top .tabs button{white-space:nowrap}}

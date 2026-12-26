@@ -6,7 +6,7 @@ import { PARAM_INFO, WEIGHTING } from "./model.js";
 import { DEFAULT_FILTERS } from "./engine.js";
 
 export const PREFIX = "v1.";
-export const TABS = ["ideas","ml","screener", "portfolio", "track", "backtest", "metrics", "method"];
+export const TABS = ["home","ideas","ml","screener", "portfolio", "track", "backtest", "metrics", "method"];
 export const MAX_COMPARE = 4;
 const RANK_BY = ["elog", "cagr", "kelly", "score"];
 
