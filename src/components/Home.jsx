@@ -105,10 +105,10 @@ function Rows({ D, meta, R, list, rankPos, odds, returns, ready, watch, listId, 
     const f = val[sort.k]; if (!f) return list;
     return [...list].sort((a, b) => { const x = f(a), y = f(b), nx = x == null || x !== x, ny = y == null || y !== y; return nx !== ny ? (nx ? 1 : -1) : typeof x === "string" ? sort.dir * x.localeCompare(y) : sort.dir * ((x ?? 0) - (y ?? 0)); });
   }, [list, sort, odds, ready, R]);
-  const th = (k, l, tip) => <th aria-sort={sort.k === k ? (sort.dir > 0 ? "ascending" : "descending") : "none"}><button title={tip} onClick={() => setSort((s) => (s.k === k ? { k, dir: -s.dir } : { k, dir: k === "name" || k === "loss" ? 1 : -1 }))}>{l}{sort.k === k ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</button></th>;
+  const th = (k, l, tip, cls) => <th className={cls} aria-sort={sort.k === k ? (sort.dir > 0 ? "ascending" : "descending") : "none"}><button title={tip} onClick={() => setSort((s) => (s.k === k ? { k, dir: -s.dir } : { k, dir: k === "name" || k === "loss" ? 1 : -1 }))}>{l}{sort.k === k ? (sort.dir > 0 ? " ↑" : " ↓") : ""}</button></th>;
   return (
     <section className="hm-card hm-table"><div className="hm-scroll"><table>
-      <thead><tr>{th("name", "Empresa")}<th className="hm-wide">Precio, 5 años</th><th className="hm-mid">Cotización</th>{th("month", "1 mes")}{th("score", "Score", "Puntaje del modelo activo, de 0 a 100")}{th("two", `2× en ${H}a`, "Probabilidad corregida de duplicar")}{th("loss", "Pérdida", `Probabilidad corregida de perder dinero a ${H} años`)}<th><span className="sr">Acciones</span></th></tr></thead>
+      <thead><tr>{th("name", "Empresa")}<th className="hm-wide">Precio, 5 años</th><th className="hm-mid">Cotización</th>{th("month", "1 mes")}{th("score", "Score", "Puntaje del modelo activo, de 0 a 100")}{th("two", `2× en ${H}a`, "Probabilidad corregida de duplicar", "hm-two-x")}{th("loss", "Pérdida", `Probabilidad corregida de perder dinero a ${H} años`)}<th><span className="sr">Acciones</span></th></tr></thead>
       <tbody>{rows.slice(0, n).map((i) => { const o = odds?.get(i), on = open === i, r = rankPos[i]; return <React.Fragment key={i}>
         <tr className={on ? "open" : ""} onClick={() => setOpen(on ? null : i)}>
           <td><Company D={D} i={i} onOpen={setSel} /></td>
@@ -116,14 +116,14 @@ function Rows({ D, meta, R, list, rankPos, odds, returns, ready, watch, listId, 
           <td className="hm-mid">{ready ? money(D.cols.price[i], D.cur[i]) : "…"}</td>
           <td className={tone(D.cols.perf_1m?.[i])}>{signed(D.cols.perf_1m?.[i])}</td>
           <td><b>{ok(R.score[i]) ? Math.round(100 * R.score[i]) : "—"}</b><small>{r >= 0 ? "#" + (r + 1).toLocaleString("es") : "fuera"}</small></td>
-          <td>{prob(o?.p[0])}{o?.other && <small title="Mercado sin prueba histórica propia">extrapolado</small>}</td>
+          <td className="hm-two-x">{prob(o?.p[0])}{o?.other && <small title="Mercado sin prueba histórica propia">extrapolado</small>}</td>
           <td>{prob(o?.p[3])}</td>
           <td className="hm-acts"><Heart on={main.has(D.sym[i])} onClick={() => toggleWatch(D.sym[i])} label={(main.has(D.sym[i]) ? "Dejar de seguir " : "Seguir ") + D.ticker[i]} />
             <button className="hm-chev" aria-expanded={on} aria-label={"Detalle de " + D.ticker[i]} onClick={(e) => { e.stopPropagation(); setOpen(on ? null : i); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button></td>
         </tr>
         {on && <tr className="hm-detail"><td colSpan="8"><div>
           <p>{D.name[i]} · {meta.industryEs[D.industry[i]]} · {countryEs(meta.countries[D.country[i]])}</p>
-          <dl>{[["Capitalización", fmtUsd(D.cols.mcap[i])], ["Ventas, un año", signed(D.cols.rev_g[i])], ["Margen neto", ok(D.cols.nm[i]) ? signed(D.cols.nm[i]) : "—"], ["P/E", D.cols.pe[i] > 0 ? num(D.cols.pe[i]) + "×" : "—"], [`Bajista · base · alcista`, ok(R.base[i]) ? [R.bear[i], R.base[i], R.bull[i]].map((x) => fmtX(x, 1)).join(" · ") : "sin proyección"], ["Integridad de datos", Math.round(100 * R.conf[i]) + " de 100"]].map(([l, v]) => <div key={l}><dt>{l}</dt><dd>{v}</dd></div>)}</dl>
+          <dl>{[["Capitalización", fmtUsd(D.cols.mcap[i])], ["Ventas, un año", signed(D.cols.rev_g[i])], ["Margen neto", ok(D.cols.nm[i]) ? signed(D.cols.nm[i]) : "—"], ["P/E", D.cols.pe[i] > 0 ? num(D.cols.pe[i]) + "×" : "—"], [`Bajista · base · alcista`, ok(R.base[i]) ? [R.bear[i], R.base[i], R.bull[i]].map((x) => fmtX(x, 1)).join(" · ") : "sin proyección"], ["Integridad de datos", Math.round(100 * R.conf[i]) + " de 100"], [`2× en ${H}a`, prob(o?.p[0]) + (o?.other ? " · extrapolado" : ""), "hm-phone"]].map(([l, v, cls]) => <div key={l} className={cls}><dt>{l}</dt><dd>{v}</dd></div>)}</dl>
           <div className="hm-actions"><button className="btn small primary" onClick={() => setSel(i)}>Abrir ficha</button>
             <button className="btn small" disabled={!cmpSet.has(D.sym[i]) && full} onClick={() => toggleCmp(D.sym[i])}>{cmpSet.has(D.sym[i]) ? "✓ En comparación" : "Comparar"}</button>
             <button className={"btn small" + (main.has(D.sym[i]) ? " on" : "")} aria-pressed={main.has(D.sym[i])} onClick={() => toggleWatch(D.sym[i])}>{main.has(D.sym[i]) ? "♥ Siguiendo" : "♡ Seguir"}</button>

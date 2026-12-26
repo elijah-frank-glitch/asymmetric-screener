@@ -51,7 +51,7 @@
 .hm-move i{display:block;height:100%;border-radius:4px;min-width:3px}.hm-move i.good{background:var(--s-green)}.hm-move i.bad{background:var(--neg);opacity:.75}
 .hm-move>b,.hm-pick>b{font-size:13.5px;font-weight:600;text-align:right;white-space:nowrap}
 .hm-pick{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0}.hm-pick>b{font-size:16px}
-.hm-table{padding:6px 0 14px}.hm-table .hm-fine{padding:0 22px}.hm-scroll{overflow-x:auto}
+.hm-table{padding:6px 0 14px}.hm-table .hm-fine{padding:0 22px}.hm-scroll{overflow-x:auto;position:relative}.hm-phone{display:none}
 .hm-table table{width:100%;border-collapse:collapse;font-size:14px}
 .hm-table th{text-align:right;font-weight:500;color:var(--muted);font-size:13px;padding:12px 10px;white-space:nowrap}
 .hm-table th button{border:0;background:none;color:inherit;font:inherit;padding:0}.hm-table th button:hover{color:var(--text)}
@@ -75,7 +75,11 @@
 .hm-actions{display:flex;gap:8px;flex-wrap:wrap}.hm-start{text-align:center;padding:44px 20px}.hm-start p{color:var(--muted)}.hm-start>div{display:flex;gap:9px;justify-content:center}
 .hm .btn.primary,.ov .btn.primary{background:light-dark(#0b7a56,#1c6e58);border-color:light-dark(#0b7a56,#2c9576);color:#fff}
 @media(max-width:1000px){.hm-grid,.hm-grid.even{grid-template-columns:minmax(0,1fr)}.hm-wide{display:none}}
+@media(max-width:840px){.hm-table td:first-child .hm-co{max-width:calc(100vw - 560px)}}
+@media(max-width:720px){.hm-mid{display:none}.hm-table td:first-child .hm-co{max-width:calc(100vw - 466px)}}
 @media(max-width:640px){.hm-wrap{gap:12px;padding-top:14px}.hm-card,.ov-card{padding:16px}.hm-two{grid-template-columns:minmax(0,1fr);gap:8px}.hm-table{padding:2px 0 12px}.hm-mid{display:none}.hm-table td,.hm-table th{padding-inline:7px}.hm-table th:first-child,.hm-table td:first-child{padding-left:14px}.hm-table td:first-child .hm-co{max-width:128px}.hm-table .av{display:none}.hm-table th:last-child,.hm-table td:last-child{padding-right:8px}.hm-table .hm-acts .heart{display:none}.hm-more{padding-left:6px}.hm-table .hm-fine{padding:0 16px}.hm-detail>td{padding:0 14px 16px!important}}
+/* En teléfono, "2×" pasa al detalle de cada fila para que quepan la pérdida y la flecha */
+@media(max-width:500px){.hm-two-x{display:none}.hm-detail .hm-phone{display:block}.hm-table td,.hm-table th{padding-inline:5px}.hm-table td:first-child .hm-co{max-width:max(48px,calc(100vw - 272px))}}
 
 /* Resumen visual de la ficha */
 .ov{display:flex;flex-direction:column;gap:16px;margin-bottom:26px;font-size:14px;line-height:1.5;font-variant-numeric:tabular-nums}
