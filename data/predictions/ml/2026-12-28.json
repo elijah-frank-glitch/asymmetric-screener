@@ -1,0 +1,10168 @@
+{
+ "version": "ml-2026.12.1",
+ "date": "2026-12-28",
+ "createdAt": "2026-12-28T15:22:17.986Z",
+ "fetchedAt": "2026-12-28T15:22:06.589Z",
+ "modelHash": "444b90c44431550bb470c8b65f5d756bd699639eecaaccd3a7bf748ded4ae45d",
+ "universeHash": "01eeceebd4489c0e7b913508a4e2de8a1c022dcb3f10588245c5ea70af1cbe46",
+ "study": "cf3ed83978a9a00e4484c2bb41d860bb40737f3644ad663025f17508e7b22d17",
+ "filters": {
+  "mcapMin": 100000000,
+  "mcapMax": null,
+  "liqMin": 100000,
+  "requireRevenue": true,
+  "commonOnly": true,
+  "confMin": 0.5,
+  "accessibleOnly": false,
+  "sectors": [],
+  "countries": [],
+  "exchanges": [],
+  "excludeIndustries": [
+   "Investment Trusts/Mutual Funds"
+  ],
+  "search": "",
+  "ranges": []
+ },
+ "feeEachSide": 0.0025,
+ "cohorts": {
+  "1": {
+   "all": {
+    "matures": "2027-12-28",
+    "n": 15104,
+    "ml2": [
+     "NASDAQ:UPB",
+     "NASDAQ:OPAL",
+     "KRX:487570",
+     "JSE:ZZD",
+     "TADAWUL:4265",
+     "ASX:REP",
+     "KRX:254490",
+     "ASX:HCW",
+     "HKEX:3636",
+     "KRX:456040",
+     "NYSE:ONL",
+     "OMXSTO:ORRON",
+     "HKEX:3881",
+     "NYSE:NXDT",
+     "KRX:376270",
+     "TSE:218A",
+     "NYSE:NLOP",
+     "NASDAQ:AIRO",
+     "TSE:146A",
+     "NSE:GHCLTEXTIL"
+    ],
+    "weights": [
+     0.0418547,
+     0.0489298,
+     0.05597767,
+     0.05727068,
+     0.05599552,
+     0.04831188,
+     0.05503215,
+     0.0506212,
+     0.05481881,
+     0.05487555,
+     0.04095527,
+     0.03042652,
+     0.04642383,
+     0.04417809,
+     0.02416947,
+     0.01993329,
+     0.03673002,
+     0.0541908,
+     0.05161559,
+     0.0276892
+    ],
+    "cash": 0.1,
+    "ml3": [
+     "NASDAQ:UPB",
+     "HKEX:3881",
+     "TSE:218A",
+     "KRX:376270",
+     "TADAWUL:4265",
+     "TASE:ELWS",
+     "NYSE:ONL",
+     "JSE:ZZD",
+     "NASDAQ:SHMD",
+     "NYSE:NXDT",
+     "NYSE:SES",
+     "ASX:REP",
+     "OMXHEX:CANATU",
+     "KRX:376900",
+     "TSE:2989",
+     "NASDAQ:FUFU",
+     "NYSE:SEG",
+     "OMXSTO:ORRON",
+     "KRX:487570",
+     "TADAWUL:2287"
+    ],
+    "ml5": [
+     "NASDAQ:SHMD",
+     "HKEX:3752",
+     "NYSE:SES",
+     "HKEX:3881",
+     "NASDAQ:FATE",
+     "NASDAQ:UPB",
+     "KRX:376900",
+     "NASDAQ:MIRM",
+     "TSX:IAU",
+     "SZSE:002513",
+     "NASDAQ:QSI",
+     "NASDAQ:KMTS",
+     "NASDAQ:RUM",
+     "HKEX:6675",
+     "TSE:218A",
+     "NASDAQ:STLN",
+     "KRX:488280",
+     "NASDAQ:ENVX",
+     "HKEX:1333",
+     "SZSE:002667"
+    ],
+    "balanced": [
+     "KRX:487570",
+     "NASDAQ:UPB",
+     "JSE:ZZD",
+     "NASDAQ:OPAL",
+     "TADAWUL:4265",
+     "ASX:REP",
+     "ASX:HCW",
+     "KRX:456040",
+     "KRX:254490",
+     "KRX:472850",
+     "HKEX:3636",
+     "NASDAQ:AIRO",
+     "NASDAQ:SUNS",
+     "OMXICE:KALD",
+     "SZSE:180101",
+     "SET:SCGD",
+     "NYSE:NLOP",
+     "NYSE:NXDT",
+     "NASDAQ:REFI",
+     "TSX:RBY"
+    ],
+    "fixed": [
+     "KRX:011560",
+     "HKEX:887",
+     "EGX:ORAS",
+     "KRX:461300",
+     "TSE:7279",
+     "HKEX:2517",
+     "TSE:262A",
+     "PSX:CNERGY",
+     "HKEX:917",
+     "HOSE:NT2",
+     "KRX:267250",
+     "NSE:BCG",
+     "PSX:GAL",
+     "PSE:PLUS",
+     "HOSE:DCM",
+     "HKEX:327",
+     "GPW:STX",
+     "TWSE:1714",
+     "HKEX:6831",
+     "HKEX:1837"
+    ],
+    "dynamic": [
+     "TSE:262A",
+     "KRX:011560",
+     "HKEX:887",
+     "KRX:461300",
+     "EGX:ORAS",
+     "TSE:7279",
+     "HKEX:917",
+     "HKEX:2517",
+     "KRX:267250",
+     "PSX:CNERGY",
+     "NSE:BCG",
+     "HOSE:NT2",
+     "PSX:GAL",
+     "PSE:PLUS",
+     "HOSE:DCM",
+     "GPW:STX",
+     "HKEX:327",
+     "HKEX:6831",
+     "TWSE:1714",
+     "HKEX:1837"
+    ]
+   },
+   "smid": {
+    "matures": "2027-12-28",
+    "n": 10441,
+    "ml2": [
+     "KRX:456040",
+     "HKEX:3881",
+     "SSE:603310",
+     "SSE:688317",
+     "SET:SCGD",
+     "HKEX:6675",
+     "TSE:166A",
+     "TSE:6209",
+     "TWSE:6962",
+     "TSE:255A",
+     "NSE:KALPATARU",
+     "AMEX:GROY",
+     "KRX:499790",
+     "ASX:KAR",
+     "KRX:453340",
+     "ASX:DVP",
+     "TASE:TRLT",
+     "ASX:BOE",
+     "NYSE:MNR",
+     "LSE:ACG"
+    ],
+    "weights": [
+     0.05537514,
+     0.04683378,
+     0.05033983,
+     0.04261066,
+     0.05457129,
+     0.03208665,
+     0.05097995,
+     0.04925863,
+     0.05426524,
+     0.05492933,
+     0.05251074,
+     0.0336862,
+     0.05178043,
+     0.04782044,
+     0.05281932,
+     0.04711269,
+     0.03034904,
+     0.02834205,
+     0.03946246,
+     0.02486614
+    ],
+    "cash": 0.1,
+    "ml3": [
+     "HKEX:3881",
+     "HKEX:6675",
+     "KRX:456040",
+     "NSE:KALPATARU",
+     "TSX:IAU",
+     "TASE:TRLT",
+     "LSE:ACG",
+     "SET:SCGD",
+     "NASDAQ:KMTS",
+     "SSE:603310",
+     "KRX:115180",
+     "LSE:OPT",
+     "TWSE:2258",
+     "ASX:DVP",
+     "ASX:BOE",
+     "HKEX:2026",
+     "TASE:SBEN",
+     "KRX:490470",
+     "AMEX:GROY",
+     "NYSE:NVRI"
+    ],
+    "ml5": [
+     "HKEX:3752",
+     "HKEX:3881",
+     "NASDAQ:MIRM",
+     "TSX:IAU",
+     "NASDAQ:KMTS",
+     "NASDAQ:RUM",
+     "HKEX:6675",
+     "NASDAQ:STLN",
+     "SZSE:002667",
+     "TSE:186A",
+     "KRX:115180",
+     "KRX:456010",
+     "KRX:490470",
+     "HKEX:9606",
+     "NYSE:XTND",
+     "HKEX:2026",
+     "NYSE:NVRI",
+     "HKEX:9971",
+     "NASDAQ:CV",
+     "NASDAQ:RYTM"
+    ],
+    "balanced": [
+     "KRX:456040",
+     "SET:SCGD",
+     "HKEX:3881",
+     "TWSE:6962",
+     "SSE:603310",
+     "TSE:6209",
+     "KRX:451800",
+     "SSE:688317",
+     "KRX:499790",
+     "ASX:KAR",
+     "KRX:453340",
+     "NSE:KALPATARU",
+     "OMXSTO:EMIL_B",
+     "TSE:255A",
+     "NYSE:MNR",
+     "KRX:395400",
+     "TSE:167A",
+     "IDX:CNMA",
+     "SET:BAREIT",
+     "AMEX:GROY"
+    ],
+    "fixed": [
+     "EGX:ORAS",
+     "TSE:7279",
+     "KRX:267250",
+     "PSE:PLUS",
+     "HOSE:DCM",
+     "HKEX:327",
+     "TWSE:1714",
+     "HKEX:1837",
+     "LSE:YU.",
+     "GPW:RBW",
+     "HKEX:9911",
+     "LSE:POLR",
+     "IDX:MAPI",
+     "LSE:JET2",
+     "KRX:045100",
+     "NYSE:MNTN",
+     "IDX:SCMA",
+     "XETR:1INN",
+     "NASDAQ:EVER",
+     "TSE:6366"
+    ],
+    "dynamic": [
+     "EGX:ORAS",
+     "TSE:7279",
+     "KRX:267250",
+     "PSE:PLUS",
+     "HOSE:DCM",
+     "HKEX:327",
+     "TWSE:1714",
+     "HKEX:1837",
+     "HKEX:9911",
+     "LSE:YU.",
+     "GPW:RBW",
+     "IDX:MAPI",
+     "LSE:POLR",
+     "XETR:1INN",
+     "NYSE:MNTN",
+     "LSE:JET2",
+     "NASDAQ:EVER",
+     "KRX:045100",
+     "IDX:SCMA",
+     "TSE:9726"
+    ]
+   }
+  },
+  "3": {
+   "all": {
+    "matures": "2029-12-28",
+    "n": 15104,
+    "ml2": [
+     "NASDAQ:UPB",
+     "NYSE:SES",
+     "NASDAQ:AIRO",
+     "NASDAQ:RNA",
+     "HKEX:2635",
+     "HKEX:3636",
+     "HKEX:3881",
+     "NSE:FISCHER",
+     "HKEX:2552",
+     "NASDAQ:SHMD",
+     "NASDAQ:KROS",
+     "KRX:475560",
+     "SSE:603310",
+     "NSE:VIKRAN",
+     "KRX:446540",
+     "TSE:350A",
+     "HKEX:2026",
+     "KRX:125020",
+     "KRX:441270",
+     "TSE:247A"
+    ],
+    "weights": [
+     0.0473538,
+     0.02808785,
+     0.06413314,
+     0.06291765,
+     0.0622582,
+     0.06337792,
+     0.03001061,
+     0.04446761,
+     0.04694644,
+     0,
+     0.05435374,
+     0.05893498,
+     0.03587243,
+     0.06245117,
+     0.04159979,
+     0.05713501,
+     0,
+     0.05513936,
+     0.05095722,
+     0.03400307
+    ],
+    "cash": 0.1,
+    "ml3": [
+     "NASDAQ:UPB",
+     "NYSE:SES",
+     "NASDAQ:AIRO",
+     "NASDAQ:RNA",
+     "HKEX:3636",
+     "HKEX:2635",
+     "SSE:603310",
+     "NASDAQ:KROS",
+     "HKEX:3881",
+     "NSE:FISCHER",
+     "NSE:VIKRAN",
+     "KRX:475560",
+     "HKEX:2026",
+     "TSE:350A",
+     "KRX:446540",
+     "HKEX:2552",
+     "HKEX:1333",
+     "SZSE:301590",
+     "OMXHEX:CANATU",
+     "SSE:688317"
+    ],
+    "ml5": [
+     "NASDAQ:UPB",
+     "NYSE:SES",
+     "NASDAQ:RNA",
+     "HKEX:2635",
+     "NSE:FISCHER",
+     "NASDAQ:KROS",
+     "NASDAQ:AIRO",
+     "HKEX:2026",
+     "SSE:688317",
+     "HKEX:2552",
+     "SSE:603310",
+     "KRX:446540",
+     "HKEX:3881",
+     "NASDAQ:ARVN",
+     "SSE:688613",
+     "NASDAQ:KURA",
+     "OMXHEX:CANATU",
+     "HKEX:3880",
+     "AMEX:GROY",
+     "HKEX:2171"
+    ],
+    "balanced": [
+     "NASDAQ:UPB",
+     "NASDAQ:AIRO",
+     "HKEX:3636",
+     "NASDAQ:RNA",
+     "HKEX:2635",
+     "NYSE:SES",
+     "KRX:475560",
+     "HKEX:2552",
+     "NSE:VIKRAN",
+     "NASDAQ:KROS",
+     "HKEX:3881",
+     "NSE:FISCHER",
+     "SSE:603310",
+     "TSE:350A",
+     "HKEX:3880",
+     "KRX:254490",
+     "KRX:446540",
+     "KRX:061090",
+     "TSE:261A",
+     "KRX:125020"
+    ],
+    "fixed": [
+     "TSE:262A",
+     "EGX:ORAS",
+     "KRX:267250",
+     "KRX:011560",
+     "HKEX:6831",
+     "HKEX:2517",
+     "HKEX:887",
+     "HOSE:DCM",
+     "IDX:MAPI",
+     "TSE:7685",
+     "HKEX:9911",
+     "TSE:3491",
+     "KRX:461300",
+     "LSE:YU.",
+     "NASDAQ:EVER",
+     "NYSE:BWMX",
+     "PSX:CNERGY",
+     "HKEX:1837",
+     "GPW:RBW",
+     "TWSE:1714"
+    ],
+    "dynamic": [
+     "TSE:262A",
+     "EGX:ORAS",
+     "KRX:267250",
+     "HOSE:DCM",
+     "TSE:7685",
+     "HKEX:6831",
+     "KRX:011560",
+     "IDX:MAPI",
+     "HKEX:9911",
+     "TSE:3932",
+     "KRX:461300",
+     "HKEX:2517",
+     "HKEX:887",
+     "NASDAQ:EVER",
+     "HKEX:1837",
+     "TSE:3491",
+     "NYSE:BWMX",
+     "NASDAQ:KLIC",
+     "LSE:YU.",
+     "HKEX:917"
+    ]
+   },
+   "smid": {
+    "matures": "2029-12-28",
+    "n": 10441,
+    "ml2": [
+     "HKEX:3881",
+     "SSE:603310",
+     "HKEX:2026",
+     "SZSE:301590",
+     "HKEX:2675",
+     "HKEX:3752",
+     "SSE:688317",
+     "NASDAQ:KURA",
+     "TSXV:ITR",
+     "AMEX:GROY",
+     "HKEX:2105",
+     "NYSE:KLAR",
+     "SZSE:301636",
+     "KRX:383310",
+     "TSE:166A",
+     "ASX:DVP",
+     "SZSE:301609",
+     "TWSE:7768",
+     "SZSE:301668",
+     "NASDAQ:SRTA"
+    ],
+    "weights": [
+     0.06496633,
+     0.07102168,
+     0.02902488,
+     0.05066785,
+     0.03638486,
+     0.01481954,
+     0.04090795,
+     0.01168065,
+     0.075,
+     0.03643765,
+     0.06293454,
+     0,
+     0.02988554,
+     0.06723132,
+     0.0701759,
+     0.04961822,
+     0.04483591,
+     0.05959433,
+     0.02925886,
+     0.05555398
+    ],
+    "cash": 0.1,
+    "ml3": [
+     "SSE:603310",
+     "HKEX:3881",
+     "HKEX:2026",
+     "SZSE:301590",
+     "SSE:688317",
+     "NASDAQ:ARVN",
+     "AMEX:GROY",
+     "SZSE:301636",
+     "NASDAQ:KURA",
+     "SZSE:301668",
+     "NYSE:KLAR",
+     "SZSE:301609",
+     "SZSE:001220",
+     "NSE:PACEDIGITK",
+     "NSE:TRUALT",
+     "HKEX:2105",
+     "ASX:DVP",
+     "KRX:383310",
+     "TSXV:ITR",
+     "NASDAQ:SOUN"
+    ],
+    "ml5": [
+     "HKEX:2026",
+     "SSE:688317",
+     "SSE:603310",
+     "HKEX:3881",
+     "NASDAQ:ARVN",
+     "NASDAQ:KURA",
+     "AMEX:GROY",
+     "HKEX:2171",
+     "SZSE:301609",
+     "HKEX:2675",
+     "TWSE:7749",
+     "TWSE:7768",
+     "TSXV:ITR",
+     "KRX:383310",
+     "HKEX:2432",
+     "NASDAQ:OMDA",
+     "NASDAQ:SOUN",
+     "HKEX:6675",
+     "NASDAQ:ETOR",
+     "SSE:688176"
+    ],
+    "balanced": [
+     "HKEX:3881",
+     "SSE:603310",
+     "TSXV:ITR",
+     "HKEX:2026",
+     "HKEX:2675",
+     "TSE:166A",
+     "TWSE:7780",
+     "LSE:WVIA",
+     "TWSE:7786",
+     "NSE:PACEDIGITK",
+     "KRX:383310",
+     "HKEX:2105",
+     "SZSE:301590",
+     "SSE:688317",
+     "TSE:197A",
+     "AMEX:GROY",
+     "TSE:255A",
+     "TSX:APM",
+     "TWSE:7749",
+     "NSE:RAYMONDREL"
+    ],
+    "fixed": [
+     "EGX:ORAS",
+     "KRX:267250",
+     "HOSE:DCM",
+     "IDX:MAPI",
+     "TSE:7685",
+     "HKEX:9911",
+     "TSE:3491",
+     "LSE:YU.",
+     "NASDAQ:EVER",
+     "NYSE:BWMX",
+     "HKEX:1837",
+     "GPW:RBW",
+     "TWSE:1714",
+     "TSE:3932",
+     "TSE:7279",
+     "XETR:1INN",
+     "MIL:FM",
+     "NASDAQ:AGNT",
+     "HKEX:2282",
+     "LSE:JET2"
+    ],
+    "dynamic": [
+     "EGX:ORAS",
+     "KRX:267250",
+     "HOSE:DCM",
+     "TSE:7685",
+     "IDX:MAPI",
+     "HKEX:9911",
+     "TSE:3932",
+     "NASDAQ:EVER",
+     "HKEX:1837",
+     "TSE:3491",
+     "NYSE:BWMX",
+     "NASDAQ:KLIC",
+     "LSE:YU.",
+     "SZSE:003010",
+     "MIL:FM",
+     "GPW:RBW",
+     "TSE:7279",
+     "XETR:1INN",
+     "SZSE:002466",
+     "HKEX:2282"
+    ]
+   }
+  },
+  "5": {
+   "all": {
+    "matures": "2031-12-28",
+    "n": 15104,
+    "ml2": [
+     "DFM:TALABAT",
+     "NASDAQ:AAPL",
+     "KRX:005930",
+     "NSE:HINDZINC",
+     "SIX:RO",
+     "NSE:NESTLEIND",
+     "LSE:WVIA",
+     "TADAWUL:2222",
+     "CSELK:PKME.N0000",
+     "EURONEXT:ASML",
+     "HKEX:2259",
+     "EURONEXT:CVC",
+     "NYSE:MA",
+     "NYSE:LLY",
+     "LSE:RR.",
+     "NSE:TCS",
+     "OMXHEX:ORNAV",
+     "NYSE:UI",
+     "OMXCOP:NOVO_B",
+     "DFM:PARKIN"
+    ],
+    "weights": [
+     0.02208673,
+     0.06080151,
+     0.05280418,
+     0.04645671,
+     0.07016806,
+     0.04249834,
+     0.00823268,
+     0.0670684,
+     0.02138106,
+     0.04917806,
+     0.06372042,
+     0.05633511,
+     0.04971713,
+     0.03321516,
+     0.0591156,
+     0.06543534,
+     0.02351604,
+     0.03218973,
+     0.05575919,
+     0.02032055
+    ],
+    "cash": 0.1,
+    "ml3": [
+     "XETR:AMV0",
+     "HKEX:6808",
+     "NASDAQ:LITE",
+     "NASDAQ:AXSM",
+     "NYSE:RBLX",
+     "NYSE:MED",
+     "HKEX:3818",
+     "HKEX:570",
+     "NASDAQ:RNA",
+     "NASDAQ:KURA",
+     "HKEX:2150",
+     "NASDAQ:TARS",
+     "NASDAQ:RYTM",
+     "TSE:9449",
+     "XETR:TKA",
+     "NASDAQ:RIVN",
+     "NASDAQ:KROS",
+     "XETR:HFG",
+     "HKEX:743",
+     "HKEX:9973"
+    ],
+    "ml5": [
+     "NASDAQ:LITE",
+     "NYSE:RBLX",
+     "NASDAQ:AXSM",
+     "NASDAQ:RYTM",
+     "NASDAQ:TARS",
+     "NASDAQ:RIVN",
+     "NASDAQ:DKNG",
+     "SSE:688141",
+     "NASDAQ:KURA",
+     "NASDAQ:KMTS",
+     "NYSE:PL",
+     "SZSE:300364",
+     "NASDAQ:SENS",
+     "NASDAQ:LIFE",
+     "NYSE:FIG",
+     "NYSE:SNOW",
+     "NYSE:ASAN",
+     "NASDAQ:ARWR",
+     "NASDAQ:AMPL",
+     "NYSE:AGL"
+    ],
+    "balanced": [
+     "SIX:RO",
+     "TADAWUL:2222",
+     "NASDAQ:AAPL",
+     "EURONEXT:CVC",
+     "EURONEXT:CDI",
+     "KRX:005930",
+     "BME:ITX",
+     "OMXSTO:ERIC_A",
+     "NSE:HINDZINC",
+     "EURONEXT:OR",
+     "HKEX:2259",
+     "OMXCOP:NOVO_B",
+     "NYSE:AMP",
+     "NYSE:MO",
+     "SIX:NOVN",
+     "LSE:RR.",
+     "NYSE:PM",
+     "NSE:NESTLEIND",
+     "NYSE:HD",
+     "NSE:TCS"
+    ],
+    "fixed": [
+     "TSE:262A",
+     "KRX:267250",
+     "EGX:ORAS",
+     "SZSE:003010",
+     "TSE:7685",
+     "TSE:3932",
+     "HKEX:9911",
+     "IDX:MAPI",
+     "NASDAQ:EVER",
+     "HKEX:6831",
+     "TSE:3491",
+     "NASDAQ:KLIC",
+     "HKEX:2282",
+     "HKEX:2517",
+     "HOSE:DCM",
+     "NYSE:BWMX",
+     "LSE:YU.",
+     "NASDAQ:MNDY",
+     "HKEX:1837",
+     "MIL:FM"
+    ],
+    "dynamic": [
+     "TSE:262A",
+     "SZSE:003010",
+     "TSE:3932",
+     "NASDAQ:KLIC",
+     "TSE:7685",
+     "EGX:ORAS",
+     "HKEX:9911",
+     "KRX:267250",
+     "IDX:MAPI",
+     "NASDAQ:EVER",
+     "HOSE:DCM",
+     "TSE:3491",
+     "HKEX:2282",
+     "HKEX:6831",
+     "HKEX:2142",
+     "MIL:FM",
+     "SZSE:002466",
+     "NYSE:BWMX",
+     "HKEX:1837",
+     "NASDAQ:MNDY"
+    ]
+   },
+   "smid": {
+    "matures": "2031-12-28",
+    "n": 10441,
+    "ml2": [
+     "DFM:TALABAT",
+     "LSE:WVIA",
+     "DFM:PARKIN",
+     "ADX:AMR",
+     "IDX:UNVR",
+     "OMXSTO:NREST",
+     "LSE:MHA",
+     "MSX:OQEP",
+     "ADX:ALEFEDT",
+     "MYX:NESTLE",
+     "XETR:1INN",
+     "DFM:SPINNEYS",
+     "ASX:KOA",
+     "NSE:PGHH",
+     "HKEX:2657",
+     "NSE:COLPAL",
+     "SIX:ACLN",
+     "MYX:99SMART",
+     "OSL:VEI",
+     "OMXSTO:HACK"
+    ],
+    "weights": [
+     0.05623811,
+     0.04233593,
+     0.05447166,
+     0.0528115,
+     0.02597169,
+     0.04658478,
+     0.05437776,
+     0.075,
+     0.04033203,
+     0.04963608,
+     0.04950208,
+     0.05029299,
+     0.00526211,
+     0.01265064,
+     0.04420747,
+     0.0319597,
+     0.075,
+     0.06712687,
+     0.02666283,
+     0.03957577
+    ],
+    "cash": 0.1,
+    "ml3": [
+     "XETR:AMV0",
+     "HKEX:6808",
+     "NASDAQ:AXSM",
+     "HKEX:570",
+     "NASDAQ:KURA",
+     "NASDAQ:TARS",
+     "NASDAQ:RYTM",
+     "TSE:9449",
+     "XETR:TKA",
+     "XETR:HFG",
+     "HKEX:743",
+     "HKEX:3319",
+     "NYSE:FIG",
+     "HKEX:6098",
+     "NASDAQ:ETOR",
+     "KRX:002790",
+     "NYSE:KLAR",
+     "NASDAQ:DKNG",
+     "HKEX:3888",
+     "SIX:BYS"
+    ],
+    "ml5": [
+     "NASDAQ:AXSM",
+     "NASDAQ:RYTM",
+     "NASDAQ:TARS",
+     "NASDAQ:DKNG",
+     "SSE:688141",
+     "NASDAQ:KURA",
+     "NASDAQ:KMTS",
+     "NYSE:PL",
+     "SZSE:300364",
+     "NASDAQ:SENS",
+     "NASDAQ:LIFE",
+     "NYSE:FIG",
+     "NYSE:ASAN",
+     "NASDAQ:ARWR",
+     "NASDAQ:AMPL",
+     "NYSE:AGL",
+     "NASDAQ:CBLL",
+     "NASDAQ:TVTX",
+     "SZSE:000670",
+     "SSE:600733"
+    ],
+    "balanced": [
+     "DFM:TALABAT",
+     "MSX:OQEP",
+     "LSE:WVIA",
+     "XETR:AMV0",
+     "DFM:PARKIN",
+     "LSE:MHA",
+     "MYX:99SMART",
+     "SIX:ACLN",
+     "DFM:SPINNEYS",
+     "ADX:ALEFEDT",
+     "MYX:NESTLE",
+     "ADX:AMR",
+     "ADX:PUREHEALTH",
+     "LJSE:KRKG",
+     "IDX:UNVR",
+     "OMXSTO:NREST",
+     "CSEMA:IAM",
+     "HKEX:2657",
+     "PSE:OGP",
+     "XETR:1INN"
+    ],
+    "fixed": [
+     "KRX:267250",
+     "EGX:ORAS",
+     "SZSE:003010",
+     "TSE:7685",
+     "TSE:3932",
+     "HKEX:9911",
+     "IDX:MAPI",
+     "NASDAQ:EVER",
+     "TSE:3491",
+     "NASDAQ:KLIC",
+     "HKEX:2282",
+     "HOSE:DCM",
+     "NYSE:BWMX",
+     "LSE:YU.",
+     "NASDAQ:MNDY",
+     "HKEX:1837",
+     "MIL:FM",
+     "XETR:1INN",
+     "GPW:RBW",
+     "OMXHEX:KREATE"
+    ],
+    "dynamic": [
+     "SZSE:003010",
+     "TSE:3932",
+     "NASDAQ:KLIC",
+     "TSE:7685",
+     "EGX:ORAS",
+     "HKEX:9911",
+     "KRX:267250",
+     "IDX:MAPI",
+     "NASDAQ:EVER",
+     "HOSE:DCM",
+     "TSE:3491",
+     "HKEX:2282",
+     "HKEX:2142",
+     "MIL:FM",
+     "SZSE:002466",
+     "NYSE:BWMX",
+     "HKEX:1837",
+     "NASDAQ:MNDY",
+     "LSE:YU.",
+     "SZSE:002709"
+    ]
+   }
+  }
+ },
+ "benchmarks": {
+  "AMEX:SPY": {
+   "price": 735.86,
+   "currency": "USD"
+  },
+  "NASDAQ:ACWI": {
+   "price": 150.82,
+   "currency": "USD"
+  }
+ },
+ "fx": {
+  "USD": 1,
+  "KRW": 0.000743,
+  "ZAC": 0.000556,
+  "SAR": 0.26614,
+  "AUD": 0.65043,
+  "HKD": 0.12753,
+  "SEK": 0.0947,
+  "JPY": 0.006149,
+  "INR": 0.010699,
+  "ILA": 0.0030061,
+  "EUR": 1.06678,
+  "CAD": 0.6963,
+  "CNY": 0.14956,
+  "ISK": 0.007864,
+  "THB": 0.02932,
+  "EGP": 0.01816,
+  "PKR": 0.003585,
+  "VND": 0.000038459,
+  "PHP": 0.01548,
+  "PLN": 0.24015,
+  "TWD": 0.030203,
+  "GBX": 0.012771,
+  "IDR": 0.000054,
+  "AED": 0.27185,
+  "CHF": 1.156,
+  "LKR": 0.00299,
+  "DKK": 0.1423,
+  "OMR": 2.5934,
+  "MYR": 0.2396,
+  "NOK": 0.1004,
+  "MAD": 0.09699
+ },
+ "missingFx": [],
+ "securities": {
+  "NASDAQ:UPB": {
+   "isin": "US91678A1079",
+   "currency": "USD",
+   "price": 1.805,
+   "country": "United States",
+   "size": "micro",
+   "cap": 100300000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.374085,
+      0.211467,
+      0.031218,
+      0.318597,
+      0.062692
+     ],
+     "d": [
+      0.398968,
+      0.268343,
+      0.038428,
+      0.206017,
+      0.001417
+     ],
+     "fixed": 0.05225735,
+     "dynamic": 0.05253285
+    },
+    "3": {
+     "p": [
+      0.582916,
+      0.467904,
+      0.239125,
+      0.217782,
+      0.116528
+     ],
+     "d": [
+      0.328013,
+      0.480482,
+      0.309676,
+      0.08563,
+      0.029072
+     ],
+     "fixed": 0.13056102,
+     "dynamic": 0.13075465
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:OPAL": {
+   "isin": "US68347P1030",
+   "currency": "USD",
+   "price": 0.8038,
+   "country": "United States",
+   "size": "micro",
+   "cap": 141590000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.359515,
+      0.115328,
+      0.009327,
+      0.292049,
+      0.038669
+     ],
+     "d": [
+      0.367684,
+      0.082207,
+      0.001754,
+      0.242603,
+      0.022572
+     ],
+     "fixed": 0.00137353,
+     "dynamic": 0.00122887
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:487570": {
+   "isin": "KR7487570004",
+   "currency": "KRW",
+   "price": 57500,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 160910000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.354301,
+      0.152951,
+      0.00782,
+      0.278794,
+      0.029718
+     ],
+     "d": [
+      0.362863,
+      0.158227,
+      0.003531,
+      0.220736,
+      0.040282
+     ],
+     "fixed": 0.4025711,
+     "dynamic": 0.41864074
+    }
+   },
+   "basis": "quote"
+  },
+  "JSE:ZZD": {
+   "isin": "ZAE000315768",
+   "currency": "ZAC",
+   "price": 1400,
+   "country": "South Africa",
+   "size": "micro",
+   "cap": 146200000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.329995,
+      0.173652,
+      0.007382,
+      0.271101,
+      0.029228
+     ],
+     "d": [
+      0.305842,
+      0.196534,
+      0.003965,
+      0.233192,
+      0.037622
+     ],
+     "fixed": 0.01110591,
+     "dynamic": 0.01143824
+    }
+   },
+   "basis": "quote"
+  },
+  "TADAWUL:4265": {
+   "isin": "SA16DGE22KH2",
+   "currency": "SAR",
+   "price": 17.67,
+   "country": "Saudi Arabia",
+   "size": "micro",
+   "cap": 141320000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.320572,
+      0.185913,
+      0.011659,
+      0.314598,
+      0.036313
+     ],
+     "d": [
+      0.260981,
+      0.206486,
+      0.002532,
+      0.165023,
+      0.024589
+     ],
+     "fixed": 0.00280064,
+     "dynamic": 0.00262378
+    }
+   },
+   "basis": "quote"
+  },
+  "ASX:REP": {
+   "isin": "AU0000180317",
+   "currency": "AUD",
+   "price": 0.485,
+   "country": "Australia",
+   "size": "micro",
+   "cap": 158520000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.312871,
+      0.168403,
+      0.007862,
+      0.302965,
+      0.046767
+     ],
+     "d": [
+      0.302632,
+      0.198337,
+      0.00222,
+      0.165187,
+      0.003597
+     ],
+     "fixed": 0.00002472,
+     "dynamic": 0.0000285
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:254490": {
+   "isin": "KR7254490006",
+   "currency": "KRW",
+   "price": 12350,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 135170000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.311287,
+      0.124278,
+      0.010151,
+      0.314073,
+      0.02994
+     ],
+     "d": [
+      0.260217,
+      0.092913,
+      0.000318,
+      0.163793,
+      0.036621
+     ],
+     "fixed": 0.01516744,
+     "dynamic": 0.01506181
+    },
+    "3": {
+     "p": [
+      0.392015,
+      0.20691,
+      0.057483,
+      0.178856,
+      0.058274
+     ],
+     "d": [
+      0.032081,
+      0.030488,
+      0.014591,
+      0.100076,
+      0.07101
+     ],
+     "fixed": 0.06400489,
+     "dynamic": 0.0634065
+    }
+   },
+   "basis": "quote"
+  },
+  "ASX:HCW": {
+   "isin": "AU0000169302",
+   "currency": "AUD",
+   "price": 0.79,
+   "country": "Australia",
+   "size": "micro",
+   "cap": 283520000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.305323,
+      0.139303,
+      0.008454,
+      0.285228,
+      0.048242
+     ],
+     "d": [
+      0.288717,
+      0.140775,
+      0.001993,
+      0.189686,
+      0.000379
+     ],
+     "fixed": 5e-8,
+     "dynamic": 6e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:3636": {
+   "isin": "CNE100007DK3",
+   "currency": "HKD",
+   "price": 3.92,
+   "country": "China",
+   "size": "micro",
+   "cap": 194610000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.304156,
+      0.06542,
+      0.006913,
+      0.297827,
+      0.027344
+     ],
+     "d": [
+      0.246973,
+      0.022208,
+      0.005716,
+      0.182603,
+      0.039476
+     ],
+     "fixed": 0.22561297,
+     "dynamic": 0.23425487
+    },
+    "3": {
+     "p": [
+      0.473012,
+      0.333565,
+      0.080495,
+      0.168351,
+      0.057187
+     ],
+     "d": [
+      0.140938,
+      0.232215,
+      0.0029,
+      0.110067,
+      0.078307
+     ],
+     "fixed": 0.28688963,
+     "dynamic": 0.29168532
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:456040": {
+   "isin": "KR7456040005",
+   "currency": "KRW",
+   "price": 56600,
+   "country": "South Korea",
+   "size": "small",
+   "cap": 378670000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.299543,
+      0.138428,
+      0.011266,
+      0.304167,
+      0.033211
+     ],
+     "d": [
+      0.232295,
+      0.120357,
+      0.001919,
+      0.191363,
+      0.030785
+     ],
+     "fixed": 0.00073686,
+     "dynamic": 0.00068409
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:ONL": {
+   "isin": "US68629Y1038",
+   "currency": "USD",
+   "price": 2.6,
+   "country": "United States",
+   "size": "micro",
+   "cap": 150600000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.295724,
+      0.177233,
+      0.015141,
+      0.352692,
+      0.075701
+     ],
+     "d": [
+      0.216075,
+      0.189844,
+      0.006528,
+      0.100802,
+      0.042308
+     ],
+     "fixed": 5e-7,
+     "dynamic": 4.7e-7
+    }
+   },
+   "basis": "quote"
+  },
+  "OMXSTO:ORRON": {
+   "isin": "SE0000825820",
+   "currency": "SEK",
+   "price": 8.44,
+   "country": "Sweden",
+   "size": "micro",
+   "cap": 229030000,
+   "fy": "2025-12-31",
+   "model": {
+    "1": {
+     "p": [
+      0.293501,
+      0.153223,
+      0.013193,
+      0.380528,
+      0.081427
+     ],
+     "d": [
+      0.237135,
+      0.154027,
+      0.00455,
+      0.111533,
+      0.017711
+     ],
+     "fixed": 0.00000295,
+     "dynamic": 0.00000303
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:3881": {
+   "isin": "CNE100007BC4",
+   "currency": "HKD",
+   "price": 6.525,
+   "country": "China",
+   "size": "small",
+   "cap": 377610000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.290803,
+      0.198457,
+      0.04001,
+      0.372451,
+      0.059125
+     ],
+     "d": [
+      0.210562,
+      0.236998,
+      0.05779,
+      0.065927,
+      0.014849
+     ],
+     "fixed": 0.02359436,
+     "dynamic": 0.02509203
+    },
+    "3": {
+     "p": [
+      0.467554,
+      0.297908,
+      0.098359,
+      0.255186,
+      0.102424
+     ],
+     "d": [
+      0.205643,
+      0.23128,
+      0.076173,
+      0.003428,
+      0.004275
+     ],
+     "fixed": 0.12795055,
+     "dynamic": 0.1313878
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:NXDT": {
+   "isin": "US65340G2057",
+   "currency": "USD",
+   "price": 3.78,
+   "country": "United States",
+   "size": "micro",
+   "cap": 191200000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.290496,
+      0.17089,
+      0.012827,
+      0.33747,
+      0.07859
+     ],
+     "d": [
+      0.2042,
+      0.177169,
+      0.002741,
+      0.108627,
+      0.048316
+     ],
+     "fixed": 0.00003045,
+     "dynamic": 0.00002973
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:376270": {
+   "isin": "KR7376270005",
+   "currency": "KRW",
+   "price": 29750,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 145420000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.284922,
+      0.186895,
+      0.021558,
+      0.433007,
+      0.079113
+     ],
+     "d": [
+      0.216513,
+      0.218106,
+      0.019852,
+      0.026252,
+      0.033564
+     ],
+     "fixed": 0.00008604,
+     "dynamic": 0.00009671
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:218A": {
+   "isin": "JP3974870002",
+   "currency": "JPY",
+   "price": 847,
+   "country": "Japan",
+   "size": "micro",
+   "cap": 103470000,
+   "fy": "2026-07-31",
+   "model": {
+    "1": {
+     "p": [
+      0.284359,
+      0.18864,
+      0.025409,
+      0.434346,
+      0.078852
+     ],
+     "d": [
+      0.231106,
+      0.230103,
+      0.028261,
+      0.043624,
+      0.015944
+     ],
+     "fixed": 0.00000402,
+     "dynamic": 0.00000389
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:NLOP": {
+   "isin": "US64110Y1082",
+   "currency": "USD",
+   "price": 6.82,
+   "country": "United States",
+   "size": "micro",
+   "cap": 101330000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.274843,
+      0.104349,
+      0.00649,
+      0.30645,
+      0.033708
+     ],
+     "d": [
+      0.247401,
+      0.08795,
+      0.003976,
+      0.215854,
+      0.038862
+     ],
+     "fixed": 0.42623039,
+     "dynamic": 0.4513155
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:AIRO": {
+   "isin": "US0094221068",
+   "currency": "USD",
+   "price": 3.36,
+   "country": "United States",
+   "size": "micro",
+   "cap": 110230000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.273948,
+      0.134032,
+      0.014803,
+      0.3004,
+      0.041712
+     ],
+     "d": [
+      0.184924,
+      0.110704,
+      0.007429,
+      0.192344,
+      0.021544
+     ],
+     "fixed": 0.065027,
+     "dynamic": 0.07193866
+    },
+    "3": {
+     "p": [
+      0.518287,
+      0.372354,
+      0.118997,
+      0.199479,
+      0.083665
+     ],
+     "d": [
+      0.180865,
+      0.277629,
+      0.06653,
+      0.068848,
+      0.050728
+     ],
+     "fixed": 0.15017269,
+     "dynamic": 0.15454107
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:146A": {
+   "isin": "JP3305940003",
+   "currency": "JPY",
+   "price": 3235,
+   "country": "Japan",
+   "size": "micro",
+   "cap": 154340000,
+   "fy": "2025-12-31",
+   "model": {
+    "1": {
+     "p": [
+      0.273233,
+      0.136669,
+      0.011463,
+      0.361753,
+      0.04539
+     ],
+     "d": [
+      0.180276,
+      0.114471,
+      0.001402,
+      0.070968,
+      0.006662
+     ],
+     "fixed": 0.00033043,
+     "dynamic": 0.00032544
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:GHCLTEXTIL": {
+   "isin": "INE0PA801013",
+   "currency": "INR",
+   "price": 131.49,
+   "country": "India",
+   "size": "micro",
+   "cap": 138100000,
+   "fy": "2026-03-31",
+   "model": {
+    "1": {
+     "p": [
+      0.273003,
+      0.126837,
+      0.011213,
+      0.390588,
+      0.055273
+     ],
+     "d": [
+      0.219495,
+      0.111171,
+      0.002277,
+      0.11592,
+      0.022329
+     ],
+     "fixed": 0.07618229,
+     "dynamic": 0.07603711
+    }
+   },
+   "basis": "quote"
+  },
+  "TASE:ELWS": {
+   "isin": "IL0003680191",
+   "currency": "ILA",
+   "price": 2391,
+   "country": "Israel",
+   "size": "micro",
+   "cap": 118430000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.264741,
+      0.182186,
+      0.022544,
+      0.420501,
+      0.079154
+     ],
+     "d": [
+      0.176153,
+      0.209361,
+      0.021511,
+      0.002158,
+      0.028821
+     ],
+     "fixed": 0.00000206,
+     "dynamic": 0.0000021
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:SHMD": {
+   "isin": "NL00150021T1",
+   "currency": "USD",
+   "price": 2.892,
+   "country": "Germany",
+   "size": "micro",
+   "cap": 182030000,
+   "fy": "2025-12-31",
+   "model": {
+    "1": {
+     "p": [
+      0.249478,
+      0.171743,
+      0.105134,
+      0.369838,
+      0.065773
+     ],
+     "d": [
+      0.187797,
+      0.209648,
+      0.18945,
+      0.190203,
+      0.01318
+     ],
+     "fixed": 2e-8,
+     "dynamic": 2e-8
+    },
+    "3": {
+     "p": [
+      0.453555,
+      0.102249,
+      0.03332,
+      0.245809,
+      0.112459
+     ],
+     "d": [
+      0.22371,
+      0.134279,
+      0.041663,
+      0.129648,
+      0.05534
+     ],
+     "fixed": 0.00012419,
+     "dynamic": 0.00011622
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:SES": {
+   "isin": "US78397Q1094",
+   "currency": "USD",
+   "price": 0.3402,
+   "country": "United States",
+   "size": "micro",
+   "cap": 131990000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.2711,
+      0.170696,
+      0.044145,
+      0.450239,
+      0.112611
+     ],
+     "d": [
+      0.192443,
+      0.189091,
+      0.065122,
+      0.013829,
+      0.087073
+     ],
+     "fixed": 0.01761188,
+     "dynamic": 0.01768682
+    },
+    "3": {
+     "p": [
+      0.528255,
+      0.41497,
+      0.163364,
+      0.277734,
+      0.151739
+     ],
+     "d": [
+      0.242271,
+      0.390383,
+      0.169588,
+      0.00178,
+      0.044529
+     ],
+     "fixed": 0.07436793,
+     "dynamic": 0.07501976
+    }
+   },
+   "basis": "quote"
+  },
+  "OMXHEX:CANATU": {
+   "isin": "FI4000512496",
+   "currency": "EUR",
+   "price": 4.04,
+   "country": "Finland",
+   "size": "micro",
+   "cap": 153890000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.253997,
+      0.166299,
+      0.023038,
+      0.449177,
+      0.105892
+     ],
+     "d": [
+      0.139079,
+      0.169227,
+      0.021222,
+      0.088051,
+      0.091749
+     ],
+     "fixed": 0.01530434,
+     "dynamic": 0.01551231
+    },
+    "3": {
+     "p": [
+      0.382,
+      0.241143,
+      0.09061,
+      0.359721,
+      0.19681
+     ],
+     "d": [
+      0.063012,
+      0.03729,
+      0.018605,
+      0.233453,
+      0.166713
+     ],
+     "fixed": 0.06177321,
+     "dynamic": 0.0624686
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:376900": {
+   "isin": "KR7376900007",
+   "currency": "KRW",
+   "price": 24550,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 282460000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.252036,
+      0.165077,
+      0.02911,
+      0.488755,
+      0.123863
+     ],
+     "d": [
+      0.169857,
+      0.184037,
+      0.035501,
+      0.053872,
+      0.100775
+     ],
+     "fixed": 0.00003668,
+     "dynamic": 0.0000568
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:2989": {
+   "isin": "JP3049110004",
+   "currency": "JPY",
+   "price": 84600,
+   "country": "Japan",
+   "size": "micro",
+   "cap": 200830000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.272977,
+      0.161716,
+      0.015977,
+      0.36301,
+      0.051017
+     ],
+     "d": [
+      0.195494,
+      0.172796,
+      0.011508,
+      0.084076,
+      0.001528
+     ],
+     "fixed": 0.00497391,
+     "dynamic": 0.00496611
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:FUFU": {
+   "isin": "KYG1152A1040",
+   "currency": "USD",
+   "price": 0.87715,
+   "country": "Singapore",
+   "size": "micro",
+   "cap": 142170000,
+   "fy": "2025-12-31",
+   "model": {
+    "1": {
+     "p": [
+      0.261494,
+      0.16008,
+      0.020945,
+      0.345659,
+      0.045917
+     ],
+     "d": [
+      0.139411,
+      0.151778,
+      0.018289,
+      0.086907,
+      0.016486
+     ],
+     "fixed": 2e-8,
+     "dynamic": 2e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:SEG": {
+   "isin": "US8122152007",
+   "currency": "USD",
+   "price": 19.05,
+   "country": "United States",
+   "size": "micro",
+   "cap": 245310000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.267809,
+      0.158408,
+      0.020233,
+      0.376578,
+      0.076868
+     ],
+     "d": [
+      0.161164,
+      0.151673,
+      0.017602,
+      0.057453,
+      0.047539
+     ],
+     "fixed": 0.00001187,
+     "dynamic": 0.00001213
+    }
+   },
+   "basis": "quote"
+  },
+  "TADAWUL:2287": {
+   "isin": "SA1690P13NH3",
+   "currency": "SAR",
+   "price": 16.25,
+   "country": "Saudi Arabia",
+   "size": "micro",
+   "cap": 136530000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.220355,
+      0.152047,
+      0.012034,
+      0.409786,
+      0.077832
+     ],
+     "d": [
+      0.102252,
+      0.156296,
+      0.004684,
+      0.035403,
+      0.052892
+     ],
+     "fixed": 8.9e-7,
+     "dynamic": 9.4e-7
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:3752": {
+   "isin": "CNE100007RP2",
+   "currency": "HKD",
+   "price": 42.76,
+   "country": "China",
+   "size": "small",
+   "cap": 1537000000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.175933,
+      0.1022,
+      0.052493,
+      0.378433,
+      0.052714
+     ],
+     "d": [
+      0.041778,
+      0.081556,
+      0.087571,
+      0.141553,
+      0.02792
+     ],
+     "fixed": 4e-8,
+     "dynamic": 4e-8
+    },
+    "3": {
+     "p": [
+      0.376606,
+      0.086347,
+      0.031194,
+      0.22901,
+      0.085716
+     ],
+     "d": [
+      0.191219,
+      0.082837,
+      0.016198,
+      0.161249,
+      0.055674
+     ],
+     "fixed": 0.00024839,
+     "dynamic": 0.00028576
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:FATE": {
+   "isin": "US31189P1021",
+   "currency": "USD",
+   "price": 0.9101,
+   "country": "United States",
+   "size": "micro",
+   "cap": 113080000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.108486,
+      0.066454,
+      0.031677,
+      0.585368,
+      0.059678
+     ],
+     "d": [
+      0.096387,
+      0.098256,
+      0.057016,
+      0.194358,
+      0.046758
+     ],
+     "fixed": 0.00386307,
+     "dynamic": 0.00384753
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:MIRM": {
+   "isin": "US6047491013",
+   "currency": "USD",
+   "price": 108.935,
+   "country": "United States",
+   "size": "mid",
+   "cap": 7115100000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.118652,
+      0.063255,
+      0.028548,
+      0.41889,
+      0.064446
+     ],
+     "d": [
+      0.07257,
+      0.068002,
+      0.047178,
+      0.003122,
+      0.024117
+     ],
+     "fixed": 0.00000204,
+     "dynamic": 0.00000317
+    }
+   },
+   "basis": "quote"
+  },
+  "TSX:IAU": {
+   "isin": "CA44955L1067",
+   "currency": "CAD",
+   "price": 1.53,
+   "country": "United States",
+   "size": "small",
+   "cap": 929000000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.192664,
+      0.12882,
+      0.028345,
+      0.530035,
+      0.127264
+     ],
+     "d": [
+      0.043178,
+      0.113263,
+      0.035942,
+      0.163468,
+      0.132766
+     ],
+     "fixed": 2e-8,
+     "dynamic": 2e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:002513": {
+   "isin": "CNE100000XP5",
+   "currency": "CNY",
+   "price": 3.26,
+   "country": "China",
+   "size": "micro",
+   "cap": 229200000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.081811,
+      0.039739,
+      0.027023,
+      0.535943,
+      0.019944
+     ],
+     "d": [
+      0.055497,
+      0.046964,
+      0.047214,
+      0.066575,
+      0.020712
+     ],
+     "fixed": 3e-8,
+     "dynamic": 2e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:QSI": {
+   "isin": "US74765K1051",
+   "currency": "USD",
+   "price": 1.105,
+   "country": "United States",
+   "size": "micro",
+   "cap": 243910000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.172155,
+      0.104993,
+      0.026605,
+      0.598121,
+      0.25257
+     ],
+     "d": [
+      0.003326,
+      0.05603,
+      0.02829,
+      0.262213,
+      0.356131
+     ],
+     "fixed": 0.00133377,
+     "dynamic": 0.00134659
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:KMTS": {
+   "isin": "BMG524411052",
+   "currency": "USD",
+   "price": 22.935,
+   "country": "United States",
+   "size": "small",
+   "cap": 1388000000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.196899,
+      0.119362,
+      0.026067,
+      0.488244,
+      0.105185
+     ],
+     "d": [
+      0.091221,
+      0.116332,
+      0.033655,
+      0.04852,
+      0.06994
+     ],
+     "fixed": 0.00017124,
+     "dynamic": 0.0002604
+    },
+    "5": {
+     "p": [
+      0.213613,
+      0.125543,
+      0.080942,
+      0.457349,
+      0.21876
+     ],
+     "d": [
+      0.033231,
+      0.096269,
+      0.129342,
+      0.089014,
+      0.160458
+     ],
+     "fixed": 0.03613053,
+     "dynamic": 0.04614486
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:RUM": {
+   "isin": "US78137L1052",
+   "currency": "USD",
+   "price": 4.1,
+   "country": "United States",
+   "size": "mid",
+   "cap": 2063200000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.167905,
+      0.102835,
+      0.026012,
+      0.551274,
+      0.182996
+     ],
+     "d": [
+      0.03847,
+      0.084525,
+      0.033967,
+      0.166214,
+      0.231492
+     ],
+     "fixed": 3e-8,
+     "dynamic": 3e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:6675": {
+   "isin": "CNE100007N72",
+   "currency": "HKD",
+   "price": 11.59,
+   "country": "China",
+   "size": "small",
+   "cap": 584530000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.236579,
+      0.145934,
+      0.025653,
+      0.41985,
+      0.072623
+     ],
+     "d": [
+      0.126492,
+      0.146825,
+      0.029436,
+      0.005535,
+      0.033058
+     ],
+     "fixed": 0.00147686,
+     "dynamic": 0.00143333
+    },
+    "3": {
+     "p": [
+      0.346407,
+      0.186381,
+      0.063068,
+      0.342102,
+      0.146195
+     ],
+     "d": [
+      0.004971,
+      0.028844,
+      0.008522,
+      0.127527,
+      0.064622
+     ],
+     "fixed": 0.02036299,
+     "dynamic": 0.02022245
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:STLN": {
+   "isin": "US68236X1000",
+   "currency": "USD",
+   "price": 3.575,
+   "country": "United States",
+   "size": "small",
+   "cap": 371250000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.074938,
+      0.037358,
+      0.025198,
+      0.48365,
+      0.022799
+     ],
+     "d": [
+      0.043749,
+      0.041636,
+      0.042391,
+      0.071526,
+      0.018681
+     ],
+     "fixed": 0.0007709,
+     "dynamic": 0.00070533
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:488280": {
+   "isin": "KR7488280009",
+   "currency": "KRW",
+   "price": 15100,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 126760000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.172735,
+      0.113332,
+      0.024904,
+      0.638813,
+      0.261334
+     ],
+     "d": [
+      0.062981,
+      0.102444,
+      0.029481,
+      0.155667,
+      0.296981
+     ],
+     "fixed": 4.5e-7,
+     "dynamic": 4.5e-7
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:ENVX": {
+   "isin": "US2935941078",
+   "currency": "USD",
+   "price": 1.395,
+   "country": "United States",
+   "size": "micro",
+   "cap": 294970000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.174614,
+      0.109662,
+      0.02404,
+      0.594301,
+      0.244004
+     ],
+     "d": [
+      0.00411,
+      0.067379,
+      0.025144,
+      0.249666,
+      0.340489
+     ],
+     "fixed": 5e-8,
+     "dynamic": 4e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:1333": {
+   "isin": "CNE100006WR0",
+   "currency": "HKD",
+   "price": 3.49,
+   "country": "China",
+   "size": "micro",
+   "cap": 193690000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.225235,
+      0.126684,
+      0.023798,
+      0.469124,
+      0.077754
+     ],
+     "d": [
+      0.087058,
+      0.095973,
+      0.025289,
+      0.046583,
+      0.024884
+     ],
+     "fixed": 2e-8,
+     "dynamic": 2e-8
+    },
+    "3": {
+     "p": [
+      0.390295,
+      0.249964,
+      0.071669,
+      0.33374,
+      0.147769
+     ],
+     "d": [
+      0.006063,
+      0.09164,
+      0.006276,
+      0.128794,
+      0.047288
+     ],
+     "fixed": 0.00014649,
+     "dynamic": 0.00014049
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:002667": {
+   "isin": "CNE100001CQ5",
+   "currency": "CNY",
+   "price": 19.02,
+   "country": "China",
+   "size": "small",
+   "cap": 810250000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.093479,
+      0.041362,
+      0.023559,
+      0.625049,
+      0.082029
+     ],
+     "d": [
+      0.0728,
+      0.050329,
+      0.040024,
+      0.057508,
+      0.032064
+     ],
+     "fixed": 2.7e-7,
+     "dynamic": 3.7e-7
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:472850": {
+   "isin": "KR7472850007",
+   "currency": "KRW",
+   "price": 3865,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 166830000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.25674,
+      0.122465,
+      0.006096,
+      0.276634,
+      0.026887
+     ],
+     "d": [
+      0.202473,
+      0.113444,
+      0.004246,
+      0.199965,
+      0.033177
+     ],
+     "fixed": 0.76838776,
+     "dynamic": 0.80035165
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:SUNS": {
+   "isin": "US8679811021",
+   "currency": "USD",
+   "price": 6.78,
+   "country": "United States",
+   "size": "micro",
+   "cap": 146390000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.26659,
+      0.137005,
+      0.009017,
+      0.296982,
+      0.034115
+     ],
+     "d": [
+      0.212673,
+      0.137836,
+      0.000494,
+      0.184256,
+      0.023024
+     ],
+     "fixed": 0.15268201,
+     "dynamic": 0.17177938
+    }
+   },
+   "basis": "quote"
+  },
+  "OMXICE:KALD": {
+   "isin": "IS0000035632",
+   "currency": "ISK",
+   "price": 23,
+   "country": "Iceland",
+   "size": "micro",
+   "cap": 232200000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.235314,
+      0.131814,
+      0.006403,
+      0.270926,
+      0.029408
+     ],
+     "d": [
+      0.165385,
+      0.137236,
+      0.003197,
+      0.224117,
+      0.028313
+     ],
+     "fixed": 0.01009169,
+     "dynamic": 0.01092019
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:180101": {
+   "isin": "CNE100004J97",
+   "currency": "CNY",
+   "price": 1.37,
+   "country": "China",
+   "size": "micro",
+   "cap": 288070000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.268448,
+      0.133916,
+      0.008615,
+      0.308166,
+      0.043052
+     ],
+     "d": [
+      0.21208,
+      0.127392,
+      0.00234,
+      0.193295,
+      0.030348
+     ],
+     "fixed": 0.00000814,
+     "dynamic": 0.0000093
+    }
+   },
+   "basis": "quote"
+  },
+  "SET:SCGD": {
+   "isin": "THB722010006",
+   "currency": "THB",
+   "price": 6.58,
+   "country": "Thailand",
+   "size": "small",
+   "cap": 331850000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.257947,
+      0.119991,
+      0.008058,
+      0.295979,
+      0.033319
+     ],
+     "d": [
+      0.190463,
+      0.10061,
+      0.001887,
+      0.179214,
+      0.027738
+     ],
+     "fixed": 0.05595611,
+     "dynamic": 0.05772982
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:REFI": {
+   "isin": "US1672391026",
+   "currency": "USD",
+   "price": 9.22,
+   "country": "United States",
+   "size": "micro",
+   "cap": 236230000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.239483,
+      0.103554,
+      0.006787,
+      0.276336,
+      0.029242
+     ],
+     "d": [
+      0.180825,
+      0.08265,
+      0.002942,
+      0.197998,
+      0.027106
+     ],
+     "fixed": 0.18390271,
+     "dynamic": 0.19358183
+    }
+   },
+   "basis": "quote"
+  },
+  "TSX:RBY": {
+   "isin": "CA7811131050",
+   "currency": "CAD",
+   "price": 3.01,
+   "country": "Canada",
+   "size": "micro",
+   "cap": 198210000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.256467,
+      0.134965,
+      0.009896,
+      0.306515,
+      0.03658
+     ],
+     "d": [
+      0.136795,
+      0.105297,
+      0.002432,
+      0.163699,
+      0.034121
+     ],
+     "fixed": 0.00001597,
+     "dynamic": 0.00001052
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:011560": {
+   "isin": "KR7011560000",
+   "currency": "KRW",
+   "price": 23100,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 167940000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.123886,
+      0.035785,
+      0.003529,
+      0.420398,
+      0.016933
+     ],
+     "d": [
+      0.121443,
+      0.032438,
+      0.000855,
+      0.05179,
+      0.011811
+     ],
+     "fixed": 0.948299,
+     "dynamic": 0.95344801
+    },
+    "3": {
+     "p": [
+      0.16906,
+      0.052869,
+      0.014846,
+      0.419853,
+      0.056895
+     ],
+     "d": [
+      0.079194,
+      0.017231,
+      0.005196,
+      0.010304,
+      0.036158
+     ],
+     "fixed": 0.89484482,
+     "dynamic": 0.90652711
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:887": {
+   "isin": "HK0000047982",
+   "currency": "HKD",
+   "price": 0.246,
+   "country": "Hong Kong",
+   "size": "micro",
+   "cap": 228620000,
+   "fy": "2025-12-31",
+   "model": {
+    "1": {
+     "p": [
+      0.1486,
+      0.041426,
+      0.002298,
+      0.338937,
+      0.01255
+     ],
+     "d": [
+      0.186636,
+      0.050591,
+      0.000539,
+      0.196877,
+      0.014824
+     ],
+     "fixed": 0.94760634,
+     "dynamic": 0.95270687
+    },
+    "3": {
+     "p": [
+      0.16019,
+      0.048594,
+      0.016051,
+      0.356228,
+      0.043309
+     ],
+     "d": [
+      0.076148,
+      0.01705,
+      0.011297,
+      0.131851,
+      0.049713
+     ],
+     "fixed": 0.89009718,
+     "dynamic": 0.89917356
+    }
+   },
+   "basis": "quote"
+  },
+  "EGX:ORAS": {
+   "isin": "EGS95001C011",
+   "currency": "EGP",
+   "price": 740.8,
+   "country": "United Arab Emirates",
+   "size": "small",
+   "cap": 1578100000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.062138,
+      0.015533,
+      0.00246,
+      0.426552,
+      0.025245
+     ],
+     "d": [
+      0.010824,
+      0.001283,
+      0.001148,
+      0.193544,
+      0.02058
+     ],
+     "fixed": 0.94283226,
+     "dynamic": 0.95188801
+    },
+    "3": {
+     "p": [
+      0.162355,
+      0.046538,
+      0.010383,
+      0.451498,
+      0.080059
+     ],
+     "d": [
+      0.110212,
+      0.018779,
+      0.002782,
+      0.108101,
+      0.068793
+     ],
+     "fixed": 0.9137302,
+     "dynamic": 0.92796472
+    },
+    "5": {
+     "p": [
+      0.222408,
+      0.08585,
+      0.01998,
+      0.419305,
+      0.106566
+     ],
+     "d": [
+      0.117903,
+      0.04639,
+      0.007834,
+      0.093793,
+      0.068869
+     ],
+     "fixed": 0.86211261,
+     "dynamic": 0.88428394
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:461300": {
+   "isin": "KR7461300006",
+   "currency": "KRW",
+   "price": 17750,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 169240000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.102307,
+      0.022279,
+      0.001872,
+      0.401254,
+      0.014398
+     ],
+     "d": [
+      0.093539,
+      0.012202,
+      0.001043,
+      0.061076,
+      0.014252
+     ],
+     "fixed": 0.94157004,
+     "dynamic": 0.95247578
+    },
+    "3": {
+     "p": [
+      0.158592,
+      0.052474,
+      0.020124,
+      0.366443,
+      0.047977
+     ],
+     "d": [
+      0.06039,
+      0.014005,
+      0.014941,
+      0.106998,
+      0.048024
+     ],
+     "fixed": 0.87991662,
+     "dynamic": 0.90237927
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:7279": {
+   "isin": "JP3699600007",
+   "currency": "JPY",
+   "price": 2075,
+   "country": "Japan",
+   "size": "small",
+   "cap": 478200000,
+   "fy": "2026-10-31",
+   "model": {
+    "1": {
+     "p": [
+      0.154588,
+      0.031937,
+      0.003693,
+      0.38286,
+      0.014361
+     ],
+     "d": [
+      0.195501,
+      0.028774,
+      0.001317,
+      0.202223,
+      0.018029
+     ],
+     "fixed": 0.93975994,
+     "dynamic": 0.94876427
+    },
+    "3": {
+     "p": [
+      0.212997,
+      0.105209,
+      0.031601,
+      0.371672,
+      0.049506
+     ],
+     "d": [
+      0.207875,
+      0.140257,
+      0.046508,
+      0.178838,
+      0.057289
+     ],
+     "fixed": 0.8659923,
+     "dynamic": 0.88476867
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2517": {
+   "isin": "CNE1000068W1",
+   "currency": "HKD",
+   "price": 0.835,
+   "country": "China",
+   "size": "micro",
+   "cap": 282470000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.126874,
+      0.029683,
+      0.003073,
+      0.390733,
+      0.014108
+     ],
+     "d": [
+      0.149854,
+      0.028999,
+      0.001007,
+      0.142548,
+      0.013333
+     ],
+     "fixed": 0.93628972,
+     "dynamic": 0.9431914
+    },
+    "3": {
+     "p": [
+      0.180762,
+      0.081072,
+      0.025063,
+      0.394596,
+      0.049083
+     ],
+     "d": [
+      0.132582,
+      0.091977,
+      0.033446,
+      0.071923,
+      0.039474
+     ],
+     "fixed": 0.89067919,
+     "dynamic": 0.90216594
+    },
+    "5": {
+     "p": [
+      0.193462,
+      0.077369,
+      0.014295,
+      0.380235,
+      0.068379
+     ],
+     "d": [
+      0.041912,
+      0.035648,
+      0.001599,
+      0.019317,
+      0.034271
+     ],
+     "fixed": 0.83929566,
+     "dynamic": 0.85429171
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:262A": {
+   "isin": "JP3152840009",
+   "currency": "JPY",
+   "price": 1419,
+   "country": "Japan",
+   "size": "micro",
+   "cap": 199930000,
+   "fy": "2025-12-31",
+   "model": {
+    "1": {
+     "p": [
+      0.224199,
+      0.093582,
+      0.007069,
+      0.305283,
+      0.028149
+     ],
+     "d": [
+      0.146963,
+      0.05858,
+      0.002533,
+      0.171748,
+      0.028561
+     ],
+     "fixed": 0.93614864,
+     "dynamic": 0.95549092
+    },
+    "3": {
+     "p": [
+      0.351587,
+      0.16078,
+      0.055905,
+      0.205145,
+      0.058259
+     ],
+     "d": [
+      0.000525,
+      0.02987,
+      0.007476,
+      0.046339,
+      0.0594
+     ],
+     "fixed": 0.92439322,
+     "dynamic": 0.94430078
+    },
+    "5": {
+     "p": [
+      0.26413,
+      0.089894,
+      0.01476,
+      0.255173,
+      0.063837
+     ],
+     "d": [
+      0.016485,
+      0.021486,
+      0.012462,
+      0.075255,
+      0.03825
+     ],
+     "fixed": 0.87252104,
+     "dynamic": 0.90655295
+    }
+   },
+   "basis": "quote"
+  },
+  "PSX:CNERGY": {
+   "isin": "PK0078401012",
+   "currency": "PKR",
+   "price": 10.19,
+   "country": "Pakistan",
+   "size": "micro",
+   "cap": 203160000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.210788,
+      0.066081,
+      0.005292,
+      0.374491,
+      0.016892
+     ],
+     "d": [
+      0.29929,
+      0.094647,
+      0.004592,
+      0.161029,
+      0.01418
+     ],
+     "fixed": 0.93518802,
+     "dynamic": 0.93858671
+    },
+    "3": {
+     "p": [
+      0.168001,
+      0.067927,
+      0.013208,
+      0.422452,
+      0.064833
+     ],
+     "d": [
+      0.082682,
+      0.040243,
+      0.000253,
+      0.055816,
+      0.039593
+     ],
+     "fixed": 0.87604272,
+     "dynamic": 0.88473429
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:917": {
+   "isin": "KYG7388C1033",
+   "currency": "HKD",
+   "price": 4.355,
+   "country": "China",
+   "size": "micro",
+   "cap": 187910000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.165679,
+      0.030178,
+      0.003279,
+      0.392049,
+      0.017553
+     ],
+     "d": [
+      0.21961,
+      0.028369,
+      0.000383,
+      0.115858,
+      0.009307
+     ],
+     "fixed": 0.93253936,
+     "dynamic": 0.94507152
+    },
+    "3": {
+     "p": [
+      0.214225,
+      0.139479,
+      0.063824,
+      0.46633,
+      0.069031
+     ],
+     "d": [
+      0.206144,
+      0.207021,
+      0.110994,
+      0.014789,
+      0.022183
+     ],
+     "fixed": 0.86686921,
+     "dynamic": 0.89104059
+    }
+   },
+   "basis": "quote"
+  },
+  "HOSE:NT2": {
+   "isin": "VN000000NT22",
+   "currency": "VND",
+   "price": 22750,
+   "country": "Vietnam",
+   "size": "micro",
+   "cap": 248870000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.079664,
+      0.02171,
+      0.002679,
+      0.418899,
+      0.015419
+     ],
+     "d": [
+      0.039709,
+      0.00596,
+      0.000774,
+      0.08589,
+      0.014027
+     ],
+     "fixed": 0.93076526,
+     "dynamic": 0.93757682
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:267250": {
+   "isin": "KR7267250009",
+   "currency": "KRW",
+   "price": 152300,
+   "country": "South Korea",
+   "size": "mid",
+   "cap": 8197700000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.064064,
+      0.011364,
+      0.00162,
+      0.321915,
+      0.01616
+     ],
+     "d": [
+      0.049679,
+      0.004579,
+      0.000714,
+      0.198342,
+      0.01626
+     ],
+     "fixed": 0.93019316,
+     "dynamic": 0.93955367
+    },
+    "3": {
+     "p": [
+      0.133698,
+      0.033276,
+      0.005789,
+      0.377054,
+      0.056515
+     ],
+     "d": [
+      0.017179,
+      0.001885,
+      0.000917,
+      0.025476,
+      0.051907
+     ],
+     "fixed": 0.91244378,
+     "dynamic": 0.92420582
+    },
+    "5": {
+     "p": [
+      0.294976,
+      0.107318,
+      0.018281,
+      0.295095,
+      0.078215
+     ],
+     "d": [
+      0.122021,
+      0.062512,
+      0.006037,
+      0.068094,
+      0.030186
+     ],
+     "fixed": 0.86604628,
+     "dynamic": 0.88234657
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:BCG": {
+   "isin": "INE425B01027",
+   "currency": "INR",
+   "price": 7.97,
+   "country": "India",
+   "size": "micro",
+   "cap": 173950000,
+   "fy": "2026-03-31",
+   "model": {
+    "1": {
+     "p": [
+      0.195334,
+      0.040685,
+      0.003567,
+      0.350452,
+      0.013286
+     ],
+     "d": [
+      0.276237,
+      0.04719,
+      0.001854,
+      0.208005,
+      0.017802
+     ],
+     "fixed": 0.92896107,
+     "dynamic": 0.93816548
+    }
+   },
+   "basis": "quote"
+  },
+  "PSX:GAL": {
+   "isin": "PK0059701018",
+   "currency": "PKR",
+   "price": 485.29,
+   "country": "Pakistan",
+   "size": "micro",
+   "cap": 101230000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.125133,
+      0.034018,
+      0.002241,
+      0.456842,
+      0.023477
+     ],
+     "d": [
+      0.132464,
+      0.033419,
+      0.00123,
+      0.021836,
+      0.002622
+     ],
+     "fixed": 0.92682711,
+     "dynamic": 0.93709536
+    }
+   },
+   "basis": "quote"
+  },
+  "PSE:PLUS": {
+   "isin": "PHY525731394",
+   "currency": "PHP",
+   "price": 5.31,
+   "country": "Philippines",
+   "size": "small",
+   "cap": 346210000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.16507,
+      0.033215,
+      0.001654,
+      0.370478,
+      0.015759
+     ],
+     "d": [
+      0.226109,
+      0.038071,
+      0.001219,
+      0.191941,
+      0.014178
+     ],
+     "fixed": 0.92503831,
+     "dynamic": 0.93399717
+    }
+   },
+   "basis": "quote"
+  },
+  "HOSE:DCM": {
+   "isin": "VN000000DCM9",
+   "currency": "VND",
+   "price": 24150,
+   "country": "Vietnam",
+   "size": "small",
+   "cap": 520030000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.072792,
+      0.019609,
+      0.00247,
+      0.426847,
+      0.015452
+     ],
+     "d": [
+      0.034132,
+      0.004615,
+      0.000748,
+      0.113193,
+      0.013399
+     ],
+     "fixed": 0.9170055,
+     "dynamic": 0.92961304
+    },
+    "3": {
+     "p": [
+      0.147605,
+      0.04411,
+      0.012956,
+      0.387554,
+      0.051525
+     ],
+     "d": [
+      0.073042,
+      0.020587,
+      0.01069,
+      0.120285,
+      0.047357
+     ],
+     "fixed": 0.88907555,
+     "dynamic": 0.90839342
+    },
+    "5": {
+     "p": [
+      0.215993,
+      0.068331,
+      0.010595,
+      0.346475,
+      0.063151
+     ],
+     "d": [
+      0.08635,
+      0.019813,
+      0.005926,
+      0.110855,
+      0.052247
+     ],
+     "fixed": 0.83710251,
+     "dynamic": 0.86628552
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:327": {
+   "isin": "BMG6955J1036",
+   "currency": "HKD",
+   "price": 2.955,
+   "country": "Hong Kong",
+   "size": "small",
+   "cap": 418520000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.112535,
+      0.024863,
+      0.002393,
+      0.346664,
+      0.012577
+     ],
+     "d": [
+      0.118858,
+      0.018594,
+      0.000802,
+      0.226124,
+      0.016098
+     ],
+     "fixed": 0.91559191,
+     "dynamic": 0.92208754
+    }
+   },
+   "basis": "quote"
+  },
+  "GPW:STX": {
+   "isin": "PLSTLEX00019",
+   "currency": "PLN",
+   "price": 2.09,
+   "country": "Poland",
+   "size": "micro",
+   "cap": 126880000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.141096,
+      0.028273,
+      0.002235,
+      0.332901,
+      0.0123
+     ],
+     "d": [
+      0.166872,
+      0.022654,
+      0.000618,
+      0.170263,
+      0.014655
+     ],
+     "fixed": 0.91516971,
+     "dynamic": 0.92490121
+    }
+   },
+   "basis": "quote"
+  },
+  "TWSE:1714": {
+   "isin": "TW0001714004",
+   "currency": "TWD",
+   "price": 11.9,
+   "country": "Taiwan",
+   "size": "small",
+   "cap": 358260000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.115317,
+      0.030078,
+      0.004463,
+      0.399027,
+      0.016054
+     ],
+     "d": [
+      0.11471,
+      0.024145,
+      0.002716,
+      0.134982,
+      0.011872
+     ],
+     "fixed": 0.91121236,
+     "dynamic": 0.91707197
+    },
+    "3": {
+     "p": [
+      0.190963,
+      0.085356,
+      0.021355,
+      0.399923,
+      0.056932
+     ],
+     "d": [
+      0.146603,
+      0.098249,
+      0.02584,
+      0.054658,
+      0.028469
+     ],
+     "fixed": 0.86922951,
+     "dynamic": 0.87991947
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:6831": {
+   "isin": "KYG4102B1077",
+   "currency": "HKD",
+   "price": 3.18,
+   "country": "China",
+   "size": "micro",
+   "cap": 282180000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.083509,
+      0.015019,
+      0.001904,
+      0.410356,
+      0.01543
+     ],
+     "d": [
+      0.058156,
+      0.002496,
+      0.001642,
+      0.095395,
+      0.014277
+     ],
+     "fixed": 0.90642044,
+     "dynamic": 0.92065013
+    },
+    "3": {
+     "p": [
+      0.123631,
+      0.03537,
+      0.007039,
+      0.375401,
+      0.048124
+     ],
+     "d": [
+      0.012192,
+      0.005405,
+      0.004189,
+      0.112134,
+      0.05064
+     ],
+     "fixed": 0.89473509,
+     "dynamic": 0.90718361
+    },
+    "5": {
+     "p": [
+      0.189553,
+      0.059615,
+      0.008184,
+      0.355339,
+      0.054612
+     ],
+     "d": [
+      0.006985,
+      0.003343,
+      0.011835,
+      0.038975,
+      0.057642
+     ],
+     "fixed": 0.84686992,
+     "dynamic": 0.86289306
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:1837": {
+   "isin": "KYG6402W1033",
+   "currency": "HKD",
+   "price": 1.27,
+   "country": "China",
+   "size": "small",
+   "cap": 353130000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.073255,
+      0.017973,
+      0.002286,
+      0.398117,
+      0.014303
+     ],
+     "d": [
+      0.035817,
+      0.002552,
+      0.001377,
+      0.13622,
+      0.016237
+     ],
+     "fixed": 0.90157333,
+     "dynamic": 0.9155087
+    },
+    "3": {
+     "p": [
+      0.167476,
+      0.044532,
+      0.014208,
+      0.326185,
+      0.043809
+     ],
+     "d": [
+      0.099585,
+      0.015877,
+      0.011291,
+      0.198748,
+      0.051072
+     ],
+     "fixed": 0.87568142,
+     "dynamic": 0.89558344
+    },
+    "5": {
+     "p": [
+      0.249796,
+      0.075803,
+      0.009279,
+      0.291686,
+      0.053916
+     ],
+     "d": [
+      0.13648,
+      0.028005,
+      0.009597,
+      0.181613,
+      0.061512
+     ],
+     "fixed": 0.8289621,
+     "dynamic": 0.85642002
+    }
+   },
+   "basis": "quote"
+  },
+  "SSE:603310": {
+   "isin": "CNE1000074S7",
+   "currency": "CNY",
+   "price": 11.31,
+   "country": "China",
+   "size": "small",
+   "cap": 375010000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.261729,
+      0.117035,
+      0.01312,
+      0.342843,
+      0.039849
+     ],
+     "d": [
+      0.158542,
+      0.079463,
+      0.004589,
+      0.128667,
+      0.01776
+     ],
+     "fixed": 0.04328764,
+     "dynamic": 0.04165182
+    },
+    "3": {
+     "p": [
+      0.442045,
+      0.303267,
+      0.106719,
+      0.245002,
+      0.091002
+     ],
+     "d": [
+      0.14028,
+      0.231486,
+      0.088416,
+      0.015711,
+      0.032804
+     ],
+     "fixed": 0.17052469,
+     "dynamic": 0.16776673
+    }
+   },
+   "basis": "quote"
+  },
+  "SSE:688317": {
+   "isin": "CNE100005DB6",
+   "currency": "CNY",
+   "price": 14,
+   "country": "China",
+   "size": "small",
+   "cap": 397730000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.258259,
+      0.084511,
+      0.009221,
+      0.342195,
+      0.053217
+     ],
+     "d": [
+      0.190293,
+      0.030675,
+      0.002327,
+      0.136616,
+      0.01075
+     ],
+     "fixed": 0.0340151,
+     "dynamic": 0.03437851
+    },
+    "3": {
+     "p": [
+      0.37648,
+      0.239146,
+      0.108087,
+      0.27946,
+      0.118667
+     ],
+     "d": [
+      0.076526,
+      0.154256,
+      0.109512,
+      0.026677,
+      0.022841
+     ],
+     "fixed": 0.11357227,
+     "dynamic": 0.11389602
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:166A": {
+   "isin": "JP3464310006",
+   "currency": "JPY",
+   "price": 968,
+   "country": "Japan",
+   "size": "small",
+   "cap": 367760000,
+   "fy": "2026-09-30",
+   "model": {
+    "1": {
+     "p": [
+      0.233544,
+      0.095084,
+      0.011551,
+      0.374406,
+      0.037379
+     ],
+     "d": [
+      0.095823,
+      0.030083,
+      0.002033,
+      0.056568,
+      0.025023
+     ],
+     "fixed": 0.18899435,
+     "dynamic": 0.18508511
+    },
+    "3": {
+     "p": [
+      0.355268,
+      0.185167,
+      0.045572,
+      0.217427,
+      0.070755
+     ],
+     "d": [
+      0.010694,
+      0.035442,
+      0.010552,
+      0.033861,
+      0.044535
+     ],
+     "fixed": 0.45651455,
+     "dynamic": 0.45334078
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:6209": {
+   "isin": "JP3970700005",
+   "currency": "JPY",
+   "price": 3930,
+   "country": "Japan",
+   "size": "small",
+   "cap": 656500000,
+   "fy": "2026-03-31",
+   "model": {
+    "1": {
+     "p": [
+      0.228831,
+      0.092966,
+      0.007012,
+      0.304721,
+      0.028855
+     ],
+     "d": [
+      0.137637,
+      0.058058,
+      0.001772,
+      0.191946,
+      0.030388
+     ],
+     "fixed": 0.4976176,
+     "dynamic": 0.51703094
+    }
+   },
+   "basis": "quote"
+  },
+  "TWSE:6962": {
+   "isin": "KYG4977T1004",
+   "currency": "TWD",
+   "price": 26.45,
+   "country": "Taiwan",
+   "size": "small",
+   "cap": 400930000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.228701,
+      0.100171,
+      0.007426,
+      0.302935,
+      0.03063
+     ],
+     "d": [
+      0.128,
+      0.064139,
+      0.002459,
+      0.163951,
+      0.031821
+     ],
+     "fixed": 0.57678464,
+     "dynamic": 0.58013271
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:255A": {
+   "isin": "JP3386930006",
+   "currency": "JPY",
+   "price": 3830,
+   "country": "Japan",
+   "size": "small",
+   "cap": 306700000,
+   "fy": "2026-03-31",
+   "model": {
+    "1": {
+     "p": [
+      0.227858,
+      0.092931,
+      0.008293,
+      0.339889,
+      0.033951
+     ],
+     "d": [
+      0.106519,
+      0.038379,
+      0.002509,
+      0.094654,
+      0.026375
+     ],
+     "fixed": 0.59365808,
+     "dynamic": 0.61034613
+    },
+    "3": {
+     "p": [
+      0.346883,
+      0.178839,
+      0.057006,
+      0.233984,
+      0.073745
+     ],
+     "d": [
+      0.040767,
+      0.007406,
+      0.004814,
+      0.007693,
+      0.045128
+     ],
+     "fixed": 0.62552959,
+     "dynamic": 0.64033063
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:KALPATARU": {
+   "isin": "INE227J01012",
+   "currency": "INR",
+   "price": 235.64,
+   "country": "India",
+   "size": "small",
+   "cap": 525350000,
+   "fy": "2026-03-31",
+   "model": {
+    "1": {
+     "p": [
+      0.225582,
+      0.129482,
+      0.009567,
+      0.344478,
+      0.0422
+     ],
+     "d": [
+      0.074681,
+      0.09923,
+      0.002227,
+      0.123193,
+      0.019579
+     ],
+     "fixed": 7.1e-7,
+     "dynamic": 6.9e-7
+    }
+   },
+   "basis": "quote"
+  },
+  "AMEX:GROY": {
+   "isin": "CA38071H1064",
+   "currency": "USD",
+   "price": 2.61,
+   "country": "Canada",
+   "size": "small",
+   "cap": 620290000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.221128,
+      0.104433,
+      0.011972,
+      0.343954,
+      0.050644
+     ],
+     "d": [
+      0.128595,
+      0.079652,
+      0.005901,
+      0.176971,
+      0.010435
+     ],
+     "fixed": 0.00127071,
+     "dynamic": 0.00124287
+    },
+    "3": {
+     "p": [
+      0.363272,
+      0.223882,
+      0.085466,
+      0.26421,
+      0.10259
+     ],
+     "d": [
+      0.128601,
+      0.17029,
+      0.081713,
+      0.035281,
+      0.003982
+     ],
+     "fixed": 0.01912425,
+     "dynamic": 0.01892613
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:499790": {
+   "isin": "KR7499790004",
+   "currency": "KRW",
+   "price": 28250,
+   "country": "South Korea",
+   "size": "small",
+   "cap": 431710000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.219629,
+      0.082229,
+      0.00676,
+      0.309587,
+      0.037824
+     ],
+     "d": [
+      0.121992,
+      0.031604,
+      0.003091,
+      0.156039,
+      0.013426
+     ],
+     "fixed": 0.1097799,
+     "dynamic": 0.12012384
+    }
+   },
+   "basis": "quote"
+  },
+  "ASX:KAR": {
+   "isin": "AU000000KAR6",
+   "currency": "AUD",
+   "price": 1.46,
+   "country": "Australia",
+   "size": "small",
+   "cap": 663530000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.216868,
+      0.087575,
+      0.006865,
+      0.316558,
+      0.031299
+     ],
+     "d": [
+      0.125545,
+      0.050858,
+      0.002111,
+      0.161321,
+      0.023671
+     ],
+     "fixed": 0.26664915,
+     "dynamic": 0.27978567
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:453340": {
+   "isin": "KR7453340002",
+   "currency": "KRW",
+   "price": 19960,
+   "country": "South Korea",
+   "size": "small",
+   "cap": 470250000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.216336,
+      0.083733,
+      0.006608,
+      0.316039,
+      0.028306
+     ],
+     "d": [
+      0.104955,
+      0.032698,
+      0.004059,
+      0.146264,
+      0.034797
+     ],
+     "fixed": 0.70763875,
+     "dynamic": 0.72133444
+    }
+   },
+   "basis": "quote"
+  },
+  "ASX:DVP": {
+   "isin": "AU0000179707",
+   "currency": "AUD",
+   "price": 2.46,
+   "country": "Australia",
+   "size": "small",
+   "cap": 522490000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.216255,
+      0.109978,
+      0.013362,
+      0.384432,
+      0.048863
+     ],
+     "d": [
+      0.060487,
+      0.061695,
+      0.00528,
+      0.050565,
+      0.00697
+     ],
+     "fixed": 0.00016759,
+     "dynamic": 0.00014527
+    },
+    "3": {
+     "p": [
+      0.355054,
+      0.192201,
+      0.058211,
+      0.268416,
+      0.094737
+     ],
+     "d": [
+      0.035136,
+      0.06409,
+      0.016643,
+      0.026296,
+      0.011646
+     ],
+     "fixed": 0.01042371,
+     "dynamic": 0.00967465
+    }
+   },
+   "basis": "quote"
+  },
+  "TASE:TRLT": {
+   "isin": "IL0011801730",
+   "currency": "ILA",
+   "price": 1292,
+   "country": "Israel",
+   "size": "small",
+   "cap": 310580000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.215643,
+      0.127072,
+      0.012194,
+      0.431813,
+      0.074454
+     ],
+     "d": [
+      0.074367,
+      0.098618,
+      0.001185,
+      0.013148,
+      0.02255
+     ],
+     "fixed": 6.8e-7,
+     "dynamic": 6.5e-7
+    }
+   },
+   "basis": "quote"
+  },
+  "ASX:BOE": {
+   "isin": "AU000000BOE4",
+   "currency": "AUD",
+   "price": 1.63,
+   "country": "Australia",
+   "size": "small",
+   "cap": 441460000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.213586,
+      0.109234,
+      0.013739,
+      0.414836,
+      0.072863
+     ],
+     "d": [
+      0.096733,
+      0.07661,
+      0.007017,
+      0.027025,
+      0.028125
+     ],
+     "fixed": 0.00016728,
+     "dynamic": 0.00015911
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:MNR": {
+   "isin": "US55445L1008",
+   "currency": "USD",
+   "price": 7.2185,
+   "country": "United States",
+   "size": "small",
+   "cap": 1232000000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.21325,
+      0.102511,
+      0.008199,
+      0.332906,
+      0.03567
+     ],
+     "d": [
+      0.131043,
+      0.085207,
+      0.00159,
+      0.169331,
+      0.014072
+     ],
+     "fixed": 0.23861196,
+     "dynamic": 0.24088805
+    }
+   },
+   "basis": "quote"
+  },
+  "LSE:ACG": {
+   "isin": "VGG0056A1030",
+   "currency": "GBX",
+   "price": 1620,
+   "country": "British Virgin Islands",
+   "size": "small",
+   "cap": 665270000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.212513,
+      0.12004,
+      0.011714,
+      0.441277,
+      0.072426
+     ],
+     "d": [
+      0.083155,
+      0.097051,
+      0.003007,
+      0.01535,
+      0.020741
+     ],
+     "fixed": 3e-8,
+     "dynamic": 3e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:115180": {
+   "isin": "KR7115180002",
+   "currency": "KRW",
+   "price": 17230,
+   "country": "South Korea",
+   "size": "small",
+   "cap": 579300000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.179537,
+      0.113807,
+      0.023012,
+      0.591663,
+      0.211356
+     ],
+     "d": [
+      0.025367,
+      0.083518,
+      0.02345,
+      0.238848,
+      0.273476
+     ],
+     "fixed": 2e-8,
+     "dynamic": 2e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "LSE:OPT": {
+   "isin": "GB00BRSCY602",
+   "currency": "GBX",
+   "price": 254,
+   "country": "United Kingdom",
+   "size": "small",
+   "cap": 353620000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.212273,
+      0.111373,
+      0.009531,
+      0.345692,
+      0.040637
+     ],
+     "d": [
+      0.077738,
+      0.071437,
+      0.001217,
+      0.106129,
+      0.021176
+     ],
+     "fixed": 0.00000357,
+     "dynamic": 0.00000356
+    }
+   },
+   "basis": "quote"
+  },
+  "TWSE:2258": {
+   "isin": "TW0002258001",
+   "currency": "TWD",
+   "price": 25.5,
+   "country": "Taiwan",
+   "size": "small",
+   "cap": 1378400000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.186676,
+      0.110108,
+      0.014641,
+      0.440063,
+      0.063587
+     ],
+     "d": [
+      0.051312,
+      0.088424,
+      0.010306,
+      0.019308,
+      0.000139
+     ],
+     "fixed": 2e-8,
+     "dynamic": 1e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2026": {
+   "isin": "KYG7171B1068",
+   "currency": "HKD",
+   "price": 22.34,
+   "country": "China",
+   "size": "small",
+   "cap": 1310000000,
+   "fy": "2025-12-31",
+   "model": {
+    "1": {
+     "p": [
+      0.206282,
+      0.107762,
+      0.018269,
+      0.41055,
+      0.07396
+     ],
+     "d": [
+      0.083216,
+      0.078944,
+      0.017131,
+      0.070752,
+      0.029505
+     ],
+     "fixed": 0.0303465,
+     "dynamic": 0.03211695
+    },
+    "3": {
+     "p": [
+      0.413571,
+      0.274758,
+      0.109114,
+      0.291677,
+      0.123787
+     ],
+     "d": [
+      0.200824,
+      0.246929,
+      0.117152,
+      0.018029,
+      0.019336
+     ],
+     "fixed": 0.12776303,
+     "dynamic": 0.13451525
+    }
+   },
+   "basis": "quote"
+  },
+  "TASE:SBEN": {
+   "isin": "IL0011882425",
+   "currency": "ILA",
+   "price": 407.1,
+   "country": "Israel",
+   "size": "small",
+   "cap": 1218000000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.187914,
+      0.106361,
+      0.012252,
+      0.478526,
+      0.10245
+     ],
+     "d": [
+      0.041137,
+      0.074265,
+      0.004618,
+      0.040496,
+      0.071883
+     ],
+     "fixed": 2e-8,
+     "dynamic": 2e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:490470": {
+   "isin": "KR7490470002",
+   "currency": "KRW",
+   "price": 15750,
+   "country": "South Korea",
+   "size": "small",
+   "cap": 411690000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.200001,
+      0.105679,
+      0.020285,
+      0.479179,
+      0.089802
+     ],
+     "d": [
+      0.066454,
+      0.068734,
+      0.018453,
+      0.010191,
+      0.033153
+     ],
+     "fixed": 0.00047475,
+     "dynamic": 0.0005249
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:NVRI": {
+   "isin": "US29390K1025",
+   "currency": "USD",
+   "price": 24.01,
+   "country": "United States",
+   "size": "small",
+   "cap": 680570000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.192078,
+      0.104139,
+      0.018236,
+      0.421798,
+      0.056383
+     ],
+     "d": [
+      0.018028,
+      0.052891,
+      0.014414,
+      0.00031,
+      0.000969
+     ],
+     "fixed": 2e-8,
+     "dynamic": 2e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:186A": {
+   "isin": "JP3119820003",
+   "currency": "JPY",
+   "price": 999,
+   "country": "Japan",
+   "size": "small",
+   "cap": 848790000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.165496,
+      0.101549,
+      0.0232,
+      0.613805,
+      0.219164
+     ],
+     "d": [
+      0.023071,
+      0.072078,
+      0.025855,
+      0.215373,
+      0.269661
+     ],
+     "fixed": 4e-8,
+     "dynamic": 4e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:456010": {
+   "isin": "KR7456010008",
+   "currency": "KRW",
+   "price": 29100,
+   "country": "South Korea",
+   "size": "small",
+   "cap": 355060000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.130392,
+      0.081969,
+      0.021987,
+      0.724208,
+      0.369548
+     ],
+     "d": [
+      0.061949,
+      0.076565,
+      0.029768,
+      0.088492,
+      0.386825
+     ],
+     "fixed": 0.00002263,
+     "dynamic": 0.00002396
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:9606": {
+   "isin": "KYG2929M1087",
+   "currency": "HKD",
+   "price": 87.85,
+   "country": "China",
+   "size": "small",
+   "cap": 1076800000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.144939,
+      0.075012,
+      0.01918,
+      0.557122,
+      0.121574
+     ],
+     "d": [
+      0.049554,
+      0.007398,
+      0.016617,
+      0.219189,
+      0.113904
+     ],
+     "fixed": 0.00413546,
+     "dynamic": 0.00403115
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:XTND": {
+   "isin": "US98387C1009",
+   "currency": "USD",
+   "price": 2.995,
+   "country": "United States",
+   "size": "small",
+   "cap": 758020000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.101403,
+      0.066435,
+      0.018345,
+      0.768507,
+      0.444351
+     ],
+     "d": [
+      0.091399,
+      0.08659,
+      0.029069,
+      0.006213,
+      0.307371
+     ],
+     "fixed": 0.00001744,
+     "dynamic": 0.00001618
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:9971": {
+   "isin": "CNE100007RN7",
+   "currency": "HKD",
+   "price": 14,
+   "country": "China",
+   "size": "small",
+   "cap": 529400000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.136547,
+      0.060506,
+      0.018181,
+      0.503894,
+      0.073765
+     ],
+     "d": [
+      0.077858,
+      0.028702,
+      0.014447,
+      0.12843,
+      0.015915
+     ],
+     "fixed": 2e-8,
+     "dynamic": 1e-8
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:CV": {
+   "isin": "US1409351079",
+   "currency": "USD",
+   "price": 6.35,
+   "country": "United States",
+   "size": "small",
+   "cap": 333990000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.196279,
+      0.10278,
+      0.017883,
+      0.48629,
+      0.105589
+     ],
+     "d": [
+      0.03609,
+      0.049931,
+      0.011517,
+      0.119699,
+      0.075612
+     ],
+     "fixed": 0.000009,
+     "dynamic": 0.00000873
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:RYTM": {
+   "isin": "US76243J1051",
+   "currency": "USD",
+   "price": 127.94,
+   "country": "United States",
+   "size": "mid",
+   "cap": 8862100000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.12513,
+      0.058584,
+      0.017224,
+      0.511679,
+      0.130519
+     ],
+     "d": [
+      0.084051,
+      0.057501,
+      0.022976,
+      0.073005,
+      0.108418
+     ],
+     "fixed": 0.00001931,
+     "dynamic": 0.00004318
+    },
+    "5": {
+     "p": [
+      0.222192,
+      0.144835,
+      0.108075,
+      0.517425,
+      0.339564
+     ],
+     "d": [
+      0.054458,
+      0.126529,
+      0.168049,
+      0.123349,
+      0.269915
+     ],
+     "fixed": 0.02362192,
+     "dynamic": 0.02835312
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:451800": {
+   "isin": "KR7451800007",
+   "currency": "KRW",
+   "price": 4290,
+   "country": "South Korea",
+   "size": "small",
+   "cap": 566070000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.194391,
+      0.099425,
+      0.006289,
+      0.280379,
+      0.029134
+     ],
+     "d": [
+      0.092774,
+      0.080354,
+      0.002944,
+      0.218244,
+      0.025388
+     ],
+     "fixed": 0.10200758,
+     "dynamic": 0.10519663
+    }
+   },
+   "basis": "quote"
+  },
+  "OMXSTO:EMIL_B": {
+   "isin": "SE0016785786",
+   "currency": "SEK",
+   "price": 49.8,
+   "country": "Sweden",
+   "size": "small",
+   "cap": 593400000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.184755,
+      0.091533,
+      0.006236,
+      0.296162,
+      0.029623
+     ],
+     "d": [
+      0.068311,
+      0.062168,
+      0.00288,
+      0.205242,
+      0.023992
+     ],
+     "fixed": 0.0153798,
+     "dynamic": 0.01541964
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:395400": {
+   "isin": "KR7395400005",
+   "currency": "KRW",
+   "price": 5340,
+   "country": "South Korea",
+   "size": "small",
+   "cap": 1194700000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.173395,
+      0.084475,
+      0.005758,
+      0.286144,
+      0.03184
+     ],
+     "d": [
+      0.0704,
+      0.060831,
+      0.002387,
+      0.21397,
+      0.019904
+     ],
+     "fixed": 0.05248074,
+     "dynamic": 0.05423032
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:167A": {
+   "isin": "JP3975410006",
+   "currency": "JPY",
+   "price": 3075,
+   "country": "Japan",
+   "size": "small",
+   "cap": 686840000,
+   "fy": "2026-03-31",
+   "model": {
+    "1": {
+     "p": [
+      0.21097,
+      0.085537,
+      0.008172,
+      0.327981,
+      0.030752
+     ],
+     "d": [
+      0.063815,
+      0.025136,
+      0.002359,
+      0.156694,
+      0.033482
+     ],
+     "fixed": 0.2890176,
+     "dynamic": 0.29289336
+    }
+   },
+   "basis": "quote"
+  },
+  "IDX:CNMA": {
+   "isin": "ID1000193709",
+   "currency": "IDR",
+   "price": 68,
+   "country": "Indonesia",
+   "size": "small",
+   "cap": 306040000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.183573,
+      0.079605,
+      0.00557,
+      0.30166,
+      0.02673
+     ],
+     "d": [
+      0.055169,
+      0.028933,
+      0.005513,
+      0.164427,
+      0.035018
+     ],
+     "fixed": 0.67256918,
+     "dynamic": 0.68910673
+    }
+   },
+   "basis": "quote"
+  },
+  "SET:BAREIT": {
+   "isin": "THA996010007",
+   "currency": "THB",
+   "price": 11.25,
+   "country": "Thailand",
+   "size": "small",
+   "cap": 344230000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.164669,
+      0.072592,
+      0.005707,
+      0.278776,
+      0.029284
+     ],
+     "d": [
+      0.032762,
+      0.023368,
+      0.005417,
+      0.226966,
+      0.039566
+     ],
+     "fixed": 0.03791471,
+     "dynamic": 0.04019914
+    }
+   },
+   "basis": "quote"
+  },
+  "LSE:YU.": {
+   "isin": "GB00BYQDPD80",
+   "currency": "GBX",
+   "price": 1755,
+   "country": "United Kingdom",
+   "size": "small",
+   "cap": 389340000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.059567,
+      0.016128,
+      0.002105,
+      0.415495,
+      0.018458
+     ],
+     "d": [
+      0.013509,
+      0.001819,
+      0.001659,
+      0.164306,
+      0.016653
+     ],
+     "fixed": 0.89890965,
+     "dynamic": 0.9089321
+    },
+    "3": {
+     "p": [
+      0.147995,
+      0.042205,
+      0.011104,
+      0.375393,
+      0.055461
+     ],
+     "d": [
+      0.063015,
+      0.004678,
+      0.002386,
+      0.169322,
+      0.055152
+     ],
+     "fixed": 0.87892635,
+     "dynamic": 0.89252664
+    },
+    "5": {
+     "p": [
+      0.215569,
+      0.059548,
+      0.010181,
+      0.354495,
+      0.066872
+     ],
+     "d": [
+      0.085952,
+      0.001206,
+      0.008181,
+      0.114927,
+      0.064424
+     ],
+     "fixed": 0.83460007,
+     "dynamic": 0.85262807
+    }
+   },
+   "basis": "quote"
+  },
+  "GPW:RBW": {
+   "isin": "PLRNBWT00031",
+   "currency": "PLN",
+   "price": 126.8,
+   "country": "Poland",
+   "size": "small",
+   "cap": 442030000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.064091,
+      0.017487,
+      0.002109,
+      0.438375,
+      0.020826
+     ],
+     "d": [
+      0.022969,
+      0.004739,
+      0.001386,
+      0.115439,
+      0.012358
+     ],
+     "fixed": 0.89274313,
+     "dynamic": 0.90301185
+    },
+    "3": {
+     "p": [
+      0.135723,
+      0.042422,
+      0.010646,
+      0.424538,
+      0.064212
+     ],
+     "d": [
+      0.044603,
+      0.009314,
+      0.003193,
+      0.08361,
+      0.045991
+     ],
+     "fixed": 0.87141007,
+     "dynamic": 0.88521882
+    },
+    "5": {
+     "p": [
+      0.19328,
+      0.059081,
+      0.012369,
+      0.402181,
+      0.078081
+     ],
+     "d": [
+      0.041699,
+      0.000235,
+      0.003518,
+      0.021922,
+      0.041131
+     ],
+     "fixed": 0.82392442,
+     "dynamic": 0.84189107
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:9911": {
+   "isin": "KYG6464H1011",
+   "currency": "HKD",
+   "price": 7.62,
+   "country": "China",
+   "size": "small",
+   "cap": 1386300000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.048833,
+      0.010821,
+      0.001652,
+      0.444792,
+      0.022494
+     ],
+     "d": [
+      0.002512,
+      0.005287,
+      0.001456,
+      0.121409,
+      0.018455
+     ],
+     "fixed": 0.89029455,
+     "dynamic": 0.90968805
+    },
+    "3": {
+     "p": [
+      0.125565,
+      0.037686,
+      0.010378,
+      0.415094,
+      0.067219
+     ],
+     "d": [
+      0.036362,
+      0.005952,
+      0.005655,
+      0.136588,
+      0.057247
+     ],
+     "fixed": 0.88094472,
+     "dynamic": 0.90543169
+    },
+    "5": {
+     "p": [
+      0.229593,
+      0.066875,
+      0.011821,
+      0.377709,
+      0.09025
+     ],
+     "d": [
+      0.115931,
+      0.013204,
+      0.007324,
+      0.124273,
+      0.059924
+     ],
+     "fixed": 0.84961135,
+     "dynamic": 0.8824727
+    }
+   },
+   "basis": "quote"
+  },
+  "LSE:POLR": {
+   "isin": "GB00B1GCLT25",
+   "currency": "GBX",
+   "price": 705,
+   "country": "United Kingdom",
+   "size": "small",
+   "cap": 855810000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.046195,
+      0.00976,
+      0.00163,
+      0.421524,
+      0.018117
+     ],
+     "d": [
+      0.008602,
+      0.009427,
+      0.001935,
+      0.123004,
+      0.018017
+     ],
+     "fixed": 0.88621636,
+     "dynamic": 0.89961539
+    }
+   },
+   "basis": "quote"
+  },
+  "IDX:MAPI": {
+   "isin": "ID1000099807",
+   "currency": "IDR",
+   "price": 920,
+   "country": "Indonesia",
+   "size": "small",
+   "cap": 799360000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.078739,
+      0.023822,
+      0.002109,
+      0.365218,
+      0.014997
+     ],
+     "d": [
+      0.053994,
+      0.017141,
+      0.000869,
+      0.23711,
+      0.016338
+     ],
+     "fixed": 0.88604879,
+     "dynamic": 0.9021273
+    },
+    "3": {
+     "p": [
+      0.12375,
+      0.028418,
+      0.006184,
+      0.347015,
+      0.049483
+     ],
+     "d": [
+      0.029701,
+      0.010265,
+      0.002452,
+      0.215966,
+      0.059488
+     ],
+     "fixed": 0.88793728,
+     "dynamic": 0.9056918
+    },
+    "5": {
+     "p": [
+      0.243656,
+      0.063252,
+      0.009017,
+      0.290106,
+      0.062492
+     ],
+     "d": [
+      0.140688,
+      0.006924,
+      0.010114,
+      0.238324,
+      0.074254
+     ],
+     "fixed": 0.84951555,
+     "dynamic": 0.8736489
+    }
+   },
+   "basis": "quote"
+  },
+  "LSE:JET2": {
+   "isin": "GB00B1722W11",
+   "currency": "GBX",
+   "price": 1363,
+   "country": "United Kingdom",
+   "size": "mid",
+   "cap": 3052100000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.067483,
+      0.014653,
+      0.002116,
+      0.433258,
+      0.02097
+     ],
+     "d": [
+      0.038657,
+      0.003508,
+      0.000716,
+      0.094431,
+      0.011752
+     ],
+     "fixed": 0.88525861,
+     "dynamic": 0.89200617
+    },
+    "3": {
+     "p": [
+      0.150066,
+      0.062179,
+      0.014493,
+      0.478343,
+      0.077887
+     ],
+     "d": [
+      0.087338,
+      0.058371,
+      0.015252,
+      0.00423,
+      0.04514
+     ],
+     "fixed": 0.85945777,
+     "dynamic": 0.86773371
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:045100": {
+   "isin": "KR7045100005",
+   "currency": "KRW",
+   "price": 25150,
+   "country": "South Korea",
+   "size": "small",
+   "cap": 305890000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.107453,
+      0.029254,
+      0.002871,
+      0.383439,
+      0.014055
+     ],
+     "d": [
+      0.101243,
+      0.024498,
+      0.000125,
+      0.137869,
+      0.013316
+     ],
+     "fixed": 0.88371809,
+     "dynamic": 0.89073687
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:MNTN": {
+   "isin": "US55318A1088",
+   "currency": "USD",
+   "price": 6.19,
+   "country": "United States",
+   "size": "small",
+   "cap": 472930000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.083419,
+      0.017007,
+      0.00245,
+      0.445471,
+      0.020294
+     ],
+     "d": [
+      0.060105,
+      0.00296,
+      0.0012,
+      0.058274,
+      0.006652
+     ],
+     "fixed": 0.88305574,
+     "dynamic": 0.89605391
+    }
+   },
+   "basis": "quote"
+  },
+  "IDX:SCMA": {
+   "isin": "ID1000125305",
+   "currency": "IDR",
+   "price": 123,
+   "country": "Indonesia",
+   "size": "small",
+   "cap": 361280000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.079129,
+      0.021504,
+      0.002278,
+      0.36788,
+      0.013058
+     ],
+     "d": [
+      0.051897,
+      0.011922,
+      0.000773,
+      0.176022,
+      0.014605
+     ],
+     "fixed": 0.88045051,
+     "dynamic": 0.88729656
+    }
+   },
+   "basis": "quote"
+  },
+  "XETR:1INN": {
+   "isin": "DE000A40QVM8",
+   "currency": "EUR",
+   "price": 38.35,
+   "country": "Germany",
+   "size": "small",
+   "cap": 409200000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.119906,
+      0.038189,
+      0.004269,
+      0.355246,
+      0.032205
+     ],
+     "d": [
+      0.036209,
+      0.032744,
+      0.006368,
+      0.078038,
+      0.03104
+     ],
+     "fixed": 0.87679477,
+     "dynamic": 0.89842166
+    },
+    "3": {
+     "p": [
+      0.262035,
+      0.104243,
+      0.037971,
+      0.203949,
+      0.0571
+     ],
+     "d": [
+      0.070658,
+      0.06613,
+      0.009164,
+      0.112909,
+      0.06356
+     ],
+     "fixed": 0.86586294,
+     "dynamic": 0.88471799
+    },
+    "5": {
+     "p": [
+      0.330557,
+      0.077532,
+      0.008446,
+      0.244187,
+      0.060839
+     ],
+     "d": [
+      0.195995,
+      0.007423,
+      0.012884,
+      0.172809,
+      0.063786
+     ],
+     "fixed": 0.82592957,
+     "dynamic": 0.84871461
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:EVER": {
+   "isin": "US30041R1086",
+   "currency": "USD",
+   "price": 27.73,
+   "country": "United States",
+   "size": "small",
+   "cap": 998190000,
+   "fy": null,
+   "model": {
+    "1": {
+     "p": [
+      0.055714,
+      0.010652,
+      0.001898,
+      0.499793,
+      0.02623
+     ],
+     "d": [
+      0.000823,
+      0.010807,
+      0.00228,
+      0.033369,
+      0.018674
+     ],
+     "fixed": 0.87482361,
+     "dynamic": 0.89153075
+    },
+    "3": {
+     "p": [
+      0.118276,
+      0.030237,
+      0.007792,
+      0.461166,
+      0.082928
+     ],
+     "d": [
+      0.013193,
+      0.00888,
+      0.001127,
+      0.073222,
+      0.058363
+     ],
+     "fixed": 0.87827911,
+     "dynamic": 0.89588997
+    },
+    "5": {
+     "p": [
+      0.237103,
+      0.075208,
+      0.011742,
+      0.436376,
+      0.121267
+     ],
+     "d": [
+      0.115756,
+      0.016623,
+      0.009273,
+      0.034443,
+      0.02418
+     ],
+     "fixed": 0.84884602,
+     "dynamic": 0.87049714
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:6366": {
+   "isin": "JP3528600004",
+   "currency": "JPY",
+   "price": 654,
+   "country": "Japan",
+   "size": "small",
+   "cap": 1027900000,
+   "fy": "2026-03-31",
+   "model": {
+    "1": {
+     "p": [
+      0.047906,
+      0.009856,
+      0.001647,
+      0.358872,
+      0.015294
+     ],
+     "d": [
+      0.008139,
+      0.010129,
+      0.001949,
+      0.260698,
+      0.019749
+     ],
+     "fixed": 0.87212622,
+     "dynamic": 0.88077883
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:9726": {
+   "isin": "JP3260400001",
+   "currency": "JPY",
+   "price": 1933,
+   "country": "Japan",
+   "size": "small",
+   "cap": 327370000,
+   "fy": "2026-03-31",
+   "model": {
+    "1": {
+     "p": [
+      0.071051,
+      0.017116,
+      0.002258,
+      0.392292,
+      0.014373
+     ],
+     "d": [
+      0.036215,
+      0.003009,
+      0.001146,
+      0.186213,
+      0.01748
+     ],
+     "fixed": 0.87150956,
+     "dynamic": 0.88271922
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:RNA": {
+   "isin": "US04965N1046",
+   "currency": "USD",
+   "price": 6.69,
+   "country": "United States",
+   "size": "micro",
+   "cap": 145180000,
+   "fy": "2025-12-31",
+   "model": {
+    "3": {
+     "p": [
+      0.498183,
+      0.353828,
+      0.145594,
+      0.203504,
+      0.092099
+     ],
+     "d": [
+      0.127044,
+      0.22767,
+      0.11234,
+      0.07069,
+      0.051231
+     ],
+     "fixed": 0.31929727,
+     "dynamic": 0.30129332
+    },
+    "5": {
+     "p": [
+      0.276164,
+      0.15659,
+      0.013632,
+      0.312077,
+      0.068123
+     ],
+     "d": [
+      0.03327,
+      0.088796,
+      0.020976,
+      0.014097,
+      0.051274
+     ],
+     "fixed": 0.36756427,
+     "dynamic": 0.35722351
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2635": {
+   "isin": "CNE100007C42",
+   "currency": "HKD",
+   "price": 2.88,
+   "country": "China",
+   "size": "micro",
+   "cap": 152210000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.47576,
+      0.314727,
+      0.143934,
+      0.195945,
+      0.067072
+     ],
+     "d": [
+      0.129499,
+      0.181082,
+      0.121668,
+      0.060592,
+      0.065899
+     ],
+     "fixed": 0.53629131,
+     "dynamic": 0.58497268
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:FISCHER": {
+   "isin": "INE771F01041",
+   "currency": "INR",
+   "price": 19.89,
+   "country": "India",
+   "size": "micro",
+   "cap": 146370000,
+   "fy": "2026-03-31",
+   "model": {
+    "3": {
+     "p": [
+      0.464068,
+      0.291759,
+      0.128342,
+      0.256517,
+      0.102949
+     ],
+     "d": [
+      0.106196,
+      0.139824,
+      0.095962,
+      0.020935,
+      0.023789
+     ],
+     "fixed": 0.08497621,
+     "dynamic": 0.08779045
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2552": {
+   "isin": "KYG4644K1022",
+   "currency": "HKD",
+   "price": 1.585,
+   "country": "China",
+   "size": "micro",
+   "cap": 202520000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.463253,
+      0.254009,
+      0.107858,
+      0.186591,
+      0.066162
+     ],
+     "d": [
+      0.161348,
+      0.118254,
+      0.084293,
+      0.109837,
+      0.074122
+     ],
+     "fixed": 0.18610237,
+     "dynamic": 0.23620228
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:KROS": {
+   "isin": "US4923271013",
+   "currency": "USD",
+   "price": 11.06,
+   "country": "United States",
+   "size": "micro",
+   "cap": 219600000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.452784,
+      0.299496,
+      0.128026,
+      0.245015,
+      0.105556
+     ],
+     "d": [
+      0.053088,
+      0.136708,
+      0.086652,
+      0.002682,
+      0.02677
+     ],
+     "fixed": 0.14391802,
+     "dynamic": 0.14608102
+    },
+    "5": {
+     "p": [
+      0.258082,
+      0.138124,
+      0.022703,
+      0.365317,
+      0.125197
+     ],
+     "d": [
+      0.027427,
+      0.069309,
+      0.000079,
+      0.083878,
+      0.043054
+     ],
+     "fixed": 0.18382732,
+     "dynamic": 0.18609703
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:475560": {
+   "isin": "KR7475560009",
+   "currency": "KRW",
+   "price": 13510,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 153540000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.452082,
+      0.283683,
+      0.06692,
+      0.179195,
+      0.06296
+     ],
+     "d": [
+      0.093939,
+      0.141665,
+      0.014147,
+      0.099819,
+      0.08077
+     ],
+     "fixed": 0.07321477,
+     "dynamic": 0.1737701
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:VIKRAN": {
+   "isin": "INE01R501028",
+   "currency": "INR",
+   "price": 46.66,
+   "country": "India",
+   "size": "micro",
+   "cap": 133840000,
+   "fy": "2026-03-31",
+   "model": {
+    "3": {
+     "p": [
+      0.434857,
+      0.290416,
+      0.060194,
+      0.206291,
+      0.075608
+     ],
+     "d": [
+      0.03748,
+      0.139718,
+      0.033724,
+      0.022809,
+      0.054186
+     ],
+     "fixed": 0.1563771,
+     "dynamic": 0.15498987
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:446540": {
+   "isin": "KR7446540007",
+   "currency": "KRW",
+   "price": 4715,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 107380000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.430281,
+      0.258017,
+      0.101445,
+      0.252514,
+      0.092715
+     ],
+     "d": [
+      0.048132,
+      0.085559,
+      0.051801,
+      0.051454,
+      0.018624
+     ],
+     "fixed": 0.14023961,
+     "dynamic": 0.13699877
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:350A": {
+   "isin": "JP3549120008",
+   "currency": "JPY",
+   "price": 525,
+   "country": "Japan",
+   "size": "micro",
+   "cap": 133010000,
+   "fy": "2026-07-31",
+   "model": {
+    "3": {
+     "p": [
+      0.418589,
+      0.260209,
+      0.073731,
+      0.218577,
+      0.076515
+     ],
+     "d": [
+      0.024243,
+      0.085868,
+      0.008963,
+      0.020857,
+      0.05854
+     ],
+     "fixed": 0.14031391,
+     "dynamic": 0.14574072
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:125020": {
+   "isin": "KR7125020008",
+   "currency": "KRW",
+   "price": 3675,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 103190000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.406072,
+      0.228238,
+      0.073619,
+      0.225634,
+      0.072502
+     ],
+     "d": [
+      0.015111,
+      0.040972,
+      0.00583,
+      0.001878,
+      0.051517
+     ],
+     "fixed": 0.18173864,
+     "dynamic": 0.18122347
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:441270": {
+   "isin": "KR7441270006",
+   "currency": "KRW",
+   "price": 5400,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 190560000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.402608,
+      0.237254,
+      0.064558,
+      0.23415,
+      0.08718
+     ],
+     "d": [
+      0.001484,
+      0.056356,
+      0.014021,
+      0.003214,
+      0.038025
+     ],
+     "fixed": 0.00586211,
+     "dynamic": 0.00491755
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:247A": {
+   "isin": "JP3160060004",
+   "currency": "JPY",
+   "price": 375,
+   "country": "Japan",
+   "size": "micro",
+   "cap": 142580000,
+   "fy": "2026-03-31",
+   "model": {
+    "3": {
+     "p": [
+      0.401707,
+      0.210621,
+      0.065881,
+      0.242923,
+      0.086944
+     ],
+     "d": [
+      0.043464,
+      0.023529,
+      0.004717,
+      0.046685,
+      0.052123
+     ],
+     "fixed": 0.13796338,
+     "dynamic": 0.15783912
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:301590": {
+   "isin": "CNE100006YK1",
+   "currency": "CNY",
+   "price": 44.59,
+   "country": "China",
+   "size": "small",
+   "cap": 394250000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.387677,
+      0.248251,
+      0.056407,
+      0.286858,
+      0.103732
+     ],
+     "d": [
+      0.047389,
+      0.127728,
+      0.009499,
+      0.017766,
+      0.031202
+     ],
+     "fixed": 0.09314708,
+     "dynamic": 0.09240981
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:ARVN": {
+   "isin": "US04335A1051",
+   "currency": "USD",
+   "price": 6.05,
+   "country": "United States",
+   "size": "small",
+   "cap": 412560000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.303072,
+      0.231962,
+      0.093961,
+      0.389173,
+      0.073439
+     ],
+     "d": [
+      0.39993,
+      0.3965,
+      0.171096,
+      0.217497,
+      0.054044
+     ],
+     "fixed": 0.28114842,
+     "dynamic": 0.28333721
+    }
+   },
+   "basis": "quote"
+  },
+  "SSE:688613": {
+   "isin": "CNE1000051W7",
+   "currency": "CNY",
+   "price": 5.61,
+   "country": "China",
+   "size": "micro",
+   "cap": 114730000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.261132,
+      0.191863,
+      0.092332,
+      0.42985,
+      0.07973
+     ],
+     "d": [
+      0.315834,
+      0.312926,
+      0.167781,
+      0.105125,
+      0.01822
+     ],
+     "fixed": 0.46123406,
+     "dynamic": 0.48020419
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:KURA": {
+   "isin": "US50127T1097",
+   "currency": "USD",
+   "price": 6.87,
+   "country": "United States",
+   "size": "small",
+   "cap": 645950000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.370058,
+      0.210777,
+      0.09184,
+      0.338354,
+      0.129593
+     ],
+     "d": [
+      0.125495,
+      0.12371,
+      0.08577,
+      0.018287,
+      0.017636
+     ],
+     "fixed": 0.06710108,
+     "dynamic": 0.06703788
+    },
+    "5": {
+     "p": [
+      0.242951,
+      0.15505,
+      0.084923,
+      0.418078,
+      0.145268
+     ],
+     "d": [
+      0.091741,
+      0.155566,
+      0.137526,
+      0.0239,
+      0.026045
+     ],
+     "fixed": 0.09437092,
+     "dynamic": 0.09532174
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:3880": {
+   "isin": "CNE100006S86",
+   "currency": "HKD",
+   "price": 16.35,
+   "country": "China",
+   "size": "micro",
+   "cap": 296620000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.390572,
+      0.207978,
+      0.089276,
+      0.182512,
+      0.061891
+     ],
+     "d": [
+      0.012079,
+      0.009439,
+      0.031285,
+      0.107148,
+      0.078224
+     ],
+     "fixed": 0.41063911,
+     "dynamic": 0.43038225
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2171": {
+   "isin": "KYG1996C1006",
+   "currency": "HKD",
+   "price": 8.315,
+   "country": "China",
+   "size": "small",
+   "cap": 673470000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.329232,
+      0.183317,
+      0.084177,
+      0.366381,
+      0.172543
+     ],
+     "d": [
+      0.014094,
+      0.051466,
+      0.06177,
+      0.132348,
+      0.097941
+     ],
+     "fixed": 0.02364623,
+     "dynamic": 0.02762555
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:061090": {
+   "isin": "KR7061090007",
+   "currency": "KRW",
+   "price": 29050,
+   "country": "South Korea",
+   "size": "micro",
+   "cap": 122610000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.38067,
+      0.213652,
+      0.057911,
+      0.194767,
+      0.058888
+     ],
+     "d": [
+      0.028339,
+      0.053342,
+      0.012234,
+      0.061361,
+      0.066511
+     ],
+     "fixed": 0.50193841,
+     "dynamic": 0.50538336
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:261A": {
+   "isin": "JP3678050000",
+   "currency": "JPY",
+   "price": 1762,
+   "country": "Japan",
+   "size": "micro",
+   "cap": 131100000,
+   "fy": "2025-12-31",
+   "model": {
+    "3": {
+     "p": [
+      0.385036,
+      0.194631,
+      0.079036,
+      0.19532,
+      0.059838
+     ],
+     "d": [
+      0.021198,
+      0.004976,
+      0.024476,
+      0.049341,
+      0.066797
+     ],
+     "fixed": 0.51644658,
+     "dynamic": 0.52336558
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:7685": {
+   "isin": "JP3778270003",
+   "currency": "JPY",
+   "price": 2010,
+   "country": "Japan",
+   "size": "small",
+   "cap": 751230000,
+   "fy": "2025-12-31",
+   "model": {
+    "3": {
+     "p": [
+      0.145013,
+      0.047597,
+      0.013211,
+      0.43544,
+      0.074307
+     ],
+     "d": [
+      0.070313,
+      0.021949,
+      0.009896,
+      0.102216,
+      0.053494
+     ],
+     "fixed": 0.88402808,
+     "dynamic": 0.90806236
+    },
+    "5": {
+     "p": [
+      0.192481,
+      0.060434,
+      0.013319,
+      0.402102,
+      0.092582
+     ],
+     "d": [
+      0.048702,
+      0.003655,
+      0.001021,
+      0.071318,
+      0.04976
+     ],
+     "fixed": 0.8532679,
+     "dynamic": 0.88576868
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:3491": {
+   "isin": "JP3386670008",
+   "currency": "JPY",
+   "price": 1238,
+   "country": "Japan",
+   "size": "small",
+   "cap": 315510000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.145435,
+      0.048519,
+      0.011323,
+      0.433465,
+      0.059434
+     ],
+     "d": [
+      0.059348,
+      0.022125,
+      0.004958,
+      0.035148,
+      0.041894
+     ],
+     "fixed": 0.88061482,
+     "dynamic": 0.89408981
+    },
+    "5": {
+     "p": [
+      0.166066,
+      0.060601,
+      0.014801,
+      0.426691,
+      0.077804
+     ],
+     "d": [
+      0.005687,
+      0.005077,
+      0.000533,
+      0.006926,
+      0.044168
+     ],
+     "fixed": 0.84650161,
+     "dynamic": 0.86340205
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:BWMX": {
+   "isin": "MX00BW020002",
+   "currency": "USD",
+   "price": 13.86,
+   "country": "Mexico",
+   "size": "small",
+   "cap": 546470000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.135243,
+      0.024458,
+      0.005937,
+      0.334701,
+      0.051773
+     ],
+     "d": [
+      0.054398,
+      0.016669,
+      0.003021,
+      0.246899,
+      0.064537
+     ],
+     "fixed": 0.87619527,
+     "dynamic": 0.89341855
+    },
+    "5": {
+     "p": [
+      0.25482,
+      0.050317,
+      0.007889,
+      0.288569,
+      0.060375
+     ],
+     "d": [
+      0.160667,
+      0.017302,
+      0.010604,
+      0.241968,
+      0.07614
+     ],
+     "fixed": 0.83542259,
+     "dynamic": 0.85692442
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:3932": {
+   "isin": "JP3107000006",
+   "currency": "JPY",
+   "price": 1523,
+   "country": "Japan",
+   "size": "small",
+   "cap": 398560000,
+   "fy": "2026-03-31",
+   "model": {
+    "3": {
+     "p": [
+      0.163609,
+      0.051264,
+      0.013383,
+      0.43091,
+      0.073444
+     ],
+     "d": [
+      0.098482,
+      0.032181,
+      0.010879,
+      0.01128,
+      0.014579
+     ],
+     "fixed": 0.86810594,
+     "dynamic": 0.90328953
+    },
+    "5": {
+     "p": [
+      0.190538,
+      0.071078,
+      0.012886,
+      0.410407,
+      0.095786
+     ],
+     "d": [
+      0.02012,
+      0.01441,
+      0.003553,
+      0.006705,
+      0.028158
+     ],
+     "fixed": 0.85039792,
+     "dynamic": 0.89284804
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:KLIC": {
+   "isin": "US5012421013",
+   "currency": "USD",
+   "price": 56.43,
+   "country": "United States",
+   "size": "mid",
+   "cap": 2972500000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.146497,
+      0.041121,
+      0.010859,
+      0.418713,
+      0.072924
+     ],
+     "d": [
+      0.071615,
+      0.019425,
+      0.007047,
+      0.090459,
+      0.046375
+     ],
+     "fixed": 0.8482126,
+     "dynamic": 0.89265839
+    },
+    "5": {
+     "p": [
+      0.215271,
+      0.072856,
+      0.014657,
+      0.364452,
+      0.085485
+     ],
+     "d": [
+      0.059059,
+      0.019393,
+      0.000108,
+      0.090733,
+      0.044136
+     ],
+     "fixed": 0.84417994,
+     "dynamic": 0.89005405
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2675": {
+   "isin": "CNE1000062R4",
+   "currency": "HKD",
+   "price": 22.58,
+   "country": "China",
+   "size": "small",
+   "cap": 1244800000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.37954,
+      0.186674,
+      0.08024,
+      0.24287,
+      0.085646
+     ],
+     "d": [
+      0.140936,
+      0.074947,
+      0.060719,
+      0.120267,
+      0.061192
+     ],
+     "fixed": 0.05121753,
+     "dynamic": 0.07153379
+    }
+   },
+   "basis": "quote"
+  },
+  "TSXV:ITR": {
+   "isin": "CA45826T5098",
+   "currency": "CAD",
+   "price": 2.24,
+   "country": "Canada",
+   "size": "small",
+   "cap": 316730000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.368881,
+      0.190679,
+      0.067326,
+      0.203437,
+      0.06462
+     ],
+     "d": [
+      0.005155,
+      0.00283,
+      0.006034,
+      0.055642,
+      0.06171
+     ],
+     "fixed": 0.35248873,
+     "dynamic": 0.35255798
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2105": {
+   "isin": "KYG5340S1093",
+   "currency": "HKD",
+   "price": 5.86,
+   "country": "China",
+   "size": "small",
+   "cap": 352580000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.361549,
+      0.193299,
+      0.056777,
+      0.239875,
+      0.089711
+     ],
+     "d": [
+      0.033362,
+      0.001651,
+      0.021872,
+      0.026227,
+      0.045801
+     ],
+     "fixed": 0.18459266,
+     "dynamic": 0.16945542
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:KLAR": {
+   "isin": "GB00BMHVL512",
+   "currency": "USD",
+   "price": 14.71,
+   "country": "United Kingdom",
+   "size": "mid",
+   "cap": 5743300000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.360958,
+      0.20897,
+      0.06157,
+      0.279601,
+      0.083895
+     ],
+     "d": [
+      0.244372,
+      0.214851,
+      0.05932,
+      0.14186,
+      0.068391
+     ],
+     "fixed": 0.12609312,
+     "dynamic": 0.14143567
+    },
+    "5": {
+     "p": [
+      0.241311,
+      0.129891,
+      0.050605,
+      0.340456,
+      0.107971
+     ],
+     "d": [
+      0.038527,
+      0.084189,
+      0.05783,
+      0.053388,
+      0.030533
+     ],
+     "fixed": 0.18934695,
+     "dynamic": 0.2054037
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:301636": {
+   "isin": "CNE100006YN5",
+   "currency": "CNY",
+   "price": 31.26,
+   "country": "China",
+   "size": "small",
+   "cap": 301840000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.357812,
+      0.216942,
+      0.050949,
+      0.312615,
+      0.113726
+     ],
+     "d": [
+      0.028744,
+      0.059418,
+      0.019144,
+      0.075493,
+      0.014845
+     ],
+     "fixed": 0.03403766,
+     "dynamic": 0.03170541
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:383310": {
+   "isin": "KR7383310000",
+   "currency": "KRW",
+   "price": 20000,
+   "country": "South Korea",
+   "size": "small",
+   "cap": 317790000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.355641,
+      0.191349,
+      0.066327,
+      0.237297,
+      0.079762
+     ],
+     "d": [
+      0.04703,
+      0.003491,
+      0.003405,
+      0.00512,
+      0.043077
+     ],
+     "fixed": 0.25523628,
+     "dynamic": 0.26683481
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:301609": {
+   "isin": "CNE100007317",
+   "currency": "CNY",
+   "price": 23.24,
+   "country": "China",
+   "size": "small",
+   "cap": 347160000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.354247,
+      0.204155,
+      0.082018,
+      0.287437,
+      0.094196
+     ],
+     "d": [
+      0.037286,
+      0.077399,
+      0.055,
+      0.000519,
+      0.043093
+     ],
+     "fixed": 0.26643025,
+     "dynamic": 0.26974414
+    }
+   },
+   "basis": "quote"
+  },
+  "TWSE:7768": {
+   "isin": "TW0007768004",
+   "currency": "TWD",
+   "price": 214.5,
+   "country": "Taiwan",
+   "size": "small",
+   "cap": 455970000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.350895,
+      0.175607,
+      0.067626,
+      0.257612,
+      0.090612
+     ],
+     "d": [
+      0.004541,
+      0.000845,
+      0.0172,
+      0.013424,
+      0.039273
+     ],
+     "fixed": 0.14082933,
+     "dynamic": 0.1557188
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:301668": {
+   "isin": "CNE100007986",
+   "currency": "CNY",
+   "price": 24.3,
+   "country": "China",
+   "size": "small",
+   "cap": 341970000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.349346,
+      0.209721,
+      0.051942,
+      0.309734,
+      0.107901
+     ],
+     "d": [
+      0.018862,
+      0.059592,
+      0.014152,
+      0.068011,
+      0.021742
+     ],
+     "fixed": 0.1493384,
+     "dynamic": 0.15058457
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:SRTA": {
+   "isin": "US0926671043",
+   "currency": "USD",
+   "price": 4.425,
+   "country": "United States",
+   "size": "small",
+   "cap": 402830000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.347968,
+      0.175242,
+      0.052612,
+      0.261096,
+      0.089331
+     ],
+     "d": [
+      0.012692,
+      0.006026,
+      0.004077,
+      0.023285,
+      0.026962
+     ],
+     "fixed": 0.02303493,
+     "dynamic": 0.02246287
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:001220": {
+   "isin": "CNE100007GZ4",
+   "currency": "CNY",
+   "price": 27.42,
+   "country": "China",
+   "size": "small",
+   "cap": 379530000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.330254,
+      0.201742,
+      0.048363,
+      0.330187,
+      0.117138
+     ],
+     "d": [
+      0.000472,
+      0.0837,
+      0.005913,
+      0.085535,
+      0.002971
+     ],
+     "fixed": 0.31844805,
+     "dynamic": 0.32276685
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:PACEDIGITK": {
+   "isin": "INE0S3G01027",
+   "currency": "INR",
+   "price": 168.49,
+   "country": "India",
+   "size": "small",
+   "cap": 391420000,
+   "fy": "2026-03-31",
+   "model": {
+    "3": {
+     "p": [
+      0.347859,
+      0.197874,
+      0.039234,
+      0.228197,
+      0.074484
+     ],
+     "d": [
+      0.011518,
+      0.055164,
+      0.026648,
+      0.015412,
+      0.044568
+     ],
+     "fixed": 0.44725275,
+     "dynamic": 0.46048505
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:TRUALT": {
+   "isin": "INE0MWH01014",
+   "currency": "INR",
+   "price": 317.25,
+   "country": "India",
+   "size": "small",
+   "cap": 309620000,
+   "fy": "2026-03-31",
+   "model": {
+    "3": {
+     "p": [
+      0.345213,
+      0.195166,
+      0.038944,
+      0.248991,
+      0.085795
+     ],
+     "d": [
+      0.037218,
+      0.032828,
+      0.036679,
+      0.024283,
+      0.03234
+     ],
+     "fixed": 0.42032298,
+     "dynamic": 0.40788418
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:SOUN": {
+   "isin": "US8361001071",
+   "currency": "USD",
+   "price": 2.51,
+   "country": "United States",
+   "size": "small",
+   "cap": 1294200000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.324606,
+      0.190461,
+      0.063932,
+      0.383155,
+      0.165644
+     ],
+     "d": [
+      0.044102,
+      0.086832,
+      0.032522,
+      0.087977,
+      0.059802
+     ],
+     "fixed": 0.03167437,
+     "dynamic": 0.03917933
+    }
+   },
+   "basis": "quote"
+  },
+  "TWSE:7749": {
+   "isin": "KYG4R4EN1020",
+   "currency": "TWD",
+   "price": 243.5,
+   "country": "Taiwan",
+   "size": "small",
+   "cap": 352470000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.333213,
+      0.166654,
+      0.069568,
+      0.227132,
+      0.067847
+     ],
+     "d": [
+      0.01703,
+      0.009893,
+      0.025422,
+      0.049895,
+      0.047198
+     ],
+     "fixed": 0.31722822,
+     "dynamic": 0.31892853
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2432": {
+   "isin": "CNE100006QF7",
+   "currency": "HKD",
+   "price": 17.18,
+   "country": "China",
+   "size": "small",
+   "cap": 1052200000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.329671,
+      0.174334,
+      0.065141,
+      0.341147,
+      0.141507
+     ],
+     "d": [
+      0.068614,
+      0.074797,
+      0.042598,
+      0.050513,
+      0.031557
+     ],
+     "fixed": 0.04740578,
+     "dynamic": 0.04569138
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:OMDA": {
+   "isin": "US68170A1088",
+   "currency": "USD",
+   "price": 11.15,
+   "country": "United States",
+   "size": "small",
+   "cap": 697920000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.345509,
+      0.171027,
+      0.064753,
+      0.26385,
+      0.079936
+     ],
+     "d": [
+      0.085396,
+      0.061283,
+      0.041663,
+      0.066311,
+      0.059854
+     ],
+     "fixed": 0.69720529,
+     "dynamic": 0.74333631
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:ETOR": {
+   "isin": "VGG320891077",
+   "currency": "USD",
+   "price": 18.21,
+   "country": "Israel",
+   "size": "small",
+   "cap": 1497900000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.305765,
+      0.148125,
+      0.062055,
+      0.245425,
+      0.059946
+     ],
+     "d": [
+      0.126171,
+      0.097648,
+      0.064269,
+      0.116846,
+      0.064682
+     ],
+     "fixed": 0.73207195,
+     "dynamic": 0.74073829
+    },
+    "5": {
+     "p": [
+      0.287869,
+      0.131838,
+      0.019677,
+      0.288862,
+      0.076223
+     ],
+     "d": [
+      0.140543,
+      0.108302,
+      0.008196,
+      0.127619,
+      0.044538
+     ],
+     "fixed": 0.67435916,
+     "dynamic": 0.68225938
+    }
+   },
+   "basis": "quote"
+  },
+  "SSE:688176": {
+   "isin": "CNE100005XW0",
+   "currency": "CNY",
+   "price": 9.03,
+   "country": "China",
+   "size": "small",
+   "cap": 779500000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.327795,
+      0.162084,
+      0.061571,
+      0.336111,
+      0.141496
+     ],
+     "d": [
+      0.033169,
+      0.028952,
+      0.027247,
+      0.059018,
+      0.03601
+     ],
+     "fixed": 0.02920539,
+     "dynamic": 0.032936
+    }
+   },
+   "basis": "quote"
+  },
+  "TWSE:7780": {
+   "isin": "TW0007780009",
+   "currency": "TWD",
+   "price": 13.35,
+   "country": "Taiwan",
+   "size": "small",
+   "cap": 330400000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.330011,
+      0.167603,
+      0.050772,
+      0.195972,
+      0.062098
+     ],
+     "d": [
+      0.05281,
+      0.030502,
+      0.029138,
+      0.092896,
+      0.07104
+     ],
+     "fixed": 0.66210337,
+     "dynamic": 0.67015599
+    }
+   },
+   "basis": "quote"
+  },
+  "LSE:WVIA": {
+   "isin": "GB00BP084X98",
+   "currency": "GBX",
+   "price": 300,
+   "country": "United Kingdom",
+   "size": "small",
+   "cap": 403650000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.344904,
+      0.106914,
+      0.035601,
+      0.18039,
+      0.057216
+     ],
+     "d": [
+      0.084637,
+      0.063864,
+      0.013268,
+      0.178853,
+      0.077687
+     ],
+     "fixed": 0.80587064,
+     "dynamic": 0.8384835
+    },
+    "5": {
+     "p": [
+      0.353374,
+      0.067685,
+      0.008657,
+      0.215308,
+      0.06013
+     ],
+     "d": [
+      0.262709,
+      0.01777,
+      0.013299,
+      0.258813,
+      0.086365
+     ],
+     "fixed": 0.81319303,
+     "dynamic": 0.84185345
+    }
+   },
+   "basis": "quote"
+  },
+  "TWSE:7786": {
+   "isin": "TW0007786006",
+   "currency": "TWD",
+   "price": 102,
+   "country": "Taiwan",
+   "size": "small",
+   "cap": 553900000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.344695,
+      0.173161,
+      0.048227,
+      0.215084,
+      0.069134
+     ],
+     "d": [
+      0.028431,
+      0.038411,
+      0.003958,
+      0.064301,
+      0.051152
+     ],
+     "fixed": 0.28248234,
+     "dynamic": 0.28223728
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:197A": {
+   "isin": "JP3452250008",
+   "currency": "JPY",
+   "price": 497,
+   "country": "Japan",
+   "size": "small",
+   "cap": 327800000,
+   "fy": "2026-06-30",
+   "model": {
+    "3": {
+     "p": [
+      0.330863,
+      0.155081,
+      0.057405,
+      0.206833,
+      0.066622
+     ],
+     "d": [
+      0.069326,
+      0.060463,
+      0.01149,
+      0.077177,
+      0.067832
+     ],
+     "fixed": 0.39371903,
+     "dynamic": 0.40835494
+    }
+   },
+   "basis": "quote"
+  },
+  "TSX:APM": {
+   "isin": "CA03349X1015",
+   "currency": "CAD",
+   "price": 4.39,
+   "country": "Canada",
+   "size": "small",
+   "cap": 452710000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.335105,
+      0.151702,
+      0.059017,
+      0.219609,
+      0.057606
+     ],
+     "d": [
+      0.058511,
+      0.019625,
+      0.028918,
+      0.055808,
+      0.053988
+     ],
+     "fixed": 0.64575642,
+     "dynamic": 0.64767402
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:RAYMONDREL": {
+   "isin": "INE1SY401010",
+   "currency": "INR",
+   "price": 528.5,
+   "country": "India",
+   "size": "small",
+   "cap": 395360000,
+   "fy": "2026-03-31",
+   "model": {
+    "3": {
+     "p": [
+      0.339791,
+      0.182205,
+      0.035588,
+      0.231257,
+      0.075674
+     ],
+     "d": [
+      0.010415,
+      0.035175,
+      0.02981,
+      0.025497,
+      0.04434
+     ],
+     "fixed": 0.17195686,
+     "dynamic": 0.16931605
+    }
+   },
+   "basis": "quote"
+  },
+  "MIL:FM": {
+   "isin": "IT0003365613",
+   "currency": "EUR",
+   "price": 7.43,
+   "country": "Italy",
+   "size": "small",
+   "cap": 565640000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.138212,
+      0.032142,
+      0.008213,
+      0.356777,
+      0.058193
+     ],
+     "d": [
+      0.061637,
+      0.006473,
+      0.000218,
+      0.234693,
+      0.066228
+     ],
+     "fixed": 0.86242056,
+     "dynamic": 0.88599922
+    },
+    "5": {
+     "p": [
+      0.22186,
+      0.051616,
+      0.008887,
+      0.304488,
+      0.067647
+     ],
+     "d": [
+      0.103112,
+      0.013357,
+      0.010049,
+      0.236263,
+      0.077873
+     ],
+     "fixed": 0.82885408,
+     "dynamic": 0.85797999
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:AGNT": {
+   "isin": "US30212W1009",
+   "currency": "USD",
+   "price": 2.365,
+   "country": "United States",
+   "size": "small",
+   "cap": 393670000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.159375,
+      0.046588,
+      0.0107,
+      0.437204,
+      0.054607
+     ],
+     "d": [
+      0.096557,
+      0.023936,
+      0.004617,
+      0.040933,
+      0.049562
+     ],
+     "fixed": 0.8616169,
+     "dynamic": 0.85777529
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2282": {
+   "isin": "KYG607441022",
+   "currency": "HKD",
+   "price": 9.58,
+   "country": "Macau",
+   "size": "mid",
+   "cap": 4638500000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.120954,
+      0.028058,
+      0.006465,
+      0.354132,
+      0.067455
+     ],
+     "d": [
+      0.022801,
+      0.01037,
+      0.001353,
+      0.195282,
+      0.070615
+     ],
+     "fixed": 0.85956632,
+     "dynamic": 0.88100668
+    },
+    "5": {
+     "p": [
+      0.23762,
+      0.060663,
+      0.009688,
+      0.303871,
+      0.078787
+     ],
+     "d": [
+      0.090427,
+      0.00554,
+      0.010997,
+      0.183886,
+      0.08099
+     ],
+     "fixed": 0.84083894,
+     "dynamic": 0.86321186
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:003010": {
+   "isin": "CNE1000046X5",
+   "currency": "CNY",
+   "price": 26.74,
+   "country": "China",
+   "size": "small",
+   "cap": 1262400000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.136987,
+      0.044005,
+      0.01203,
+      0.483041,
+      0.097647
+     ],
+     "d": [
+      0.059914,
+      0.013483,
+      0.00651,
+      0.076887,
+      0.050743
+     ],
+     "fixed": 0.85741537,
+     "dynamic": 0.89069118
+    },
+    "5": {
+     "p": [
+      0.184978,
+      0.062958,
+      0.016475,
+      0.448817,
+      0.119689
+     ],
+     "d": [
+      0.052598,
+      0.007968,
+      0.002215,
+      0.054783,
+      0.031403
+     ],
+     "fixed": 0.85931318,
+     "dynamic": 0.8971735
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:002466": {
+   "isin": "CNE100000T32",
+   "currency": "CNY",
+   "price": 31.23,
+   "country": "China",
+   "size": "mid",
+   "cap": 7581100000,
+   "fy": null,
+   "model": {
+    "3": {
+     "p": [
+      0.156256,
+      0.061386,
+      0.014175,
+      0.419985,
+      0.084586
+     ],
+     "d": [
+      0.063483,
+      0.051809,
+      0.012765,
+      0.029527,
+      0.033639
+     ],
+     "fixed": 0.83993685,
+     "dynamic": 0.88444732
+    },
+    "5": {
+     "p": [
+      0.217636,
+      0.088839,
+      0.025646,
+      0.346596,
+      0.112191
+     ],
+     "d": [
+      0.012701,
+      0.03839,
+      0.014985,
+      0.057154,
+      0.00948
+     ],
+     "fixed": 0.79404006,
+     "dynamic": 0.8570258
+    }
+   },
+   "basis": "quote"
+  },
+  "DFM:TALABAT": {
+   "isin": "AEE01569T248",
+   "currency": "AED",
+   "price": 1.16,
+   "country": "United Arab Emirates",
+   "size": "mid",
+   "cap": 7343900000,
+   "fy": "2025-12-31",
+   "model": {
+    "5": {
+     "p": [
+      0.390744,
+      0.07526,
+      0.009692,
+      0.226552,
+      0.068915
+     ],
+     "d": [
+      0.285486,
+      0.006502,
+      0.014163,
+      0.185998,
+      0.061953
+     ],
+     "fixed": 0.57430314,
+     "dynamic": 0.59986677
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:AAPL": {
+   "isin": "US0378331005",
+   "currency": "USD",
+   "price": 343.3099,
+   "country": "United States",
+   "size": "large",
+   "cap": 5023300000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.3798,
+      0.085964,
+      0.010654,
+      0.188907,
+      0.062748
+     ],
+     "d": [
+      0.189965,
+      0.001418,
+      0.011115,
+      0.091889,
+      0.015598
+     ],
+     "fixed": 0.32266065,
+     "dynamic": 0.33576236
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:005930": {
+   "isin": "KR7005930003",
+   "currency": "KRW",
+   "price": 178700,
+   "country": "South Korea",
+   "size": "large",
+   "cap": 880970000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.368974,
+      0.103172,
+      0.016659,
+      0.198927,
+      0.060448
+     ],
+     "d": [
+      0.190472,
+      0.04777,
+      0.003327,
+      0.105595,
+      0.020865
+     ],
+     "fixed": 0.3751073,
+     "dynamic": 0.37765931
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:HINDZINC": {
+   "isin": "INE267A01025",
+   "currency": "INR",
+   "price": 528.95,
+   "country": "India",
+   "size": "large",
+   "cap": 24157000000,
+   "fy": "2026-03-31",
+   "model": {
+    "5": {
+     "p": [
+      0.364126,
+      0.073757,
+      0.007388,
+      0.186653,
+      0.049884
+     ],
+     "d": [
+      0.201794,
+      0.004028,
+      0.0103,
+      0.154067,
+      0.056128
+     ],
+     "fixed": 0.29539466,
+     "dynamic": 0.29662339
+    }
+   },
+   "basis": "quote"
+  },
+  "SIX:RO": {
+   "isin": "CH0012032113",
+   "currency": "CHF",
+   "price": 422,
+   "country": "Switzerland",
+   "size": "large",
+   "cap": 379960000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.361986,
+      0.079572,
+      0.009206,
+      0.144915,
+      0.038648
+     ],
+     "d": [
+      0.148246,
+      0.008295,
+      0.00977,
+      0.138633,
+      0.039608
+     ],
+     "fixed": 0.44424568,
+     "dynamic": 0.44994695
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:NESTLEIND": {
+   "isin": "INE239A01024",
+   "currency": "INR",
+   "price": 1293.4,
+   "country": "India",
+   "size": "large",
+   "cap": 26690000000,
+   "fy": "2026-03-31",
+   "model": {
+    "5": {
+     "p": [
+      0.359548,
+      0.067041,
+      0.009277,
+      0.192837,
+      0.055584
+     ],
+     "d": [
+      0.188546,
+      0.033712,
+      0.014624,
+      0.146604,
+      0.053163
+     ],
+     "fixed": 0.27178219,
+     "dynamic": 0.28042786
+    }
+   },
+   "basis": "quote"
+  },
+  "TADAWUL:2222": {
+   "isin": "SA14TG012N13",
+   "currency": "SAR",
+   "price": 26.16,
+   "country": "Saudi Arabia",
+   "size": "large",
+   "cap": 1691900000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.352607,
+      0.080612,
+      0.010705,
+      0.149535,
+      0.04125
+     ],
+     "d": [
+      0.148047,
+      0.002102,
+      0.006108,
+      0.145326,
+      0.041348
+     ],
+     "fixed": 0.47789856,
+     "dynamic": 0.48155883
+    }
+   },
+   "basis": "quote"
+  },
+  "CSELK:PKME.N0000": {
+   "isin": "LK0495N00008",
+   "currency": "LKR",
+   "price": 185,
+   "country": "Sri Lanka",
+   "size": "micro",
+   "cap": 184650000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.349767,
+      0.080448,
+      0.010343,
+      0.238443,
+      0.066889
+     ],
+     "d": [
+      0.188408,
+      0.038354,
+      0.017548,
+      0.165549,
+      0.0697
+     ],
+     "fixed": 0.58305894,
+     "dynamic": 0.61539203
+    }
+   },
+   "basis": "quote"
+  },
+  "EURONEXT:ASML": {
+   "isin": "NL0010273215",
+   "currency": "EUR",
+   "price": 1290.2,
+   "country": "Netherlands",
+   "size": "large",
+   "cap": 519720000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.34886,
+      0.081804,
+      0.011882,
+      0.199925,
+      0.066261
+     ],
+     "d": [
+      0.139462,
+      0.011915,
+      0.013238,
+      0.119954,
+      0.030372
+     ],
+     "fixed": 0.22610865,
+     "dynamic": 0.22535948
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2259": {
+   "isin": "HK0001200002",
+   "currency": "HKD",
+   "price": 110.2,
+   "country": "Hong Kong",
+   "size": "large",
+   "cap": 39003000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.347501,
+      0.093757,
+      0.011729,
+      0.182951,
+      0.057887
+     ],
+     "d": [
+      0.123413,
+      0.014151,
+      0.005219,
+      0.096576,
+      0.021687
+     ],
+     "fixed": 0.38032043,
+     "dynamic": 0.38432326
+    }
+   },
+   "basis": "quote"
+  },
+  "EURONEXT:CVC": {
+   "isin": "JE00BRX98089",
+   "currency": "EUR",
+   "price": 14.64,
+   "country": "United Kingdom",
+   "size": "large",
+   "cap": 16262000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.347156,
+      0.087928,
+      0.007976,
+      0.166187,
+      0.047226
+     ],
+     "d": [
+      0.146606,
+      0.011289,
+      0.00983,
+      0.163723,
+      0.052602
+     ],
+     "fixed": 0.43668673,
+     "dynamic": 0.44444558
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:MA": {
+   "isin": "US57636Q1040",
+   "currency": "USD",
+   "price": 683.54,
+   "country": "United States",
+   "size": "large",
+   "cap": 597180000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.346965,
+      0.108478,
+      0.011885,
+      0.207711,
+      0.069069
+     ],
+     "d": [
+      0.145724,
+      0.044884,
+      0.013354,
+      0.100721,
+      0.026661
+     ],
+     "fixed": 0.34822646,
+     "dynamic": 0.35696362
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:LLY": {
+   "isin": "US5324571083",
+   "currency": "USD",
+   "price": 1343.63,
+   "country": "United States",
+   "size": "large",
+   "cap": 1269800000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.344451,
+      0.090262,
+      0.016966,
+      0.218558,
+      0.081982
+     ],
+     "d": [
+      0.163144,
+      0.009443,
+      0.010472,
+      0.141999,
+      0.038829
+     ],
+     "fixed": 0.47100407,
+     "dynamic": 0.50344631
+    }
+   },
+   "basis": "quote"
+  },
+  "LSE:RR.": {
+   "isin": "GB00B63H8491",
+   "currency": "GBX",
+   "price": 1500,
+   "country": "United Kingdom",
+   "size": "large",
+   "cap": 157540000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.343579,
+      0.076637,
+      0.01133,
+      0.181662,
+      0.049753
+     ],
+     "d": [
+      0.128153,
+      0.020562,
+      0.013354,
+      0.110173,
+      0.028367
+     ],
+     "fixed": 0.33159263,
+     "dynamic": 0.34355143
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:TCS": {
+   "isin": "INE467B01029",
+   "currency": "INR",
+   "price": 2492.4,
+   "country": "India",
+   "size": "large",
+   "cap": 96254000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.342599,
+      0.077631,
+      0.010136,
+      0.188694,
+      0.047399
+     ],
+     "d": [
+      0.116336,
+      0.012046,
+      0.010465,
+      0.066203,
+      0.02227
+     ],
+     "fixed": 0.45226017,
+     "dynamic": 0.46752729
+    }
+   },
+   "basis": "quote"
+  },
+  "OMXHEX:ORNAV": {
+   "isin": "FI0009014369",
+   "currency": "EUR",
+   "price": 105.6,
+   "country": "Finland",
+   "size": "large",
+   "cap": 15915000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.342486,
+      0.072986,
+      0.008639,
+      0.226713,
+      0.064667
+     ],
+     "d": [
+      0.184195,
+      0.003727,
+      0.01235,
+      0.166119,
+      0.064235
+     ],
+     "fixed": 0.55973877,
+     "dynamic": 0.58824856
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:UI": {
+   "isin": "US90353W1036",
+   "currency": "USD",
+   "price": 837.01,
+   "country": "United States",
+   "size": "large",
+   "cap": 50933000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.341541,
+      0.076333,
+      0.011457,
+      0.247195,
+      0.081873
+     ],
+     "d": [
+      0.152752,
+      0.020162,
+      0.017346,
+      0.078814,
+      0.026356
+     ],
+     "fixed": 0.3349637,
+     "dynamic": 0.37119601
+    }
+   },
+   "basis": "quote"
+  },
+  "OMXCOP:NOVO_B": {
+   "isin": "DK0062498333",
+   "currency": "DKK",
+   "price": 281.85,
+   "country": "Denmark",
+   "size": "large",
+   "cap": 173410000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.341187,
+      0.080779,
+      0.010619,
+      0.175487,
+      0.049408
+     ],
+     "d": [
+      0.13451,
+      0.00145,
+      0.009282,
+      0.133636,
+      0.044631
+     ],
+     "fixed": 0.60132184,
+     "dynamic": 0.61553891
+    }
+   },
+   "basis": "quote"
+  },
+  "DFM:PARKIN": {
+   "isin": "AEE01370P249",
+   "currency": "AED",
+   "price": 6.75,
+   "country": "United Arab Emirates",
+   "size": "mid",
+   "cap": 5505000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.340746,
+      0.084065,
+      0.008409,
+      0.212586,
+      0.067806
+     ],
+     "d": [
+      0.193092,
+      0.007684,
+      0.012617,
+      0.223733,
+      0.085829
+     ],
+     "fixed": 0.45111546,
+     "dynamic": 0.46432438
+    }
+   },
+   "basis": "quote"
+  },
+  "XETR:AMV0": {
+   "isin": "DE000AUM0V10",
+   "currency": "EUR",
+   "price": 29.75,
+   "country": "Germany",
+   "size": "mid",
+   "cap": 3178900000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.312672,
+      0.198589,
+      0.010207,
+      0.247575,
+      0.05362
+     ],
+     "d": [
+      0.178389,
+      0.231328,
+      0.012216,
+      0.158941,
+      0.07125
+     ],
+     "fixed": 0.18295197,
+     "dynamic": 0.18328062
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:6808": {
+   "isin": "HK0000083920",
+   "currency": "HKD",
+   "price": 0.835,
+   "country": "China",
+   "size": "small",
+   "cap": 997850000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.298834,
+      0.173709,
+      0.009821,
+      0.294036,
+      0.057214
+     ],
+     "d": [
+      0.260517,
+      0.229384,
+      0.006216,
+      0.229404,
+      0.084496
+     ],
+     "fixed": 0.48627735,
+     "dynamic": 0.48915802
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:LITE": {
+   "isin": "US55024U1097",
+   "currency": "USD",
+   "price": 625.47,
+   "country": "United States",
+   "size": "large",
+   "cap": 57475000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.255975,
+      0.17364,
+      0.137513,
+      0.484792,
+      0.301483
+     ],
+     "d": [
+      0.068853,
+      0.172379,
+      0.217653,
+      0.185764,
+      0.309895
+     ],
+     "fixed": 0.03465798,
+     "dynamic": 0.05184673
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:AXSM": {
+   "isin": "US05464T1043",
+   "currency": "USD",
+   "price": 141.84,
+   "country": "United States",
+   "size": "mid",
+   "cap": 7539200000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.27255,
+      0.167378,
+      0.109784,
+      0.324523,
+      0.131156
+     ],
+     "d": [
+      0.079238,
+      0.161598,
+      0.17891,
+      0.029982,
+      0.043223
+     ],
+     "fixed": 0.09895461,
+     "dynamic": 0.15878959
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:RBLX": {
+   "isin": "US7710491033",
+   "currency": "USD",
+   "price": 77.65,
+   "country": "United States",
+   "size": "large",
+   "cap": 55547000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.242607,
+      0.16171,
+      0.12007,
+      0.488174,
+      0.20404
+     ],
+     "d": [
+      0.040502,
+      0.134635,
+      0.17229,
+      0.131121,
+      0.086133
+     ],
+     "fixed": 0.01273412,
+     "dynamic": 0.01424186
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:MED": {
+   "isin": "US58470H1014",
+   "currency": "USD",
+   "price": 10.5699,
+   "country": "United States",
+   "size": "micro",
+   "cap": 118200000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.253118,
+      0.160972,
+      0.013166,
+      0.341875,
+      0.058973
+     ],
+     "d": [
+      0.181872,
+      0.198992,
+      0.005081,
+      0.144629,
+      0.076849
+     ],
+     "fixed": 0.22478833,
+     "dynamic": 0.2246464
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:3818": {
+   "isin": "KYG2112Y1098",
+   "currency": "HKD",
+   "price": 0.236,
+   "country": "China",
+   "size": "micro",
+   "cap": 174060000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.296954,
+      0.15815,
+      0.009213,
+      0.270754,
+      0.052659
+     ],
+     "d": [
+      0.234673,
+      0.189313,
+      0.011484,
+      0.204951,
+      0.070246
+     ],
+     "fixed": 0.37080491,
+     "dynamic": 0.37669871
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:570": {
+   "isin": "HK0000056256",
+   "currency": "HKD",
+   "price": 1.17,
+   "country": "Hong Kong",
+   "size": "small",
+   "cap": 716180000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.296892,
+      0.156865,
+      0.008937,
+      0.297564,
+      0.058669
+     ],
+     "d": [
+      0.258529,
+      0.198011,
+      0.007955,
+      0.226134,
+      0.077545
+     ],
+     "fixed": 0.26986298,
+     "dynamic": 0.27135856
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2150": {
+   "isin": "KYG6432S1066",
+   "currency": "HKD",
+   "price": 0.725,
+   "country": "China",
+   "size": "micro",
+   "cap": 160930000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.262909,
+      0.151345,
+      0.010154,
+      0.323176,
+      0.054809
+     ],
+     "d": [
+      0.174477,
+      0.175365,
+      0.010014,
+      0.115271,
+      0.069197
+     ],
+     "fixed": 0.18592322,
+     "dynamic": 0.21822405
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:TARS": {
+   "isin": "US87650L1035",
+   "currency": "USD",
+   "price": 77.8,
+   "country": "United States",
+   "size": "mid",
+   "cap": 3861100000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.257512,
+      0.14492,
+      0.091963,
+      0.356847,
+      0.159379
+     ],
+     "d": [
+      0.095225,
+      0.135099,
+      0.149462,
+      0.045624,
+      0.066594
+     ],
+     "fixed": 0.12469323,
+     "dynamic": 0.14990749
+    }
+   },
+   "basis": "quote"
+  },
+  "TSE:9449": {
+   "isin": "JP3152750000",
+   "currency": "JPY",
+   "price": 3454,
+   "country": "Japan",
+   "size": "small",
+   "cap": 1919900000,
+   "fy": "2025-12-31",
+   "model": {
+    "5": {
+     "p": [
+      0.266417,
+      0.144007,
+      0.015012,
+      0.330847,
+      0.063488
+     ],
+     "d": [
+      0.154556,
+      0.163767,
+      0.005263,
+      0.09189,
+      0.052972
+     ],
+     "fixed": 0.6731254,
+     "dynamic": 0.67890022
+    }
+   },
+   "basis": "quote"
+  },
+  "XETR:TKA": {
+   "isin": "DE0007500001",
+   "currency": "EUR",
+   "price": 10.79,
+   "country": "Germany",
+   "size": "mid",
+   "cap": 7152700000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.269145,
+      0.142101,
+      0.019242,
+      0.310101,
+      0.074233
+     ],
+     "d": [
+      0.121286,
+      0.13585,
+      0.004269,
+      0.114158,
+      0.068116
+     ],
+     "fixed": 0.31919695,
+     "dynamic": 0.31406605
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:RIVN": {
+   "isin": "US76954A1034",
+   "currency": "USD",
+   "price": 12.495,
+   "country": "United States",
+   "size": "large",
+   "cap": 19249000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.242477,
+      0.140709,
+      0.087607,
+      0.396263,
+      0.182977
+     ],
+     "d": [
+      0.007679,
+      0.098172,
+      0.123297,
+      0.126397,
+      0.129911
+     ],
+     "fixed": 0.00518287,
+     "dynamic": 0.00500099
+    }
+   },
+   "basis": "quote"
+  },
+  "XETR:HFG": {
+   "isin": "DE000A161408",
+   "currency": "EUR",
+   "price": 2.691,
+   "country": "Germany",
+   "size": "small",
+   "cap": 409700000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.272051,
+      0.137083,
+      0.0116,
+      0.332628,
+      0.058394
+     ],
+     "d": [
+      0.20055,
+      0.15688,
+      0.003936,
+      0.124488,
+      0.066981
+     ],
+     "fixed": 0.74364097,
+     "dynamic": 0.74588251
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:743": {
+   "isin": "KYG0539C1069",
+   "currency": "HKD",
+   "price": 1.435,
+   "country": "China",
+   "size": "small",
+   "cap": 306770000,
+   "fy": "2025-12-31",
+   "model": {
+    "5": {
+     "p": [
+      0.245743,
+      0.135639,
+      0.009734,
+      0.312111,
+      0.054065
+     ],
+     "d": [
+      0.164505,
+      0.152627,
+      0.011347,
+      0.179007,
+      0.071274
+     ],
+     "fixed": 0.23324486,
+     "dynamic": 0.23680949
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:9973": {
+   "isin": "CNE1000073Z4",
+   "currency": "HKD",
+   "price": 20.62,
+   "country": "China",
+   "size": "large",
+   "cap": 15959000000,
+   "fy": "2025-12-31",
+   "model": {
+    "5": {
+     "p": [
+      0.318015,
+      0.135165,
+      0.010146,
+      0.215963,
+      0.046307
+     ],
+     "d": [
+      0.111743,
+      0.100344,
+      0.006834,
+      0.111191,
+      0.053868
+     ],
+     "fixed": 0.43716789,
+     "dynamic": 0.44152093
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:DKNG": {
+   "isin": "US26142V1052",
+   "currency": "USD",
+   "price": 18.005,
+   "country": "United States",
+   "size": "mid",
+   "cap": 8819800000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.198647,
+      0.129756,
+      0.087124,
+      0.523976,
+      0.192896
+     ],
+     "d": [
+      0.016864,
+      0.107007,
+      0.118577,
+      0.180149,
+      0.095828
+     ],
+     "fixed": 0.23500546,
+     "dynamic": 0.26766002
+    }
+   },
+   "basis": "quote"
+  },
+  "SSE:688141": {
+   "isin": "CNE100005VJ1",
+   "currency": "CNY",
+   "price": 51.62,
+   "country": "China",
+   "size": "mid",
+   "cap": 3554100000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.165053,
+      0.114445,
+      0.086901,
+      0.612956,
+      0.287512
+     ],
+     "d": [
+      0.029671,
+      0.09479,
+      0.121774,
+      0.17697,
+      0.224364
+     ],
+     "fixed": 0.00569651,
+     "dynamic": 0.00619412
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:PL": {
+   "isin": "US72703X1063",
+   "currency": "USD",
+   "price": 12.01,
+   "country": "United States",
+   "size": "mid",
+   "cap": 4614500000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.178445,
+      0.111547,
+      0.080492,
+      0.535227,
+      0.261126
+     ],
+     "d": [
+      0.032118,
+      0.085646,
+      0.112299,
+      0.087619,
+      0.1978
+     ],
+     "fixed": 0.03759394,
+     "dynamic": 0.03601946
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:300364": {
+   "isin": "CNE100001XD9",
+   "currency": "CNY",
+   "price": 20.49,
+   "country": "China",
+   "size": "mid",
+   "cap": 2286600000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.170588,
+      0.111205,
+      0.080073,
+      0.548898,
+      0.202612
+     ],
+     "d": [
+      0.036749,
+      0.102998,
+      0.123298,
+      0.105245,
+      0.107936
+     ],
+     "fixed": 0.00635191,
+     "dynamic": 0.0063751
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:SENS": {
+   "isin": "US81727U3032",
+   "currency": "USD",
+   "price": 10.68,
+   "country": "United States",
+   "size": "small",
+   "cap": 620120000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.155438,
+      0.107705,
+      0.079575,
+      0.655338,
+      0.368388
+     ],
+     "d": [
+      0.027055,
+      0.086365,
+      0.120208,
+      0.177525,
+      0.317446
+     ],
+     "fixed": 0.02292523,
+     "dynamic": 0.02315588
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:LIFE": {
+   "isin": "US29765A1016",
+   "currency": "USD",
+   "price": 46.845,
+   "country": "United States",
+   "size": "mid",
+   "cap": 3018700000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.138544,
+      0.103803,
+      0.079483,
+      0.758875,
+      0.589068
+     ],
+     "d": [
+      0.135376,
+      0.121872,
+      0.111972,
+      0.155872,
+      0.070994
+     ],
+     "fixed": 0.22948504,
+     "dynamic": 0.3608181
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:FIG": {
+   "isin": "US3168411052",
+   "currency": "USD",
+   "price": 13.9,
+   "country": "United States",
+   "size": "mid",
+   "cap": 7568500000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.267033,
+      0.134333,
+      0.076625,
+      0.301545,
+      0.122009
+     ],
+     "d": [
+      0.068009,
+      0.09418,
+      0.111916,
+      0.109947,
+      0.001352
+     ],
+     "fixed": 0.18119393,
+     "dynamic": 0.27124692
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:SNOW": {
+   "isin": "US8334451098",
+   "currency": "USD",
+   "price": 298.93,
+   "country": "United States",
+   "size": "large",
+   "cap": 106310000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.179209,
+      0.114385,
+      0.074861,
+      0.626148,
+      0.426463
+     ],
+     "d": [
+      0.059553,
+      0.034245,
+      0.084328,
+      0.292346,
+      0.447014
+     ],
+     "fixed": 0.02747562,
+     "dynamic": 0.05075581
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:ASAN": {
+   "isin": "US04342Y1047",
+   "currency": "USD",
+   "price": 7.5399,
+   "country": "United States",
+   "size": "small",
+   "cap": 1719700000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.186065,
+      0.119277,
+      0.074464,
+      0.500192,
+      0.151026
+     ],
+     "d": [
+      0.062071,
+      0.114388,
+      0.109913,
+      0.020251,
+      0.014526
+     ],
+     "fixed": 0.21973544,
+     "dynamic": 0.23861925
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:ARWR": {
+   "isin": "US04280A1007",
+   "currency": "USD",
+   "price": 43.72,
+   "country": "United States",
+   "size": "mid",
+   "cap": 6258400000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.182528,
+      0.112909,
+      0.072686,
+      0.514806,
+      0.226043
+     ],
+     "d": [
+      0.009078,
+      0.079033,
+      0.09337,
+      0.119598,
+      0.13347
+     ],
+     "fixed": 0.00288695,
+     "dynamic": 0.00288143
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:AMPL": {
+   "isin": "US03213A1043",
+   "currency": "USD",
+   "price": 19.12,
+   "country": "United States",
+   "size": "mid",
+   "cap": 2444100000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.147057,
+      0.104611,
+      0.072302,
+      0.713786,
+      0.455708
+     ],
+     "d": [
+      0.037818,
+      0.071505,
+      0.105018,
+      0.027317,
+      0.141096
+     ],
+     "fixed": 0.06129915,
+     "dynamic": 0.09287497
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:AGL": {
+   "isin": "US00857U2069",
+   "currency": "USD",
+   "price": 91.395,
+   "country": "United States",
+   "size": "small",
+   "cap": 1554300000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.144226,
+      0.105553,
+      0.06885,
+      0.725291,
+      0.35938
+     ],
+     "d": [
+      0.05735,
+      0.085666,
+      0.102504,
+      0.010309,
+      0.108532
+     ],
+     "fixed": 0.37862094,
+     "dynamic": 0.37723342
+    }
+   },
+   "basis": "quote"
+  },
+  "EURONEXT:CDI": {
+   "isin": "FR0000130403",
+   "currency": "EUR",
+   "price": 422.6,
+   "country": "France",
+   "size": "large",
+   "cap": 81370000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.333388,
+      0.080826,
+      0.009244,
+      0.156281,
+      0.041933
+     ],
+     "d": [
+      0.131467,
+      0.002307,
+      0.009728,
+      0.154245,
+      0.04785
+     ],
+     "fixed": 0.63863045,
+     "dynamic": 0.64320344
+    }
+   },
+   "basis": "quote"
+  },
+  "BME:ITX": {
+   "isin": "ES0148396007",
+   "currency": "EUR",
+   "price": 59.68,
+   "country": "Spain",
+   "size": "large",
+   "cap": 198950000000,
+   "fy": "2026-01-31",
+   "model": {
+    "5": {
+     "p": [
+      0.340406,
+      0.077669,
+      0.010593,
+      0.165203,
+      0.044573
+     ],
+     "d": [
+      0.109446,
+      0.008305,
+      0.0084,
+      0.101537,
+      0.031874
+     ],
+     "fixed": 0.48060991,
+     "dynamic": 0.49341452
+    }
+   },
+   "basis": "quote"
+  },
+  "OMXSTO:ERIC_A": {
+   "isin": "SE0000108649",
+   "currency": "SEK",
+   "price": 112.6,
+   "country": "Sweden",
+   "size": "large",
+   "cap": 35747000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.332506,
+      0.076831,
+      0.0088,
+      0.161771,
+      0.039727
+     ],
+     "d": [
+      0.102824,
+      0.007359,
+      0.008701,
+      0.132091,
+      0.044395
+     ],
+     "fixed": 0.61027755,
+     "dynamic": 0.61861347
+    }
+   },
+   "basis": "quote"
+  },
+  "EURONEXT:OR": {
+   "isin": "FR0000120321",
+   "currency": "EUR",
+   "price": 456.2,
+   "country": "France",
+   "size": "large",
+   "cap": 259500000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.330668,
+      0.081671,
+      0.01189,
+      0.163597,
+      0.04425
+     ],
+     "d": [
+      0.090758,
+      0.001069,
+      0.00546,
+      0.109208,
+      0.028616
+     ],
+     "fixed": 0.43288211,
+     "dynamic": 0.43886341
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:AMP": {
+   "isin": "US03076C1062",
+   "currency": "USD",
+   "price": 483.47,
+   "country": "United States",
+   "size": "large",
+   "cap": 42102000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.334355,
+      0.076119,
+      0.00995,
+      0.170754,
+      0.043358
+     ],
+     "d": [
+      0.105144,
+      0.007949,
+      0.007326,
+      0.104461,
+      0.038171
+     ],
+     "fixed": 0.54191255,
+     "dynamic": 0.5568154
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:MO": {
+   "isin": "US02209S1033",
+   "currency": "USD",
+   "price": 77.045,
+   "country": "United States",
+   "size": "large",
+   "cap": 128780000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.325228,
+      0.091296,
+      0.008834,
+      0.175161,
+      0.037465
+     ],
+     "d": [
+      0.081931,
+      0.017056,
+      0.010914,
+      0.096526,
+      0.046726
+     ],
+     "fixed": 0.32314038,
+     "dynamic": 0.33238175
+    }
+   },
+   "basis": "quote"
+  },
+  "SIX:NOVN": {
+   "isin": "CH0012005267",
+   "currency": "CHF",
+   "price": 131.74,
+   "country": "Switzerland",
+   "size": "large",
+   "cap": 277400000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.317405,
+      0.08326,
+      0.011823,
+      0.161675,
+      0.044213
+     ],
+     "d": [
+      0.073206,
+      0.003419,
+      0.004632,
+      0.094303,
+      0.028577
+     ],
+     "fixed": 0.48097135,
+     "dynamic": 0.48922667
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:PM": {
+   "isin": "US7181721090",
+   "currency": "USD",
+   "price": 185.875,
+   "country": "United States",
+   "size": "large",
+   "cap": 287370000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.318884,
+      0.084148,
+      0.009914,
+      0.169023,
+      0.038277
+     ],
+     "d": [
+      0.071603,
+      0.002081,
+      0.010914,
+      0.099928,
+      0.046994
+     ],
+     "fixed": 0.27150102,
+     "dynamic": 0.27761153
+    }
+   },
+   "basis": "quote"
+  },
+  "NYSE:HD": {
+   "isin": "US4370761029",
+   "currency": "USD",
+   "price": 331.585,
+   "country": "United States",
+   "size": "large",
+   "cap": 331690000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.334488,
+      0.083201,
+      0.011872,
+      0.182039,
+      0.045588
+     ],
+     "d": [
+      0.11081,
+      0.001738,
+      0.006078,
+      0.071142,
+      0.02368
+     ],
+     "fixed": 0.40629963,
+     "dynamic": 0.41206338
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:MNDY": {
+   "isin": "IL0011762130",
+   "currency": "USD",
+   "price": 67.235,
+   "country": "Israel",
+   "size": "mid",
+   "cap": 2856900000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.19584,
+      0.0829,
+      0.02924,
+      0.423472,
+      0.122145
+     ],
+     "d": [
+      0.052579,
+      0.044252,
+      0.024538,
+      0.060352,
+      0.025309
+     ],
+     "fixed": 0.83353549,
+     "dynamic": 0.85548918
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2142": {
+   "isin": "KYG4403H1002",
+   "currency": "HKD",
+   "price": 9.26,
+   "country": "China",
+   "size": "small",
+   "cap": 1141000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.165597,
+      0.071344,
+      0.018736,
+      0.457582,
+      0.125267
+     ],
+     "d": [
+      0.017964,
+      0.029641,
+      0.006613,
+      0.039145,
+      0.02495
+     ],
+     "fixed": 0.81962798,
+     "dynamic": 0.86129239
+    }
+   },
+   "basis": "quote"
+  },
+  "ADX:AMR": {
+   "isin": "AEE01135A222",
+   "currency": "AED",
+   "price": 2.61,
+   "country": "United Arab Emirates",
+   "size": "mid",
+   "cap": 5940900000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.337144,
+      0.066705,
+      0.007576,
+      0.226983,
+      0.059155
+     ],
+     "d": [
+      0.201122,
+      0.00884,
+      0.010238,
+      0.185791,
+      0.069442
+     ],
+     "fixed": 0.63371918,
+     "dynamic": 0.64596242
+    }
+   },
+   "basis": "quote"
+  },
+  "IDX:UNVR": {
+   "isin": "ID1000095706",
+   "currency": "IDR",
+   "price": 1385,
+   "country": "Indonesia",
+   "size": "mid",
+   "cap": 2830400000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.335344,
+      0.055934,
+      0.007092,
+      0.231421,
+      0.055677
+     ],
+     "d": [
+      0.269395,
+      0.016396,
+      0.011178,
+      0.289517,
+      0.084219
+     ],
+     "fixed": 0.62337744,
+     "dynamic": 0.62964021
+    }
+   },
+   "basis": "quote"
+  },
+  "OMXSTO:NREST": {
+   "isin": "SE0022088217",
+   "currency": "SEK",
+   "price": 309,
+   "country": "Sweden",
+   "size": "small",
+   "cap": 367910000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.332927,
+      0.06608,
+      0.008733,
+      0.233505,
+      0.058582
+     ],
+     "d": [
+      0.208066,
+      0.030211,
+      0.013976,
+      0.19245,
+      0.06903
+     ],
+     "fixed": 0.29045024,
+     "dynamic": 0.30139333
+    }
+   },
+   "basis": "quote"
+  },
+  "LSE:MHA": {
+   "isin": "GB00BV0VHK88",
+   "currency": "GBX",
+   "price": 151.5,
+   "country": "United Kingdom",
+   "size": "small",
+   "cap": 501210000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.332487,
+      0.073341,
+      0.008369,
+      0.213866,
+      0.053907
+     ],
+     "d": [
+      0.206115,
+      0.008402,
+      0.011591,
+      0.213142,
+      0.066026
+     ],
+     "fixed": 0.7739738,
+     "dynamic": 0.78126544
+    }
+   },
+   "basis": "quote"
+  },
+  "MSX:OQEP": {
+   "isin": "OM0000009759",
+   "currency": "OMR",
+   "price": 0.458,
+   "country": "Oman",
+   "size": "mid",
+   "cap": 9500600000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.331691,
+      0.079935,
+      0.009494,
+      0.198601,
+      0.058242
+     ],
+     "d": [
+      0.138976,
+      0.010169,
+      0.004713,
+      0.137976,
+      0.043843
+     ],
+     "fixed": 0.46275822,
+     "dynamic": 0.46551877
+    }
+   },
+   "basis": "quote"
+  },
+  "ADX:ALEFEDT": {
+   "isin": "AEE01388A243",
+   "currency": "AED",
+   "price": 0.942,
+   "country": "United Arab Emirates",
+   "size": "small",
+   "cap": 1794500000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.331511,
+      0.079303,
+      0.007936,
+      0.222587,
+      0.061383
+     ],
+     "d": [
+      0.217861,
+      0.002146,
+      0.012888,
+      0.27071,
+      0.090883
+     ],
+     "fixed": 0.3046414,
+     "dynamic": 0.30922704
+    }
+   },
+   "basis": "quote"
+  },
+  "MYX:NESTLE": {
+   "isin": "MYL4707OO005",
+   "currency": "MYR",
+   "price": 97.84,
+   "country": "Malaysia",
+   "size": "mid",
+   "cap": 5535800000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.331121,
+      0.058876,
+      0.007034,
+      0.219308,
+      0.052701
+     ],
+     "d": [
+      0.204486,
+      0.021462,
+      0.010606,
+      0.216401,
+      0.066894
+     ],
+     "fixed": 0.39798011,
+     "dynamic": 0.40620046
+    }
+   },
+   "basis": "quote"
+  },
+  "DFM:SPINNEYS": {
+   "isin": "AEE01377S248",
+   "currency": "AED",
+   "price": 1.335,
+   "country": "United Arab Emirates",
+   "size": "small",
+   "cap": 1306500000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.329711,
+      0.068246,
+      0.00742,
+      0.215354,
+      0.05444
+     ],
+     "d": [
+      0.210208,
+      0.007541,
+      0.010571,
+      0.216056,
+      0.072014
+     ],
+     "fixed": 0.52106761,
+     "dynamic": 0.53273438
+    }
+   },
+   "basis": "quote"
+  },
+  "ASX:KOA": {
+   "isin": "AU0000459869",
+   "currency": "AUD",
+   "price": 5.85,
+   "country": "Australia",
+   "size": "small",
+   "cap": 347490000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.328853,
+      0.072797,
+      0.010782,
+      0.300239,
+      0.10134
+     ],
+     "d": [
+      0.256705,
+      0.006338,
+      0.017196,
+      0.236964,
+      0.114715
+     ],
+     "fixed": 0.72907953,
+     "dynamic": 0.75021538
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:PGHH": {
+   "isin": "INE179A01014",
+   "currency": "INR",
+   "price": 6576,
+   "country": "India",
+   "size": "mid",
+   "cap": 2312400000,
+   "fy": "2026-03-31",
+   "model": {
+    "5": {
+     "p": [
+      0.324506,
+      0.055208,
+      0.007262,
+      0.259287,
+      0.063188
+     ],
+     "d": [
+      0.266078,
+      0.014559,
+      0.011561,
+      0.291422,
+      0.090406
+     ],
+     "fixed": 0.41409195,
+     "dynamic": 0.41956372
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:2657": {
+   "isin": "CNE100007DC0",
+   "currency": "HKD",
+   "price": 41.76,
+   "country": "China",
+   "size": "small",
+   "cap": 764840000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.323352,
+      0.086855,
+      0.009159,
+      0.237752,
+      0.064057
+     ],
+     "d": [
+      0.198608,
+      0.020307,
+      0.009825,
+      0.205043,
+      0.069294
+     ],
+     "fixed": 0.78970344,
+     "dynamic": 0.84070722
+    }
+   },
+   "basis": "quote"
+  },
+  "NSE:COLPAL": {
+   "isin": "INE259A01022",
+   "currency": "INR",
+   "price": 1603,
+   "country": "India",
+   "size": "mid",
+   "cap": 4694600000,
+   "fy": "2026-03-31",
+   "model": {
+    "5": {
+     "p": [
+      0.321533,
+      0.061473,
+      0.007632,
+      0.25554,
+      0.063138
+     ],
+     "d": [
+      0.218085,
+      0.013033,
+      0.011746,
+      0.210964,
+      0.071854
+     ],
+     "fixed": 0.40149085,
+     "dynamic": 0.40699522
+    }
+   },
+   "basis": "quote"
+  },
+  "SIX:ACLN": {
+   "isin": "CH1169360919",
+   "currency": "CHF",
+   "price": 71.8,
+   "country": "Switzerland",
+   "size": "mid",
+   "cap": 7752100000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.320028,
+      0.075369,
+      0.008393,
+      0.206493,
+      0.058498
+     ],
+     "d": [
+      0.11369,
+      0.009585,
+      0.008183,
+      0.117547,
+      0.039712
+     ],
+     "fixed": 0.40104162,
+     "dynamic": 0.42570612
+    }
+   },
+   "basis": "quote"
+  },
+  "MYX:99SMART": {
+   "isin": "MYL5326OO003",
+   "currency": "MYR",
+   "price": 3.21,
+   "country": "Malaysia",
+   "size": "mid",
+   "cap": 6413600000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.319251,
+      0.071369,
+      0.008544,
+      0.203784,
+      0.053318
+     ],
+     "d": [
+      0.139493,
+      0.017235,
+      0.009793,
+      0.172931,
+      0.05716
+     ],
+     "fixed": 0.26617739,
+     "dynamic": 0.27211776
+    }
+   },
+   "basis": "quote"
+  },
+  "OSL:VEI": {
+   "isin": "NO0005806802",
+   "currency": "NOK",
+   "price": 249,
+   "country": "Norway",
+   "size": "mid",
+   "cap": 3343000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.317655,
+      0.061931,
+      0.007768,
+      0.256806,
+      0.059202
+     ],
+     "d": [
+      0.224183,
+      0.009237,
+      0.01099,
+      0.249291,
+      0.081211
+     ],
+     "fixed": 0.59081962,
+     "dynamic": 0.59675405
+    }
+   },
+   "basis": "quote"
+  },
+  "OMXSTO:HACK": {
+   "isin": "SE0025138357",
+   "currency": "SEK",
+   "price": 57.7,
+   "country": "Sweden",
+   "size": "small",
+   "cap": 1547000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.316286,
+      0.085811,
+      0.008279,
+      0.246488,
+      0.066851
+     ],
+     "d": [
+      0.183354,
+      0.01228,
+      0.012252,
+      0.215918,
+      0.079287
+     ],
+     "fixed": 0.42776612,
+     "dynamic": 0.44613034
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:3319": {
+   "isin": "CNE100002RY5",
+   "currency": "HKD",
+   "price": 2.385,
+   "country": "China",
+   "size": "small",
+   "cap": 429260000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.255113,
+      0.135105,
+      0.013113,
+      0.359412,
+      0.063598
+     ],
+     "d": [
+      0.166128,
+      0.147002,
+      0.003989,
+      0.092413,
+      0.059622
+     ],
+     "fixed": 0.35257422,
+     "dynamic": 0.35736208
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:6098": {
+   "isin": "KYG2453A1085",
+   "currency": "HKD",
+   "price": 4.635,
+   "country": "China",
+   "size": "small",
+   "cap": 1939100000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.253385,
+      0.132801,
+      0.017656,
+      0.342156,
+      0.07107
+     ],
+     "d": [
+      0.173403,
+      0.148147,
+      0.004372,
+      0.165454,
+      0.074468
+     ],
+     "fixed": 0.41559573,
+     "dynamic": 0.41820802
+    }
+   },
+   "basis": "quote"
+  },
+  "KRX:002790": {
+   "isin": "KR7002790004",
+   "currency": "KRW",
+   "price": 27450,
+   "country": "South Korea",
+   "size": "small",
+   "cap": 1611600000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.289647,
+      0.131363,
+      0.010924,
+      0.277345,
+      0.058775
+     ],
+     "d": [
+      0.204766,
+      0.134026,
+      0.005552,
+      0.222716,
+      0.067832
+     ],
+     "fixed": 0.8006402,
+     "dynamic": 0.80593829
+    }
+   },
+   "basis": "quote"
+  },
+  "HKEX:3888": {
+   "isin": "KYG5264Y1089",
+   "currency": "HKD",
+   "price": 19.43,
+   "country": "China",
+   "size": "mid",
+   "cap": 3471000000,
+   "fy": "2025-12-31",
+   "model": {
+    "5": {
+     "p": [
+      0.261381,
+      0.129672,
+      0.016282,
+      0.300217,
+      0.067874
+     ],
+     "d": [
+      0.125621,
+      0.131021,
+      0.005009,
+      0.149101,
+      0.053164
+     ],
+     "fixed": 0.68637311,
+     "dynamic": 0.69976521
+    }
+   },
+   "basis": "quote"
+  },
+  "SIX:BYS": {
+   "isin": "CH0244017502",
+   "currency": "CHF",
+   "price": 144,
+   "country": "Switzerland",
+   "size": "small",
+   "cap": 336020000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.231731,
+      0.127799,
+      0.010581,
+      0.315749,
+      0.055821
+     ],
+     "d": [
+      0.140062,
+      0.137832,
+      0.009189,
+      0.182117,
+      0.071373
+     ],
+     "fixed": 0.34887939,
+     "dynamic": 0.34106861
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:CBLL": {
+   "isin": "US15678C1027",
+   "currency": "USD",
+   "price": 30.82,
+   "country": "United States",
+   "size": "small",
+   "cap": 1207800000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.197667,
+      0.109204,
+      0.068462,
+      0.491508,
+      0.265877
+     ],
+     "d": [
+      0.041968,
+      0.073441,
+      0.099277,
+      0.040638,
+      0.151256
+     ],
+     "fixed": 0.04952432,
+     "dynamic": 0.04991572
+    }
+   },
+   "basis": "quote"
+  },
+  "NASDAQ:TVTX": {
+   "isin": "US89422G1076",
+   "currency": "USD",
+   "price": 59.015,
+   "country": "United States",
+   "size": "mid",
+   "cap": 5635700000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.177278,
+      0.113503,
+      0.06753,
+      0.602723,
+      0.334403
+     ],
+     "d": [
+      0.020119,
+      0.052589,
+      0.080078,
+      0.151428,
+      0.221571
+     ],
+     "fixed": 0.04929494,
+     "dynamic": 0.09495287
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:000670": {
+   "isin": "CNE0000000V8",
+   "currency": "CNY",
+   "price": 5.57,
+   "country": "China",
+   "size": "small",
+   "cap": 710510000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.13909,
+      0.091713,
+      0.064098,
+      0.615183,
+      0.158637
+     ],
+     "d": [
+      0.012612,
+      0.075488,
+      0.092198,
+      0.192667,
+      0.021954
+     ],
+     "fixed": 0.06917646,
+     "dynamic": 0.06424373
+    }
+   },
+   "basis": "quote"
+  },
+  "SSE:600733": {
+   "isin": "CNE000000LP1",
+   "currency": "CNY",
+   "price": 3.43,
+   "country": "China",
+   "size": "mid",
+   "cap": 3227800000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.159338,
+      0.099983,
+      0.063645,
+      0.50422,
+      0.131743
+     ],
+     "d": [
+      0.016958,
+      0.084279,
+      0.094434,
+      0.050104,
+      0.022321
+     ],
+     "fixed": 0.00415134,
+     "dynamic": 0.00383062
+    }
+   },
+   "basis": "quote"
+  },
+  "ADX:PUREHEALTH": {
+   "isin": "AEE01362P238",
+   "currency": "AED",
+   "price": 2.77,
+   "country": "United Arab Emirates",
+   "size": "mid",
+   "cap": 8518000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.297389,
+      0.075361,
+      0.009601,
+      0.201233,
+      0.054526
+     ],
+     "d": [
+      0.065509,
+      0.012732,
+      0.007223,
+      0.143523,
+      0.040232
+     ],
+     "fixed": 0.32620164,
+     "dynamic": 0.32694802
+    }
+   },
+   "basis": "quote"
+  },
+  "LJSE:KRKG": {
+   "isin": "SI0031102120",
+   "currency": "EUR",
+   "price": 255,
+   "country": "Slovenia",
+   "size": "mid",
+   "cap": 8331500000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.297274,
+      0.070255,
+      0.007531,
+      0.203539,
+      0.048456
+     ],
+     "d": [
+      0.093408,
+      0.000868,
+      0.008054,
+      0.165362,
+      0.055744
+     ],
+     "fixed": 0.56288953,
+     "dynamic": 0.5777084
+    }
+   },
+   "basis": "quote"
+  },
+  "CSEMA:IAM": {
+   "isin": "MA0000011488",
+   "currency": "MAD",
+   "price": 90.5,
+   "country": "Morocco",
+   "size": "mid",
+   "cap": 7401100000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.289539,
+      0.062526,
+      0.007207,
+      0.196091,
+      0.048302
+     ],
+     "d": [
+      0.098772,
+      0.016744,
+      0.009449,
+      0.208271,
+      0.065817
+     ],
+     "fixed": 0.4358815,
+     "dynamic": 0.44431675
+    }
+   },
+   "basis": "quote"
+  },
+  "PSE:OGP": {
+   "isin": "PH0000058638",
+   "currency": "PHP",
+   "price": 28.45,
+   "country": "Philippines",
+   "size": "small",
+   "cap": 991580000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.300898,
+      0.076167,
+      0.008844,
+      0.217071,
+      0.054326
+     ],
+     "d": [
+      0.150761,
+      0.004694,
+      0.011492,
+      0.224046,
+      0.068374
+     ],
+     "fixed": 0.62683313,
+     "dynamic": 0.63057083
+    }
+   },
+   "basis": "quote"
+  },
+  "OMXHEX:KREATE": {
+   "isin": "FI4000476866",
+   "currency": "EUR",
+   "price": 32.2,
+   "country": "Finland",
+   "size": "small",
+   "cap": 309260000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.210581,
+      0.06747,
+      0.012941,
+      0.476026,
+      0.139353
+     ],
+     "d": [
+      0.093119,
+      0.010358,
+      0.011973,
+      0.131364,
+      0.127548
+     ],
+     "fixed": 0.82335605,
+     "dynamic": 0.84191147
+    }
+   },
+   "basis": "quote"
+  },
+  "SZSE:002709": {
+   "isin": "CNE100001RG4",
+   "currency": "CNY",
+   "price": 24.7,
+   "country": "China",
+   "size": "mid",
+   "cap": 7362000000,
+   "fy": null,
+   "model": {
+    "5": {
+     "p": [
+      0.209552,
+      0.074077,
+      0.023885,
+      0.399833,
+      0.125241
+     ],
+     "d": [
+      0.004755,
+      0.009018,
+      0.011461,
+      0.020769,
+      0.005652
+     ],
+     "fixed": 0.79490247,
+     "dynamic": 0.85197375
+    }
+   },
+   "basis": "quote"
+  }
+ },
+ "sha256": "5d077caed3ab565b3f978f1a16aec6bf225378b1e4cbc1950313ab8dd6304dcf"
+}
