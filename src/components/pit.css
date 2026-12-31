@@ -1,10 +1,10 @@
 .pit{min-width:0}.pit .proof-rate b{display:block;margin-top:6px}
 .pit .proof{margin:14px 0}
 .pit p{line-height:1.6;margin:10px 0}
-.pit .pit-bars{display:grid;gap:11px;margin:16px 0}
-.pit-bars>div{display:grid;grid-template-columns:minmax(135px,23%) minmax(24px,1fr) 82px;align-items:center;gap:10px;font-size:13px}
-.pit-bars>div>span:nth-child(2){background:var(--line);border-radius:4px;overflow:hidden}
-.pit-bars i{height:10px;display:block;border-radius:4px}
+.pit .pit-bars{display:grid;gap:3px;margin:12px 0 4px}
+.pit-bars>button{border:0;background:none;color:inherit;font-family:inherit;text-align:left;width:100%;padding:5px 8px;margin:0 -8px;border-radius:8px;cursor:pointer;display:grid;grid-template-columns:minmax(135px,23%) minmax(24px,1fr) 82px;align-items:center;gap:10px;font-size:13px}
+.pit-bars>button>span:nth-child(2){background:var(--line);border-radius:5px;position:relative}.pit-bars>button:hover,.pit-bars>button.on{background:var(--soft)}.pit-bars u{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--text);opacity:.75}.pit-bars.pick>button:not(.on) i{opacity:.55}.pit .pit-tip{margin:0 0 12px;font-size:12.5px;color:var(--muted);min-height:1.5em}
+.pit-bars i{height:14px;display:block;border-radius:5px;transition:opacity .2s}
 .pit-bars b{text-align:right;font:600 14px var(--mono)}
 .pit-table{overflow:auto;margin:12px 0}
 .pit .simple th{white-space:nowrap}
@@ -12,4 +12,4 @@
 .pit details{margin:10px 0}
 .pit summary{cursor:pointer;color:var(--accent)}
 .pit small{color:var(--muted);line-height:1.5}
-@media(max-width:600px){.pit-bars>div{grid-template-columns:118px minmax(12px,1fr) 60px;gap:6px;font-size:12px}.pit-bars b{font-size:12px}.pit .proof-head{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.pit-bars>button{grid-template-columns:118px minmax(12px,1fr) 60px;gap:6px;font-size:12px}.pit-bars b{font-size:12px}.pit .proof-head{align-items:flex-start;flex-direction:column}}

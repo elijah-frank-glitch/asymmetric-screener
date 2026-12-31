@@ -1,3 +1,4 @@
+import { callOf } from "../format.js";
 import React, { useEffect, useMemo, useState } from "react";
 import { BUCKETS, MAX_MONTHS, MIN_MONTHS, SIMULATIONS, correlationMatrix, latentCorrelation,
   monthLabel, monthlySeries } from "../correlations.js";
@@ -122,7 +123,7 @@ export default function CorrelationMatrix({ D, picks, results, historicalOnly = 
   const historical = historicalOnly || (mode == null ? observed.pairs.length > 0 : mode === "history");
   const { matrix, pairs, columns } = historical ? observed : results.simulated;
   const symbols = picks.map(p => D.sym[p.i]);
-  const tickers = picks.map(p => D.ticker[p.i]);
+  const tickers = picks.map(p => callOf(D, p.i));
   const labels = tickers.map((t, i) => tickers.indexOf(t) === tickers.lastIndexOf(t) ? t : symbols[i]);
   const start = data ? data.end - windowSize + 1 : 0;
   const count = n * (n - 1) / 2;

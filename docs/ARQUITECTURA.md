@@ -28,6 +28,21 @@ Todo se ejecuta en el navegador. No hay servidor propio ni cuentas: los datos se
 
 `scripts/fetch-annual.mjs` obtiene hasta doce ejercicios por empresa. `scripts/build-data.mjs` los reparte en `public/data/years/` y calcula las métricas de constancia. Un año que falta corta la racha: nunca se salta. Si la descarga falla, se usa `data/annual.json.gz`.
 
+## La ficha a fondo
+
+- `src/statements.js` reúne los cuatro estados a partir de tres fuentes, en este orden: SEC (`data/statements-us.json.gz`), historia anual corta y estados ampliados (`data/statements.json.gz`, opcional). Lo que no está se queda vacío. También contiene los supuestos (`KNOBS`, `presets`) y la proyección (`project`), con sus reglas escritas junto al código.
+- `src/verdict.js` deduce ventajas, desventajas, puntos de mejora, moat y preguntas. Cada veredicto lleva el dato que lo sostiene; sin dato no hay veredicto. El moat fundamental separa lo que dice la descripción de lo que muestran las cifras.
+- `src/components/Dossier.jsx` dibuja las seis piezas y la capa que se abre al tocarlas. `scripts/build-data.mjs` publica `public/data/st/` en bloques de cien empresas y la ficha pide solo el suyo.
+
+## Big Bang y buscador
+
+- `src/cover/bang.js` es el motor de partículas y `src/components/BigBang.jsx` el guion. Al terminar, cada partícula viaja al lugar que su empresa ocupa en el cielo de la portada (`Field.restAt`). La primera visita ve la guía completa; las siguientes, una versión corta. No aparece con movimiento reducido ni al abrir un enlace directo.
+- `src/components/SearchLayer.jsx` es el buscador a pantalla completa. Sus piezas viven en `src/search/parts.js` y una prueba comprueba que el intérprete entiende cada una.
+
+## Tacto
+
+- `src/touch.js` ilumina e inclina las tarjetas con el ratón o el dedo, con un solo oyente. Las gráficas usan `probe()` para leerse igual de ambas formas. `useReveal` anima lo que entra en pantalla y marca solo lo que observa: si algo falla, el contenido sigue visible.
+
 ## Añadir una orden a la terminal
 
 1. Declararla en `COMMANDS`, dentro de `src/terminal/commands.js`, con un ejemplo que funcione.

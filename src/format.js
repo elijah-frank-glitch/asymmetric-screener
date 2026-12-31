@@ -54,3 +54,6 @@ export function fmtMetric(x, id, unit) {
   return fmtByUnit(x, unit);
 }
 export const money = (x, cur) => (ok(x) ? x.toLocaleString("es", { maximumFractionDigits: x >= 1000 ? 0 : x < 1 ? 4 : 2 }) + " " + (cur || "") : "—");
+
+// Un código numérico (Corea, Japón, China) no dice nada: se muestra el principio del nombre
+export const callOf = (D, j) => (/^\d+$/.test(D.ticker[j]) ? ((w) => w.slice(0, w.slice(0, 2).join(" ").length < 5 ? 3 : 2).join(" "))(D.name[j].split(/[\s,]+/)) : D.ticker[j]);

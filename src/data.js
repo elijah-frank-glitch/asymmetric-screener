@@ -97,3 +97,10 @@ export async function loadYears(i) {
   if (!blockLoads.has(key)) blockLoads.set(key, cachedBytes(`/data/years/${k}.json`, META?.builtAt).then((b) => JSON.parse(new TextDecoder().decode(b))).catch((e) => { blockLoads.delete(key); throw e; }));
   return (await blockLoads.get(key))[i - k * B] ?? null;
 }
+
+// Estados financieros de una empresa: [estados de la SEC o null, estados ampliados o null]
+export async function loadStatements(i) {
+  const B = 100, k = Math.floor(i / B), key = "s" + k;
+  if (!blockLoads.has(key)) blockLoads.set(key, cachedBytes(`/data/st/${k}.json`, META?.builtAt).then((b) => JSON.parse(new TextDecoder().decode(b))).catch((e) => { blockLoads.delete(key); throw e; }));
+  return (await blockLoads.get(key))[i - k * B] ?? [null, null];
+}

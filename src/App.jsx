@@ -1,4 +1,5 @@
 import React, { lazy, Suspense, useEffect, useMemo, useRef, useState, useCallback } from "react";
+import { useReveal } from "./components/CompanyWorld.jsx";
 import { loadData, ensureMetrics } from "./data.js";
 import { CORE_IDS, runModel, passesFilters, DEFAULT_FILTERS, detail } from "./engine.js";
 import { strategies as PRESETS } from "./adaptive.js";
@@ -14,6 +15,7 @@ import Dock from "./terminal/Dock.jsx";
 import Ideas from "./components/Ideas.jsx";
 import TopSearch from "./components/TopSearch.jsx";
 import Cover from "./components/Cover.jsx";
+import BigBang, { BangContext, firstBang } from "./components/BigBang.jsx";
 import { MAX_QUERY } from "./search/parse.js";
 import { TABS } from "./tabs.js";
 import Sidebar from "./components/Sidebar.jsx";
@@ -70,7 +72,8 @@ function loadSettings() {
   return defaultSettings();
 }
 
-export default function App() {
+function Main({ onWorld, onProgress, onFail }) {
+  const [ask, setAsk] = useState(0); // sube cuando alguien pide abrir el buscador desde la presentación
   const [D, setD] = useState(null);
   const [meta, setMeta] = useState(null);
   const [progress, setProgress] = useState(0);
@@ -329,6 +332,13 @@ export default function App() {
     load: { metrics: (ids) => ensureMetrics(D, ids), returns: () => getFile(fileUrl("/returns-monthly.json", "2")), history: loadHistory, themes: () => getFile(fileUrl("/data/search/themes.json", meta.builtAt)).then((t) => { if (t.builtAt !== meta.builtAt) throw Error("versión"); return t; }) },
     act: { open: setSel, goTab: (k) => { setSel(null); setTab(k); }, addPosition, addAlert } }), [D, meta, R, ranked, rankPos, settings]);
 
+  const shell = useRef(null); useReveal(shell, !!(D && meta));
+  useEffect(() => { const b = shell.current?.querySelector(".tabs [aria-current]"), n = b?.parentElement; if (n) n.scrollTo({ left: b.offsetLeft - n.offsetLeft - n.clientWidth / 2 + b.offsetWidth / 2, behavior: "smooth" }); }, [tab, !!D]);
+  useEffect(() => { onProgress(progress); }, [progress]);
+  useEffect(() => { if (err) onFail(); }, [err]);
+  const born = !!(D && meta && R && ranked?.length); // se avisa una sola vez: el Big Bang no necesita los recálculos posteriores
+  useEffect(() => { if (born) onWorld({ D, meta, ranked, act: { open: setSel, tab: (k) => { setSel(null); setTab(k); if (k === "ideas") setAsk((n) => n + 1); } } }); }, [born]);
+
   if (err) return <div className="loading"><div>Error cargando datos: {err}</div></div>;
   if ((!D || !meta) && !window.location.hash) return (
     <div className="app on-cover">
@@ -352,7 +362,7 @@ export default function App() {
 
   const fetched = new Date(meta.fetchedAt);
   return (
-    <div className={"app with-dock" + (cover || tab === "galaxy" ? " on-cover" : "")}>
+    <div ref={shell} className={"app with-dock" + (cover || tab === "galaxy" ? " on-cover" : "")}>
       <header className="top">
         <Brand />
         <nav className="tabs">
@@ -367,14 +377,14 @@ export default function App() {
           <div><b>{D.n.toLocaleString("es")}</b> acciones · <b>{meta.countries.length}</b> países · <b>{meta.exchanges.length}</b> bolsas</div>
           <div>Datos al {fetched.toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" })} · {busy ? <span className="calc">calculando…</span> : <>modelo en {Math.round(R?.ms || 0)} ms</>}</div>
         </div>
-        <button className="btn small" onClick={() => doShare()} title="Copiar un link con tus ajustes actuales">🔗 Compartir</button>
-        <a className="btn small" href="/Universo_Global_Multibagger.xlsx" title="Exportación del modelo clásico ADN a 5 años" download>Excel ADN</a>
+        <button className="btn small top-act" onClick={() => doShare()} title="Copiar un enlace con tus ajustes actuales" aria-label="Compartir"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8" /></svg><span>Compartir</span></button>
+        <a className="btn small top-act" aria-label="Descargar Excel ADN" href="/Universo_Global_Multibagger.xlsx" title="Exportación del modelo clásico ADN a 5 años" download><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 11l4 4 4-4M4 19h16" /></svg><span>Excel ADN</span></a>
         <ThemeButton />
       </header>
 
       <Suspense fallback={<main className="main"><div className="loading">Cargando…</div></main>}>
       {tab === "home" && <Home D={D} meta={meta} R={R} ranked={ranked} rankPos={rankPos} setSel={setSel} openTab={setTab} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} state={state} vigil={vigil} />}
-      {tab === "ideas" && <Ideas D={D} meta={meta} R={R} ranked={ranked} query={ideaQuery} setQuery={setIdeaQuery} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} openTab={setTab} openGalaxy={openGalaxy} />}
+      {tab === "ideas" && <Ideas D={D} meta={meta} R={R} ranked={ranked} query={ideaQuery} setQuery={setIdeaQuery} ask={ask} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} openTab={setTab} openGalaxy={openGalaxy} />}
       {tab === "galaxy" && <GalaxyTab D={D} meta={meta} R={R} goal={voyage} setGoal={setVoyage} setSel={setSel} openIdea={openIdea} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} />}
       {tab==="ml"&&<MLResearch D={D} meta={meta} state={mlState} patch={patchML} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length>=MAX_COMPARE}/>}
       {tab === "screener" && (
@@ -438,6 +448,12 @@ export default function App() {
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
+}
+
+// El Big Bang vive fuera de la página para no reiniciarse cuando llegan los datos
+export default function App() {
+  const [bang, setBang] = useState(firstBang), [world, setWorld] = useState(null), [progress, setProgress] = useState(0);
+  return <BangContext.Provider value={setBang}><Main onWorld={setWorld} onProgress={setProgress} onFail={() => setBang(null)} />{bang && <BigBang mode={bang} world={world} progress={progress} act={world?.act} onEnd={() => setBang(null)} />}</BangContext.Provider>;
 }
 
 function Brand() {

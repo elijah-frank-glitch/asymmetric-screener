@@ -1,3 +1,4 @@
+import { callOf } from "../format.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import "./company-world.css";
 import World, { Stamp } from "../world/World.jsx";
@@ -20,7 +21,6 @@ const SERIES = [
 ];
 const LENS = { growth: "rev", cash: "fcf", debt: "debt", price: "rev" };
 // un símbolo solo numérico (Asia) no le dice nada a nadie: se muestra el nombre corto
-const callOf = (D, j) => (/^\d+$/.test(D.ticker[j]) ? D.name[j].split(/[\s,]+/).slice(0, 2).join(" ") : D.ticker[j]);
 function tale(id, rows, at) {
   const s = SERIES.find((x) => x.id === id), a = rows.filter((r) => ok(s.val(r))), f = a[0], l = a.at(-1); if (a.length < 2) return ""; const up = rows.filter((r) => ok(r.g)), yes = a.filter((r) => s.val(r) > 0).length, sum = (k) => a.reduce((t, r) => t + (ok(r[k]) ? r[k] : 0), 0);
   if (id === "rev") return `De ${fmtUsd(f.rev)} en ${f.year} a ${fmtUsd(l.rev)} en ${l.year}${l.rev > f.rev ? `, ${times(l.rev / f.rev)} más grande` : ""}. Creció en ${up.filter((r) => r.g > 0).length} de ${up.length} años.`;
@@ -111,8 +111,8 @@ export function DollarFlow({ D, i, v }) {
 // Las tarjetas entran cuando se llega a ellas y sus barras crecen entonces; lo que se carga después también cuenta.
 export function useReveal(ref, on = true) {
   useEffect(() => {
-    const box = ref.current; if (!on || !box || still() || !("IntersectionObserver" in window)) return; box.classList.add("reveal"); const what = ".ov-card,.box,.cards,.research-summary,.ql-divider";
-    const see = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); see.unobserve(e.target); } }, { root: box, rootMargin: "0px 0px -8% 0px" }), scan = () => { for (const el of box.querySelectorAll(what)) if (!el.dataset.rv) { el.dataset.rv = "1"; see.observe(el); } }; scan();
-    const mo = new MutationObserver(scan); mo.observe(box, { childList: true, subtree: true }); return () => { see.disconnect(); mo.disconnect(); box.classList.remove("reveal"); };
+    const box = ref.current; if (!on || !box || still() || !("IntersectionObserver" in window)) return; const what = ".ov-card,.box,.cards,.kpis,.tcards,.research-summary,.ql-divider", mine = box.closest("dialog"); // lo que está en otra ventana lo anima esa ventana
+    const see = new IntersectionObserver((es) => { for (const e of es) if (e.isIntersecting) { e.target.classList.add("in"); see.unobserve(e.target); } }, { root: box, rootMargin: "0px 0px 14% 0px" }), scan = () => { for (const el of box.querySelectorAll(what)) if (!el.dataset.rv && el.closest("dialog") === mine) { el.dataset.rv = "1"; el.classList.add("rv"); see.observe(el); } }; scan();
+    const mo = new MutationObserver(scan); mo.observe(box, { childList: true, subtree: true }); return () => { see.disconnect(); mo.disconnect(); for (const el of box.querySelectorAll(".rv:not(.in)")) el.classList.add("in"); };
   }, [on]);
 }

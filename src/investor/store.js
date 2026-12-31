@@ -2,7 +2,7 @@
 // Vive solo en este navegador (localStorage) y entra en la copia de seguridad del diario.
 import { useSyncExternalStore } from "react";
 const KEY = "asymmetric.investor.v1";
-export const MAX_POSITIONS = 200, MAX_ALERTS = 200, MAX_SEEN = 600;
+export const MAX_ANSWERS = 400, MAX_POSITIONS = 200, MAX_ALERTS = 200, MAX_SEEN = 600;
 export const ALERTS = {
   below: { label: "Precio en o por debajo de", unit: "price" },
   above: { label: "Precio en o por encima de", unit: "price" },
@@ -19,7 +19,7 @@ const fill = (x, base, lo, hi) => Object.fromEntries(Object.entries(base).map(([
 
 // Lo guardado puede venir roto, manipulado o de un archivo ajeno: se reconstruye campo por campo.
 export function cleanInvestor(x) {
-  const out = { positions: [], alerts: [], rules: { ...RULES }, goal: { ...GOAL }, cash: 0, seen: null };
+  const out = { positions: [], alerts: [], rules: { ...RULES }, goal: { ...GOAL }, cash: 0, seen: null, answers: {} };
   if (!x || typeof x !== "object" || Array.isArray(x)) return out;
   const had = new Set();
   for (const p of Array.isArray(x.positions) ? x.positions : []) {
@@ -37,6 +37,8 @@ export function cleanInvestor(x) {
   }
   out.rules = fill(x.rules, RULES, 1, 100); out.goal = fill(x.goal, GOAL, 0, 1e12); out.goal.years = Math.min(60, Math.max(1, out.goal.years));
   out.cash = num(x.cash, 0, 1e12) ?? 0;
+  // respuestas a las preguntas de «Qué vigilar»: { empresa: { pregunta: texto } }
+  let left = MAX_ANSWERS; for (const [sym, qs] of Object.entries(x.answers && typeof x.answers === "object" ? x.answers : {})) { if (!validSym(sym) || !qs || typeof qs !== "object") continue; const keep = Object.entries(qs).filter(([q, a]) => q.length <= 120 && q !== "__proto__" && typeof a === "string" && a.trim() && left-- > 0).map(([q, a]) => [q, a.slice(0, 1200)]); if (keep.length) out.answers[sym] = Object.fromEntries(keep); }
   const cut = (c) => {
     if (!c || typeof c.cut !== "string" || c.cut.length > 40 || !c.vals || typeof c.vals !== "object") return null;
     const vals = {}; let n = 0;
@@ -66,6 +68,7 @@ export function addPosition({ sym, qty, cost }, replace = false) {
   const merged = old && !replace ? { sym, qty: old.qty + qty, cost: old.cost && cost ? (old.cost * old.qty + cost * qty) / (old.qty + qty) : old.cost ?? cost } : { sym, qty, cost };
   setInvestor({ positions: [...all.filter((p) => p.sym !== sym), { ...merged, at: Date.now() }] });
 }
+export const setAnswer = (sym, q, text) => setInvestor((s) => ({ answers: { ...s.answers, [sym]: { ...s.answers[sym], [q]: text } } }));
 export const removePosition = (sym) => setInvestor((s) => ({ positions: s.positions.filter((p) => p.sym !== sym) }));
 export const addAlert = (sym, kind, value) => setInvestor((s) => ({ alerts: [{ sym, kind, value }, ...s.alerts.filter((a) => a.id !== sym + "|" + kind)] }));
 export const removeAlert = (id) => setInvestor((s) => ({ alerts: s.alerts.filter((a) => a.id !== id) }));
@@ -84,6 +87,6 @@ export function noteCut(cut, vals) {
 export function mergeInvestor(x) {
   const add = cleanInvestor(x), s = getInvestor();
   if (!x || typeof x !== "object") return 0;
-  setInvestor({ positions: [...s.positions, ...add.positions], alerts: [...s.alerts, ...add.alerts], ...(s.positions.length ? {} : { rules: add.rules, goal: add.goal, cash: add.cash }) });
+  setInvestor({ answers: { ...add.answers, ...s.answers }, positions: [...s.positions, ...add.positions], alerts: [...s.alerts, ...add.alerts], ...(s.positions.length ? {} : { rules: add.rules, goal: add.goal, cash: add.cash }) });
   return add.positions.length;
 }

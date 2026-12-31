@@ -1,9 +1,10 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "./cover.css";
-import { buildField, nearest, nearestSky, ramp, clamp01, toX, toY, X as RX, Y as RY } from "../cover/field.js";
+import { buildField, restAt, nearest, nearestSky, ramp, clamp01, toX, toY, X as RX, Y as RY } from "../cover/field.js";
 import { fmtX } from "../format.js";
 import { useWatch } from "../watch.js";
 import { useJournal } from "../journal.js";
+import { useBang } from "./BigBang.jsx";
 
 // Portada: un cielo sin estrellas donde cada punto es una empresa real de los datos.
 // Todo el movimiento es función del desplazamiento (p de 0 a 1), así que se puede recorrer en ambos sentidos.
@@ -18,10 +19,22 @@ const beatOf = (p) => (p < 0.17 ? 0 : p < 0.47 ? 1 : p < 0.62 ? -1 : p < 0.875 ?
 // −1: la cámara cruza la cúpula y no hay texto encima
 const TONES = [[214, 122, 122], [136, 178, 232], [84, 224, 172]], STAR = [226, 236, 240];
 
-export default function Cover({ D, meta, R, ranked, progress, children, note, setSel, openTab, openGalaxy }) {
+// El buscador, plegado: un solo gesto lo despliega. El ejemplo se escribe solo para mostrar qué se le puede pedir.
+function Finder({ hints, open, live }) {
+  const ref = useRef(null), [text, setText] = useState("");
+  useEffect(() => {
+    if (!live || !hints.length || matchMedia("(prefers-reduced-motion: reduce)").matches) { setText(hints[0] ?? ""); return; }
+    let k = 0, n = 0, wait = 0; const t = setInterval(() => { if (document.hidden || document.documentElement.dataset.bang === "on") return; const s = hints[k % hints.length]; if (n < s.length) setText(s.slice(0, ++n)); else if (++wait > 46) { wait = 0; n = 0; k++; } }, 42); return () => clearInterval(t);
+  }, [hints, live]);
+  const go = () => { const b = ref.current.getBoundingClientRect(); open({ x: b.left + b.width / 2, y: b.top + b.height / 2 }); };
+  const tilt = (e) => { const b = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty("--mx", ((100 * (e.clientX - b.left)) / b.width).toFixed(1) + "%"); };
+  return <button className="cv-find" ref={ref} onClick={go} onPointerMove={tilt} aria-label="Buscar empresas"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m15.5 15.5 5 5" /></svg><b>Buscar</b><span aria-hidden="true">{text}<i /></span></button>;
+}
+
+export default function Cover({ D, meta, R, ranked, progress, search, hints = [], setSel, openTab, openGalaxy }) {
   const root = useRef(null), canvas = useRef(null), stage = useRef(null), L = useRef({}), view = useRef({ p: 0, at: 0, mx: 0, my: 0, tx: 0, ty: 0 });
   const [beat, setBeat] = useState(0), [tip, setTip] = useState(null), [sector, setSector] = useState(-1);
-  const watch = useWatch(), journal = useJournal(), ready = !!(D && R && ranked?.length);
+  const bang = useBang(), watch = useWatch(), journal = useJournal(), ready = !!(D && R && ranked?.length);
   const field = useMemo(() => (ready ? buildField({ n: D.n, ranked, base: R.base, bear: R.bear, mcap: D.cols.mcap, sector: D.sector }) : null), [D, R, ranked, ready]);
   const order = useMemo(() => (field ? Int32Array.from(field.id, (_, k) => k).sort((a, b) => field.size[a] - field.size[b]) : null), [field]);
   const layer = (k) => (el) => { L.current[k] = el; };
@@ -42,7 +55,7 @@ export default function Cover({ D, meta, R, ranked, progress, children, note, se
     const backdrop = () => {
       rest = document.createElement("canvas"); rest.width = cv.width; rest.height = cv.height;
       const c = rest.getContext("2d"); c.fillStyle = `rgb(${STAR})`;
-      for (let k = 0; k < field.rest.length; k++) { const i = field.rest[k], a = Math.imul(i + 1, 0x9e3779b1) >>> 0, b = Math.imul(a ^ (a >>> 15), 0x2c1b3c6d) >>> 0, z = ((a ^ b) >>> 24) / 255; c.globalAlpha = 0.07 + 0.36 * z * z * z; const s = (0.7 + 0.5 * z) * dpr; c.fillRect((a / 4294967296) * cv.width, (b / 4294967296) * cv.height, s, s); }
+      for (let k = 0; k < field.rest.length; k++) { const [x, y, z] = restAt(field.rest[k]); c.globalAlpha = 0.07 + 0.36 * z * z * z; const s = (0.7 + 0.5 * z) * dpr; c.fillRect(x * cv.width, y * cv.height, s, s); }
     };
     const stars = (p) => {
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
@@ -140,10 +153,8 @@ export default function Cover({ D, meta, R, ranked, progress, children, note, se
         </div>
 
         <section className="cv-beat cv-start" {...off(0)}>
-          <h2>¿Qué tipo de empresa estás buscando?</h2>
-          {D ? children : <div className="cv-load" role="status"><p>Cargando las acciones de todo el mundo…</p><div className="progress"><i style={{ width: Math.round((progress || 0) * 100) + "%" }} /></div></div>}
-          {field && <div className="cv-links"><button onClick={() => goTo(0.76)}>Ver el mapa de asimetría</button><button onClick={() => goTo(1)}>Seguir donde lo dejé</button></div>}
-          {note}
+          {D ? <Finder hints={hints} open={search} live={beat === 0} /> : <div className="cv-load" role="status"><p>Cargando las acciones de todo el mundo…</p><div className="progress"><i style={{ width: Math.round((progress || 0) * 100) + "%" }} /></div></div>}
+          {field && <div className="cv-links"><button onClick={() => openGalaxy()}>Entrar en la galaxia</button><button onClick={() => goTo(0.76)}>Ver el mapa de asimetría</button><button onClick={() => bang("full")}>Qué puedo hacer aquí</button></div>}
         </section>
 
         {D && <>

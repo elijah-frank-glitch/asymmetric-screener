@@ -1,4 +1,3 @@
-.portfolio-page .pgrid { grid-template-columns: minmax(225px, 26%) minmax(0, 1fr); }
 .portfolio-page .pgrid > * { min-width: 0; }
 .portfolio-page .modetoggle button:disabled { opacity: .54; cursor: not-allowed; }
 .portfolio-page .kpis .card em { color: var(--muted); }
@@ -48,5 +47,4 @@
   .cor-grid, .risk-grid, .stress-chart { grid-template-columns: minmax(0, 1fr); gap: 12px; }
 }
 @media (max-width: 1120px) {
-  .portfolio-page .pgrid { grid-template-columns: minmax(0, 1fr); }
 }

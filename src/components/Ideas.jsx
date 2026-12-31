@@ -22,6 +22,7 @@ import { generateTheses, hash } from "../search/generate.js";
 import { countryEs } from "../countries.js";
 import { Choice } from "./MLStudy.jsx";
 import Cover from "./Cover.jsx";
+import SearchLayer from "./SearchLayer.jsx";
 import { avColor } from "./Screener.jsx";
 
 const EXAMPLES = [
@@ -169,13 +170,15 @@ function RefineBar({ onRefine, onUndo, canUndo, count, busy }) {
   );
 }
 
-export default function Ideas({ D, meta, R, ranked, query, setQuery, setSel, cmpSet, toggleCmp, full, openTab, openGalaxy }) {
+export default function Ideas({ D, meta, R, ranked, query, setQuery, ask = 0, setSel, cmpSet, toggleCmp, full, openTab, openGalaxy }) {
   const [text, setText] = useState(query), [idea, setIdea] = useState(null), [revision, setRevision] = useState(0), [busy, setBusy] = useState(false);
   const [goal, setGoal] = useState(2), [h, setH] = useState(5), [sort, setSort] = useState("match"), [limit, setLimit] = useState(25);
   const { ml, study } = useResearch(meta), { themes, error: themeError } = useThemes(meta);
   const [H, setHist] = useState(null), [histError, setHistError] = useState(false);
   const input = useRef(null), job = useRef(0), [why, setWhy] = useState(null), [view, setView] = useState("worlds");
 
+  const [layer, setLayer] = useState(null); // buscador desplegado: desde qué punto de la pantalla nace
+  useEffect(() => { if (ask) { const t = setTimeout(() => setLayer({ x: innerWidth / 2, y: innerHeight * 0.7 }), 450); return () => clearTimeout(t); } }, [ask]);
   const [past, setPast] = useState([]); // versiones anteriores de la idea, para "Deshacer"
 
   const resolve = useCallback((q) => resolveIdea(D, meta, q), [D, meta]);
@@ -183,7 +186,7 @@ export default function Ideas({ D, meta, R, ranked, query, setQuery, setSel, cmp
     const q = value.trim().slice(0, MAX_QUERY), id = ++job.current;
     setText(q); setQuery(q); setLimit(13); setPast([]); setWhy(null);
     if (!q) { setIdea(null); setBusy(false); return; }
-    setBusy(true);
+    setLayer(null); setBusy(true);
     const p = await resolve(q);
     if (id !== job.current) return;
     if (p.goal) setGoal(p.goal);
@@ -263,13 +266,10 @@ export default function Ideas({ D, meta, R, ranked, query, setQuery, setSel, cmp
             <button className="btn primary" type="submit" disabled={busy}>{busy ? "Buscando…" : "Buscar"}</button>
           </form>
   );
-  if (!query) return (
-    <Cover D={D} meta={meta} R={R} ranked={ranked} setSel={setSel} openTab={openTab} openGalaxy={openGalaxy}
-      note={<p className="cv-note">Todo ocurre en tu navegador: lo que escribes no se envía a ningún servidor. Herramienta educativa, no es asesoría de inversión.</p>}>
-      {form}
-      <div className="idea-examples">{EXAMPLES.map((x) => <button key={x} onClick={() => submit(x)}>{x}</button>)}</div>
-    </Cover>
-  );
+  if (!query) return <>
+    <Cover D={D} meta={meta} R={R} ranked={ranked} setSel={setSel} openTab={openTab} openGalaxy={openGalaxy} hints={EXAMPLES} search={setLayer} />
+    {layer && <SearchLayer D={D} meta={meta} from={layer} text={text} setText={setText} submit={submit} busy={busy} examples={EXAMPLES} close={() => setLayer(null)} open={(i) => { setLayer(null); setSel(i); }} />}
+  </>;
   return (
     <main className="main ml-main ideas">
       <div className="ml-wrap has-idea">
