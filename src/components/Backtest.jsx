@@ -1,3 +1,4 @@
+import { probe } from "../touch.js";
 import { PastGuide } from "../guide/Guide.jsx";
 import Vista, { Readouts } from "../vista/Vista.jsx";
 import { useFile } from "../ml/research.js";
@@ -17,7 +18,7 @@ const DEFAULT_THEORY = "adn";
 const PAL = { adn: "var(--s-green)", mayer: "var(--s-cyan)", value: "var(--s-blue)", disrupt: "var(--s-violet)", quality: "var(--s-pink)" };
 const EXTRA = ["var(--s-amber)", "var(--s-orange)", "var(--s-lime)", "var(--s-sky)", "var(--s-magenta)"];
 const SERIES = [
-  { key: "top5", name: "Portafolio Kelly de 5", color: "var(--s-green)" },
+  { key: "top5", name: "Cartera Kelly de 5", color: "var(--s-green)" },
   { key: "top20", name: "Top 20 (igual peso)", color: "var(--s-cyan)" },
   { key: "universe", name: "Universo filtrado", color: "var(--muted)" },
   { key: "spy", name: "S&P 500 (SPY)", color: "var(--text)" },
@@ -182,7 +183,7 @@ export function BacktestView({ B }) {
           </div>
 
           <div className="box">
-            <h4>Portafolio Kelly de 5 en cada fecha · retorno a {hLabel(h)}</h4>
+            <h4>Cartera Kelly de 5 en cada fecha · retorno a {hLabel(h)}</h4>
             <PicksList rows={rows} h={h} modelH={B.modelHorizon || 5} />
           </div>
         </>
@@ -205,7 +206,7 @@ function Kpis({ sum, h }) {
   return (
     <>
       <div className="kpis">
-        <div className="card"><small>Portafolio Kelly de 5</small><b className={cagrClass(sum.top5Cagr)}>{pct(sum.top5Cagr)}</b><em>CAGR · {excTxt(sum.top5Cagr)}</em></div>
+        <div className="card"><small>Cartera Kelly de 5</small><b className={cagrClass(sum.top5Cagr)}>{pct(sum.top5Cagr)}</b><em>CAGR · {excTxt(sum.top5Cagr)}</em></div>
         <div className="card"><small>Top 20 (igual peso)</small><b className={cagrClass(sum.top20Cagr)}>{pct(sum.top20Cagr)}</b><em>CAGR · {excTxt(sum.top20Cagr)}</em></div>
         <div className="card"><small>Universo filtrado</small><b className={cagrClass(sum.universeCagr)}>{pct(sum.universeCagr)}</b><em>CAGR · promedio igual peso</em></div>
         <div className="card"><small>S&amp;P 500 (SPY)</small><b className={cagrClass(sum.spyCagr)}>{pct(sum.spyCagr)}</b><em>CAGR · retorno total</em></div>
@@ -275,18 +276,17 @@ function ReturnsChart({ rows, h }) {
   const ys = (v) => P.t + (1 - (v - lo) / (hi - lo)) * (height - P.t - P.b);
   const y0 = ys(0);
   const anyPartial = rows.some((r) => r?.partial);
-  const hr = hover != null ? rows[hover] : null;
+  const hr = hover != null ? rows[hover] : null, up = (i) => ({ transformOrigin: `0 ${y0}px`, "--late": i * 0.05 + "s" });
 
   return (
     <div style={{ position: "relative" }}>
       <div style={{ overflowX: "auto" }}>
-        <svg viewBox={`0 0 ${W} ${height}`} width="100%" style={{ display: "block", minWidth: 560 }} onMouseLeave={() => setHover(null)}
-          onMouseMove={(e) => {
+        <svg viewBox={`0 0 ${W} ${height}`} width="100%" style={{ display: "block", minWidth: 560 }} className="probe" {...probe((e) => {
             const r = e.currentTarget.getBoundingClientRect();
             const x = ((e.clientX - r.left) / r.width) * W;
             const i = Math.floor((x - P.l) / gw);
             setHover(i >= 0 && i < n ? i : null);
-          }}>
+          }, () => setHover(null))}>
           <defs>
             <pattern id="bt-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
               <line x1="0" y1="0" x2="0" y2="5" stroke="var(--bg)" strokeWidth="2.2" />
@@ -295,7 +295,7 @@ function ReturnsChart({ rows, h }) {
           {ticks.map((t) => (
             <g key={t.toFixed(6)}>
               <line x1={P.l} x2={W - P.r} y1={ys(t)} y2={ys(t)} stroke={t === 0 ? "var(--line2)" : "var(--line)"} strokeDasharray={t === 0 ? "" : "3 3"} />
-              <text x={P.l - 7} y={ys(t) + 4} textAnchor="end" fontSize="10" fill="var(--dim)" fontFamily="JetBrains Mono">{fmtPct(t * 100, dec)}</text>
+              <text x={P.l - 7} y={ys(t) + 4} textAnchor="end" fontSize="10" fill="var(--dim)" fontFamily="var(--mono)">{fmtPct(t * 100, dec)}</text>
             </g>
           ))}
           {rows.map((r, i) => {
@@ -310,12 +310,12 @@ function ReturnsChart({ rows, h }) {
                   const x = gx + k * bw;
                   return r.partial ? (
                     <g key={s.key}>
-                      <rect x={x} y={y} width={bw - 1} height={hh} fill={s.color} opacity={0.55} />
-                      <rect x={x} y={y} width={bw - 1} height={hh} fill="url(#bt-hatch)" />
+                      <rect x={x} y={y} width={bw - 1} height={hh} className="grow" style={up(i)} fill={s.color} opacity={0.55} />
+                      <rect x={x} y={y} width={bw - 1} height={hh} className="grow" style={up(i)} fill="url(#bt-hatch)" />
                     </g>
-                  ) : <rect key={s.key} x={x} y={y} width={bw - 1} height={hh} fill={s.color} opacity={s.key === "universe" ? 0.75 : 0.95} />;
+                  ) : <rect key={s.key} x={x} y={y} width={bw - 1} height={hh} className="grow" style={up(i)} fill={s.color} opacity={s.key === "universe" ? 0.75 : 0.95} />;
                 })}
-                <text x={P.l + i * gw + gw / 2} y={height - 9} textAnchor="middle" fontSize="10" fill={r?.partial ? "var(--s-amber)" : "var(--dim)"} fontFamily="JetBrains Mono">
+                <text x={P.l + i * gw + gw / 2} y={height - 9} textAnchor="middle" fontSize="10" fill={r?.partial ? "var(--s-amber)" : "var(--dim)"} fontFamily="var(--mono)">
                   {n > 10 ? `'${yearOf(r?.date).slice(2)}` : yearOf(r?.date)}{r?.partial ? "*" : ""}
                 </text>
               </g>
@@ -327,7 +327,7 @@ function ReturnsChart({ rows, h }) {
         <div style={{ position: "absolute", top: 6, left: `${Math.min(78, Math.max(22, ((P.l + (hover + 0.5) * gw) / W) * 100))}%`, transform: "translateX(-50%)", background: "var(--panel)", border: "1px solid var(--line2)", borderRadius: 7, padding: "6px 9px", fontSize: 11, pointerEvents: "none", whiteSpace: "nowrap", zIndex: 2 }}>
           <div style={{ color: "var(--muted)", marginBottom: 3 }}>Desde el {fmtDate(hr.date)} · {hr.partial ? <span style={{ color: "var(--warn)" }}>periodo incompleto (hasta el corte)</span> : hLabel(h)}{ok(hr.n) ? ` · ${hr.n.toLocaleString("es")} empresas` : ""}</div>
           {SERIES.map((s) => (
-            <div key={s.key} style={{ color: s.color, fontFamily: "JetBrains Mono" }}>{s.name}: {pct(hr[s.key])}</div>
+            <div key={s.key} style={{ color: s.color, fontFamily: "var(--mono)" }}>{s.name}: {pct(hr[s.key])}</div>
           ))}
         </div>
       )}
@@ -356,7 +356,7 @@ function CalibChart({ calib, color }) {
   const bar = (v, x, fill, op, key) => {
     if (!ok(v)) return null;
     const y = Math.min(ys(v), y0), hh = Math.max(1, Math.abs(ys(v) - y0));
-    return <rect key={key} x={x} y={y} width={bw - 1} height={hh} fill={fill} opacity={op}><title>{pct(v)}</title></rect>;
+    return <rect key={key} x={x} y={y} width={bw - 1} height={hh} className="grow" style={{ transformOrigin: `0 ${y0}px` }} fill={fill} opacity={op}><title>{pct(v)}</title></rect>;
   };
   return (
     <div>
@@ -364,7 +364,7 @@ function CalibChart({ calib, color }) {
         {ticks.map((t) => (
           <g key={t.toFixed(6)}>
             <line x1={P.l} x2={W - P.r} y1={ys(t)} y2={ys(t)} stroke={t === 0 ? "var(--line2)" : "var(--line)"} strokeDasharray={t === 0 ? "" : "3 3"} />
-            <text x={P.l - 7} y={ys(t) + 4} textAnchor="end" fontSize="11" fill="var(--dim)" fontFamily="JetBrains Mono">{fmtPct(t * 100, dec)}</text>
+            <text x={P.l - 7} y={ys(t) + 4} textAnchor="end" fontSize="11" fill="var(--dim)" fontFamily="var(--mono)">{fmtPct(t * 100, dec)}</text>
           </g>
         ))}
         {calib.map((c, i) => {
@@ -373,7 +373,7 @@ function CalibChart({ calib, color }) {
             <g key={c.decile}>
               {bar(c.expCagr, gx, "var(--dim)", 0.6, "e")}
               {bar(c.realCagr, gx + bw, color, 0.95, "r")}
-              <text x={P.l + i * gw + gw / 2} y={height - 18} textAnchor="middle" fontSize="11" fill="var(--muted)" fontFamily="JetBrains Mono">{c.decile}</text>
+              <text x={P.l + i * gw + gw / 2} y={height - 18} textAnchor="middle" fontSize="11" fill="var(--muted)" fontFamily="var(--mono)">{c.decile}</text>
             </g>
           );
         })}
@@ -453,7 +453,7 @@ function IcBlock({ ic1, ic5 }) {
 
 function PicksList({ rows, h, modelH }) {
   const list = [...rows].filter(Boolean).reverse(); // reciente primero
-  if (!list.length) return <div className="small">No hay portafolios para este horizonte.</div>;
+  if (!list.length) return <div className="small">No hay carteras para este horizonte.</div>;
   return (
     <div>
       {list.map((r, i) => {
@@ -464,7 +464,7 @@ function PicksList({ rows, h, modelH }) {
             <summary style={{ cursor: "pointer", display: "flex", flexWrap: "wrap", gap: "4px 12px", alignItems: "baseline", fontSize: 12 }}>
               <b style={{ fontFamily: "var(--mono)" }}><span style={{ color: "var(--dim)" }}>▸ </span>{fmtDate(r.date)}</b>
               {r.partial && <span className="tag" style={{ color: "var(--warn)" }}>incompleto</span>}
-              <span className="neu">Portafolio <b className={rc(r.top5)} style={{ fontFamily: "var(--mono)" }}>{pct(r.top5)}</b></span>
+              <span className="neu">Cartera <b className={rc(r.top5)} style={{ fontFamily: "var(--mono)" }}>{pct(r.top5)}</b></span>
               <span className="neu">SPY <b className={rc(r.spy)} style={{ fontFamily: "var(--mono)" }}>{pct(r.spy)}</b></span>
               <span className="small" style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: "100%" }}>{picks.map((p) => p?.ticker).filter(Boolean).join(" · ")}</span>
             </summary>

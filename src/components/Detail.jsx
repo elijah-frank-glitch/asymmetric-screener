@@ -15,6 +15,7 @@ import CompanyWorld, { useReveal } from "./CompanyWorld.jsx";
 import { identityOf } from "../world/identity.js";
 import { useCalibration, theoryOf, calKelly } from "../calibration.js";
 import CalibratedBox from "./CalibratedBox.jsx";
+import Dossier, { useDossier } from "./Dossier.jsx";
 
 // Retorno esperado del modelo vs. lo que históricamente realizaron (mediana) las acciones de EE.UU. con un esperado similar
 export function CalibratedNote({ cagr, settings, label = "esta empresa" }) {
@@ -170,6 +171,8 @@ export default function Detail({ D, mlState, meta, R, i, settings, rank, total, 
   const isUS = /^(NASDAQ|NYSE|AMEX|NYSEARCA|BATS):/i.test(D.sym[i]);
   const id = useMemo(() => identityOf(D, i, co?.vals), [D, i, co]);
   useReveal(panel);
+  // expediente: null cerrado, {id, more} abierto en esa pieza
+  const K = useDossier({ D, meta, i, co }), [deep, setDeep] = useState(null), dig = React.useCallback((id, more) => setDeep({ id, more }), []);
   const chips = co ? signalChips(co.vals, isUS) : [];
   const tv = `https://www.tradingview.com/symbols/${D.sym[i].replace(":", "-")}/`;
   return (
@@ -178,12 +181,13 @@ export default function Detail({ D, mlState, meta, R, i, settings, rank, total, 
           <div className="rh-co"><h2><b>{D.ticker[i]}</b> {D.name[i]}</h2><p>{meta.industryEs[ind]}, {countryEs(meta.countries[D.country[i]])}. {meta.exchanges[D.exchange[i]]}{D.isin[i] ? <span className="rh-isin">, ISIN {D.isin[i]}</span> : null}</p></div>
           <div className="rh-do">{onShare && <button className="btn small" onClick={onShare} title="Copiar un enlace que abre esta ficha">Compartir</button>}{onCompare && <button className={`btn small ${inCompare ? "on" : ""}`} onClick={onCompare} disabled={!inCompare && cmpFull} title={!inCompare && cmpFull ? "Ya hay 4 empresas en la comparación" : ""}>{inCompare ? "En comparación" : "Comparar"}</button>}<button className="btn small close" onClick={onClose}>Volver</button></div>
         </div>
-        <div className="rn-row"><div className="rn-co"><b>{D.ticker[i]}</b><span>{co?.vals?.price!=null&&`${co.vals.price.toLocaleString("es",{maximumFractionDigits:2})} ${D.cur[i]||""}`}</span></div><nav className="research-nav" ref={navRef} aria-label="Secciones de la ficha">{[["world","Su mundo"],["overview","Resumen"],["quick","Vista rápida"],["ql-builder","Tu escenario"],["ml-detail","Probabilidades"],["summary","Tesis"],...(ev?[["valuation","Valoración"]]:[]),...(ev?.adaptive?[["engine","Pesos y sensibilidad"]]:[]),["business","Negocio y señales"],["bench-metrics",meta.catalog.length+" métricas"],["bench-competition","Competencia y moat"]].map(([id,label])=><button key={id} data-to={id} aria-current={here===id||undefined} onClick={()=>document.getElementById(id)?.scrollIntoView({block:"start"})}>{label}</button>)}</nav><button className="btn small rn-close" onClick={onClose}>← Volver</button></div>
+        <div className="rn-row"><div className="rn-co"><b>{D.ticker[i]}</b><span>{co?.vals?.price!=null&&`${co.vals.price.toLocaleString("es",{maximumFractionDigits:2})} ${D.cur[i]||""}`}</span></div><nav className="research-nav" ref={navRef} aria-label="Secciones de la ficha">{[["world","Su mundo"],["dossier","A fondo"],["overview","Resumen"],["quick","Vista rápida"],["ql-builder","Tu escenario"],["ml-detail","Probabilidades"],["summary","Tesis"],...(ev?[["valuation","Valoración"]]:[]),...(ev?.adaptive?[["engine","Pesos y sensibilidad"]]:[]),["business","Negocio y señales"],["bench-metrics",meta.catalog.length+" métricas"],["bench-competition","Competencia y moat"]].map(([id,label])=><button key={id} data-to={id} aria-current={here===id||undefined} onClick={()=>document.getElementById(id)?.scrollIntoView({block:"start"})}>{label}</button>)}</nav><button className="btn small rn-close" onClick={onClose}>← Volver</button></div>
       </div>
       <CompanyWorld D={D} meta={meta} i={i} co={co} ev={ev} H={H} id={id} onOpen={onOpen} quote={<Quote D={D} meta={meta} i={i} co={co} />} actions={<Follow sym={D.sym[i]} />}
         chips={chips.length > 0 && <div className="sigchips" aria-label="Señales">{chips.map((c) => <span key={c.t} className={`sigchip ${c.c}`} title={c.tip}>{c.t}</span>)}</div>} />
       <div className="db">
-        <Overview D={D} meta={meta} i={i} co={co} ev={ev} H={H} onOpen={onOpen} openTab={openTab} lens={id.catch.lens} />
+        <Dossier K={K} D={D} i={i} open={deep} onOpen={dig} close={() => setDeep(null)} openCo={onOpen} css={id.css} scrollTo={(to) => requestAnimationFrame(() => document.getElementById(to)?.scrollIntoView({ block: "start" }))} />
+        <Overview dig={K ? dig : null} D={D} meta={meta} i={i} co={co} ev={ev} H={H} onOpen={onOpen} openTab={openTab} lens={id.catch.lens} />
         <div className="ql-divider">Vista rápida</div>
         <QuickLook D={D} meta={meta} i={i} co={co} onOpen={onOpen} h={mlState?.h} />
         <div className="ql-divider">Análisis en profundidad</div>

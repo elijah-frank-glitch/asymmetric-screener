@@ -1,3 +1,4 @@
+import { probe } from "../touch.js";
 import React, { useEffect, useMemo, useState } from "react";
 import "./quicklook.css";
 import { fmtUsd, fmtX } from "../format.js";
@@ -201,7 +202,7 @@ function PriceCard({ D, meta, i, v }) {
     <article className="ql-card ql-price"><h3>El precio hasta hoy</h3>
       {chart && <>
         <div className="ql-legend"><span><i className="own" />{D.ticker[i]} <b>${Math.round(1000 * chart.a[k]).toLocaleString("es")}</b></span>{chart.b && <span><i className="spy" />S&P 500 <b>${Math.round(1000 * chart.b[k]).toLocaleString("es")}</b></span>}<small>$1.000 invertidos en {monthLabel(chart.from)}{hover != null ? `, vistos en ${monthLabel(chart.from + k)}` : ""}</small></div>
-        <svg viewBox={`0 0 ${W} ${HT}`} className="ql-chart" role="img" aria-label={`1.000 dólares pasaron a ${Math.round(1000 * chart.a.at(-1))}`} onMouseLeave={() => setHover(null)} onMouseMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setHover(clamp(Math.round(((e.clientX - r.left) / r.width) * chart.n), 0, chart.n)); }}>
+        <svg viewBox={`0 0 ${W} ${HT}`} className="ql-chart" role="img" aria-label={`1.000 dólares pasaron a ${Math.round(1000 * chart.a.at(-1))}`} {...probe((e) => { const r = e.currentTarget.getBoundingClientRect(); setHover(clamp(Math.round(((e.clientX - r.left) / r.width) * chart.n), 0, chart.n)); }, () => setHover(null))}>
           <line x1="0" x2={W} y1={Y(1)} y2={Y(1)} className="zero" />{chart.b && <polyline points={line(chart.b)} className="spy" />}<polyline points={line(chart.a)} className="own" />
           {hover != null && <><line x1={X(k)} x2={X(k)} y1="0" y2={HT} className="cursor" /><circle cx={X(k)} cy={Y(chart.a[k])} r="4" className="own" /></>}
         </svg>

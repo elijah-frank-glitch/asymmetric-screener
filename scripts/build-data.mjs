@@ -196,6 +196,14 @@ for (let k = 0; k * 500 < n; k++) {
 }
 // Historial anual en los mismos bloques: solo se descarga al abrir una ficha
 for (let k = 0; k * 500 < n; k++) writeFileSync(new URL(`years/${k}.json`, out), JSON.stringify(symAll.slice(k * 500, k * 500 + 500).map((s) => annual[s] ?? null)));
+// Estados financieros: bloques pequeños, porque cada empresa pesa más. [estados de la SEC, estados ampliados]; null si no hay
+{
+  const open = (f) => (existsSync(new URL(f, root)) ? JSON.parse(gunzipSync(readFileSync(new URL(f, root)))).rows : {});
+  const us = open("data/statements-us.json.gz"), wide = open("data/statements.json.gz"), B = 100;
+  mkdirSync(new URL("st/", out), { recursive: true });
+  for (let k = 0; k * B < n; k++) writeFileSync(new URL(`st/${k}.json`, out), JSON.stringify(symAll.slice(k * B, k * B + B).map((s) => (us[s] || wide[s] ? [us[s] ?? null, wide[s] ?? null] : null))));
+  console.log(`Estados: ${Object.keys(us).length} de la SEC, ${Object.keys(wide).length} ampliados`);
+}
 // Columnas completas para el Excel
 writeFileSync(new URL("data/derived.json", root), JSON.stringify({ cols: Object.fromEntries(allIds.map((id) => [id, cols[id].map(r4)])) }));
 console.log(`OK build-data: ${n} empresas, core ${coreIds.length} métricas, ${allIds.length - coreIds.length} métricas lazy, descripciones ${meta.descCoverage}, señales Yahoo ${covSig.signals}, dilución SEC ${covSig.dilution}`);

@@ -2,6 +2,8 @@
 const ok = Number.isFinite;
 // mezcla determinista: la misma empresa cae siempre en el mismo sitio
 export function scatter(i, salt = 0) { let h = Math.imul(i + 1, 0x9e3779b1) ^ Math.imul(salt + 1, 0x85ebca6b); h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d); h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; }
+// dónde se dibuja una empresa que no pasa los filtros: [x, y] de 0 a 1 y su brillo
+export function restAt(i) { const a = Math.imul(i + 1, 0x9e3779b1) >>> 0, b = Math.imul(a ^ (a >>> 15), 0x2c1b3c6d) >>> 0; return [a / 4294967296, b / 4294967296, ((a ^ b) >>> 24) / 255]; }
 export const X = [0.06, 1.2], Y = [0.25, 10]; // múltiplo bajista y múltiplo base que caben en el mapa (escala logarítmica)
 const place = (v, [a, b]) => Math.min(1, Math.max(0, Math.log(v / a) / Math.log(b / a)));
 export const toX = (v) => place(v, X), toY = (v) => 1 - place(v, Y);

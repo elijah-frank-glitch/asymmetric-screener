@@ -2,7 +2,7 @@ import { SpreadGuide } from "../guide/Guide.jsx";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { WEIGHTING, portfolioDistribution } from "../model.js";
 import { strategies as PRESETS } from "../adaptive.js";
-import { fmtMoney as fmtUsd, fmtPct, fmtX, cagrClass } from "../format.js";
+import { fmtMoney as fmtUsd, fmtPct, fmtX, cagrClass, callOf } from "../format.js";
 import PathChart from "./PathChart.jsx";
 import PrintReport from "./PrintReport.jsx";
 import { avColor } from "./Screener.jsx";
@@ -117,7 +117,7 @@ function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, c
 
       <div className="pgrid">
         <div>
-          <div className="box">
+          <div className="box pf-set">
             <h4>Configuración</h4>
             <div className="field">
               <label htmlFor="port-cap">Capital inicial (USD)</label>
@@ -127,7 +127,7 @@ function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, c
               <label htmlFor="port-size">Número de empresas <b>{settings.nPicks}</b></label>
               <input id="port-size" type="range" min="1" max="30" value={settings.nPicks} onChange={(e) => update({ nPicks: Number(e.target.value) })} />
             </div>
-            <div className="field">
+            <div className="field two">
               <label htmlFor="port-method">Método de ponderación</label>
               <select id="port-method" value={settings.weighting} onChange={(e) => update({ weighting: e.target.value })} style={{ width: "100%" }}>
                 {Object.entries(WEIGHTING).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
@@ -144,7 +144,7 @@ function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, c
               <div className="hint">Limita la concentración del ranking. Cinco mineras de oro pueden depender del mismo precio. Revisa cómo se mueven juntas en la matriz.</div>
             </div>
             {settings.excluded.length > 0 && (
-              <div className="field">
+              <div className="field wide">
                 <label>Excluidas manualmente</label>
                 <div>{settings.excluded.map((s) => <span key={s} className="tag">{s} <a href="#" onClick={(e) => { e.preventDefault(); update((st) => ({ excluded: st.excluded.filter((x) => x !== s) })); }}>✕</a></span>)}</div>
               </div>
@@ -188,7 +188,7 @@ function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, c
             <h4>Asignación</h4>
             <div className="wbar">
               {picks.map((p, j) => w[j] > 0.001 && (
-                <div key={p.i} style={{ width: `${w[j] * 100}%`, background: PAL[j % PAL.length] }} title={`${D.ticker[p.i]} ${Math.round(w[j] * 100)}%`}>{w[j] > 0.06 ? `${D.ticker[p.i]} ${Math.round(w[j] * 100)}%` : ""}</div>
+                <div key={p.i} style={{ width: `${w[j] * 100}%`, background: PAL[j % PAL.length] }} title={`${callOf(D, p.i)} ${Math.round(w[j] * 100)}%`}>{w[j] > 0.09 ? `${callOf(D, p.i)} ${Math.round(w[j] * 100)}%` : ""}</div>
               ))}
               {cash > 0.001 && <div style={{ width: cash * 100 + "%", background: "#94a3b8" }} title="Efectivo">{cash > 0.1 ? "Efectivo " + Math.round(100 * cash) + "%" : ""}</div>}
             </div>
@@ -200,7 +200,7 @@ function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, c
                     <tr key={p.i} style={{ cursor: "pointer" }} onClick={() => setSel(p.i)}>
                       <td style={{ fontFamily: "var(--sans)" }}>
                         <div className="co">
-                          <div className="av" style={{ background: avColor(D.ticker[p.i]) }}>{D.ticker[p.i].slice(0, 2)}</div>
+                          <div className="av" style={{ background: avColor(D.ticker[p.i]) }}>{callOf(D, p.i).slice(0, 2).toUpperCase()}</div>
                           <div className="nm"><b>{D.ticker[p.i]} <span className="small">#{rankPos[p.i] + 1}</span></b><span>{D.name[p.i]} · {meta.countries[D.country[p.i]]}</span></div>
                         </div>
                       </td>
@@ -226,7 +226,7 @@ function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, c
           <CorrelationMatrix D={D} picks={picks} results={results} matrixRef={matrixRef} horizon={H} capital={cap} />
           <Panel id="port.lens" title="Quién sostiene la cartera" open={false}><Lens D={D} portfolio={portfolio} H={H} setSel={setSel} /></Panel>
           <div className="box">
-            <h4>Valor del portafolio año por año</h4>
+            <h4>Valor de la cartera año por año</h4>
             <PathChart H={H} capital={cap} height={240} series={isCal ? [
               { name: "Percentil 90", color: "var(--bull)", data: pathBull, dash: "4 3" },
               { name: "Mediana", color: "var(--base)", data: pathBase, dash: "4 3" },

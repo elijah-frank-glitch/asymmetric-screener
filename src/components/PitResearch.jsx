@@ -7,11 +7,13 @@ import Strata from "../sections/Strata.jsx";
 const fmt=(x,n=2)=>Number.isFinite(x)?x.toLocaleString("es-ES",{minimumFractionDigits:n,maximumFractionDigits:n}):"—";
 const pct=x=>fmt(100*x)+"%";
 const pp=x=>(x>0?"+":"")+fmt(100*x)+" pp";
+// Barras que se comparan entre sí: al tocar una, las demás muestran cuánto le ganan o le pierden
 function Bars({series,format=pct}){
+ const [at,setAt]=useState(null), base=at!=null?series[at]?.[1]:null, gap=v=>{const d=v-base;return format===pct?pp(d):(d>0?"+":"")+format(d)};
  const max=Math.max(.00001,...series.map(s=>Math.abs(s[1])));
- return <div className="pit-bars">{series.map(([label,value,color])=><div key={label}>
-   <span>{label}</span><span><i style={{width:(100*Math.abs(value)/max)+"%",background:value<0?"var(--neg)":color||"var(--base)"}}/></span><b>{format(value)}</b>
- </div>)}</div>;
+ return <><div className={"pit-bars"+(base!=null?" pick":"")} role="group" aria-label="Toca una barra para comparar las demás con ella" onPointerLeave={e=>e.pointerType!=="touch"&&setAt(null)}>{series.map(([label,value,color],k)=><button type="button" key={label} className={at===k?"on":""} aria-pressed={at===k} onClick={()=>setAt(at===k?null:k)}>
+   <span>{label}</span><span><i style={{width:(100*Math.abs(value)/max)+"%","--late":k*.06+"s",background:value<0?"var(--neg)":color||"var(--base)"}}/>{base!=null&&at!==k&&<u style={{left:(100*Math.abs(base)/max)+"%"}}/>}</span><b>{base!=null&&at!==k?gap(value):format(value)}</b>
+ </button>)}</div><p className="pit-tip" aria-live="polite">{base!=null?`Diferencia de cada una frente a ${series[at][0]} (${format(base)}).`:"Toca una barra para comparar las demás con ella."}</p></>;
 }
 export function SectorCard({D,i,H}){
  const s=sectorCase(sectorInput(D,i),H);

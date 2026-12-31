@@ -1,3 +1,4 @@
+import { probe, useNarrow } from "../touch.js";
 import { RecordGuide } from "../guide/Guide.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import Vista, { Panel, Readouts } from "../vista/Vista.jsx";
@@ -228,7 +229,7 @@ function TheoryCard({ t, color, sum, oldest, spy, on, onClick }) {
       {n > 0 ? (
         <>
           <b className={rc(sum.avgPortfolioRet)}>{pct(sum.avgPortfolioRet, 2)}</b>
-          <em>Portafolio, promedio por registro · <span className={rc(sum.avgExcessVsSPY)}>{pct(sum.avgExcessVsSPY, 2)}</span> vs SPY</em>
+          <em>Cartera, promedio por registro · <span className={rc(sum.avgExcessVsSPY)}>{pct(sum.avgExcessVsSPY, 2)}</span> vs SPY</em>
           <span className="tstats">
             <span>Top 20 {ok(sum.top20Count) && <>({sum.top20Count})</>} <b className={rc(sum.avgTop20Ret)}>{pct(sum.avgTop20Ret, 2)}</b></span>
             <span>Supera a SPY {ok(sum.pairs) && <>({sum.pairs})</>} <b>{ok(sum.winRateVsSPY) ? `${Math.round(sum.winRateVsSPY * 100)}%` : "—"}</b></span>
@@ -252,7 +253,7 @@ function TheoryCard({ t, color, sum, oldest, spy, on, onClick }) {
 
 // Gráfico de líneas: x = fecha de registro (antiguo → reciente), y = retorno acumulado hasta hoy
 function TrackChart({ snaps, theories, benches, spy }) {
-  const [hover, setHover] = useState(null);
+  const [hover, setHover] = useState(null), narrow = useNarrow();
   const pts = useMemo(() => [...snaps].reverse(), [snaps]); // antiguo → reciente
   const series = useMemo(() => {
     const s = theories.map((t, k) => ({
@@ -266,7 +267,7 @@ function TrackChart({ snaps, theories, benches, spy }) {
     return s;
   }, [pts, theories, benches, spy]);
 
-  const W = 680, height = 240, P = { l: 52, r: 16, t: 12, b: 28 };
+  const W = narrow ? 380 : 900, height = narrow ? 260 : 320, P = { l: 52, r: 16, t: 12, b: 28 };
   const vals = series.flatMap((s) => s.data).filter(ok);
   let lo = Math.min(0, ...vals), hi = Math.max(0, ...vals);
   if (hi - lo < 0.02) { const mid = (lo + hi) / 2; lo = mid - 0.01; hi = mid + 0.01; }
@@ -279,26 +280,25 @@ function TrackChart({ snaps, theories, benches, spy }) {
   const ticks = [];
   for (let k = Math.ceil(lo / step - 1e-9); k * step <= hi + 1e-12; k++) ticks.push(k === 0 ? 0 : k * step);
   const tickDec = step * 100 >= 1 ? 0 : step * 100 >= 0.1 ? 1 : 2;
-  const labelEvery = Math.max(1, Math.ceil(n / 8));
+  const labelEvery = Math.max(1, Math.ceil(n / (narrow ? 4 : 8)));
 
   return (
     <div style={{ position: "relative" }}>
-      <svg viewBox={`0 0 ${W} ${height}`} width="100%" style={{ display: "block" }} onMouseLeave={() => setHover(null)}
-        onMouseMove={(e) => {
+      <svg viewBox={`0 0 ${W} ${height}`} width="100%" style={{ display: "block" }} className="probe" {...probe((e) => {
           const r = e.currentTarget.getBoundingClientRect();
           const x = ((e.clientX - r.left) / r.width) * W;
           let best = null, bd = Infinity;
           for (let i = 0; i < n; i++) { const d = Math.abs(xs(i) - x); if (d < bd) { bd = d; best = i; } }
           setHover(best);
-        }}>
+        }, () => setHover(null))}>
         {ticks.map((t) => (
           <g key={t.toFixed(6)}>
             <line x1={P.l} x2={W - P.r} y1={ys(t)} y2={ys(t)} stroke={t === 0 ? "var(--line2)" : "var(--line)"} strokeDasharray={t === 0 ? "" : "3 3"} />
-            <text x={P.l - 8} y={ys(t) + 4} textAnchor="end" fontSize="10" fill="var(--dim)" fontFamily="JetBrains Mono">{fmtPct(t * 100, tickDec)}</text>
+            <text x={P.l - 8} y={ys(t) + 4} textAnchor="end" fontSize="10" fill="var(--dim)" fontFamily="var(--mono)">{fmtPct(t * 100, tickDec)}</text>
           </g>
         ))}
         {pts.map((p, i) => (i % labelEvery === 0 || i === n - 1) && (
-          <text key={p.date} x={xs(i)} y={height - 9} textAnchor="middle" fontSize="10" fill="var(--dim)" fontFamily="JetBrains Mono">{fmtDate(p.date, false)}</text>
+          <text key={p.date} x={xs(i)} y={height - 9} textAnchor="middle" fontSize="10" fill="var(--dim)" fontFamily="var(--mono)">{fmtDate(p.date, false)}</text>
         ))}
         {hover != null && <line x1={xs(hover)} x2={xs(hover)} y1={P.t} y2={height - P.b} stroke="var(--dim)" strokeDasharray="2 2" />}
         {series.map((s) => {
@@ -319,10 +319,10 @@ function TrackChart({ snaps, theories, benches, spy }) {
         })}
       </svg>
       {hover != null && pts[hover] && (
-        <div style={{ position: "absolute", top: 6, left: `${Math.min(80, Math.max(20, (xs(hover) / W) * 100))}%`, transform: "translateX(-50%)", background: "var(--panel)", border: "1px solid var(--line2)", borderRadius: 7, padding: "6px 9px", fontSize: 11, pointerEvents: "none", whiteSpace: "nowrap", zIndex: 2 }}>
+        <div className="tip" style={{ position: narrow ? "static" : "absolute", top: 6, left: `${Math.min(80, Math.max(20, (xs(hover) / W) * 100))}%`, transform: narrow ? "none" : "translateX(-50%)", background: "var(--panel)", border: "1px solid var(--line2)", borderRadius: 7, padding: "6px 9px", fontSize: 11, pointerEvents: "none", whiteSpace: "nowrap", zIndex: 2 }}>
           <div style={{ color: "var(--muted)", marginBottom: 3 }}>Registro del {fmtDate(pts[hover].date)} · {daysLabel(pts[hover].days)}</div>
           {series.map((s) => (
-            <div key={s.key} style={{ color: s.color, fontFamily: "JetBrains Mono" }}>{s.name}: {pct(s.data[hover], 2)}</div>
+            <div key={s.key} style={{ color: s.color, fontFamily: "var(--mono)" }}>{s.name}: {pct(s.data[hover], 2)}</div>
           ))}
         </div>
       )}
@@ -362,7 +362,7 @@ function SnapshotDetail({ snap, th, benches, spy, archived, version }) {
   return (
     <>
       {!archived && <div className="kpis">
-        <div className="card"><small>Portafolio</small><b className={rc(port.ret)}>{pct(port.ret, 2)}</b><em>{ok(sub(port.ret, spyRet)) ? <>vs SPY: <span className={rc(sub(port.ret, spyRet))}>{pct(sub(port.ret, spyRet), 2)}</span></> : "—"}</em></div>
+        <div className="card"><small>Cartera</small><b className={rc(port.ret)}>{pct(port.ret, 2)}</b><em>{ok(sub(port.ret, spyRet)) ? <>vs SPY: <span className={rc(sub(port.ret, spyRet))}>{pct(sub(port.ret, spyRet), 2)}</span></> : "—"}</em></div>
         <div className="card"><small>Top 20 (igual peso)</small><b className={rc(t20.ret)}>{pct(t20.ret, 2)}</b><em>Superan a SPY: {ok(t20.hitRate) ? `${Math.round(t20.hitRate * 100)}%` : "—"}{ok(t20.n) ? ` de ${t20.n}` : ""}</em></div>
         {benches.map((b) => (
           <div className="card" key={b.sym}><small>{b.label || b.sym}</small><b className={rc(snap.bench?.[b.sym])}>{pct(snap.bench?.[b.sym], 2)}</b><em>mismo periodo</em></div>
