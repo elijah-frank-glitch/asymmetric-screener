@@ -1,9 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { strategies as PRESETS } from "../adaptive.js";
 import { PARAM_INFO } from "../model.js";
+import Vista, { Panel, Readouts } from "../vista/Vista.jsx";
+import MetricLab from "../sections/MetricLab.jsx";
+import "../sections/sections.css";
 
-export default function Metrics({ D, meta, settings, update }) {
-  const [q, setQ] = useState("");
+export default function Metrics({ D, meta, settings, update, ranked, setSel }) {
+  const [q, setQ] = useState(""), [lab, setLab] = useState("roic");
+  const look = (id) => { setLab(id); document.getElementById("pn-metrics.lab")?.scrollIntoView({ block: "start" }); };
   const W = settings.weights;
   const totalW = Object.values(W).reduce((s, x) => s + (x > 0 ? x : 0), 0) || 1;
   const used = Object.keys(W).filter((k) => W[k] > 0).length;
@@ -16,15 +20,14 @@ export default function Metrics({ D, meta, settings, update }) {
   const list = meta.catalog.filter((m) => !q || (m.label + " " + m.desc).toLowerCase().includes(q.toLowerCase()));
 
   return (
-    <div className="page">
-      <h2>Métricas y modelo</h2>
-      <p className="lead">
+    <div className="page has-vista">
+      <Vista id="metrics" title="Métricas" lead={<>
         {meta.catalog.length} métricas fundamentales y de mercado para {D.n.toLocaleString("es")} acciones. Marca <b>Columna</b> para verla en el screener y <b>En el modelo</b> para que cuente en el
         modelo personalizado. {settings.preset==="adaptive" ? "En modo adaptativo los pesos de cinco teorías se calculan por empresa y escenario. Los controles inferiores desplazan los supuestos respecto a su valor inicial." : <>Pesos activos en {used} métricas.</>} Cambiar cualquier peso cambia la teoría a <i>Personalizado</i>.
-      </p>
+      </>} />
 
-      <div className="box" style={{ maxWidth: 1100 }}>
-        <h4>Supuestos de la proyección · teoría actual: {PRESETS[settings.preset]?.name}</h4>
+      <Panel id="metrics.lab" title="Laboratorio de métricas" note={`${ranked.length.toLocaleString("es")} empresas de tu ranking`}><MetricLab D={D} meta={meta} ranked={ranked} id={lab} setId={setLab} setSel={setSel} /></Panel>
+      <Panel id="metrics.model" title="Supuestos de la proyección" note={"Teoría actual: " + (PRESETS[settings.preset]?.name ?? "Personalizado").replace(" (default)", "")}>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: "4px 18px" }}>
           {Object.entries(PARAM_INFO).map(([k, p]) => (
             <div className="field" key={k}>
@@ -45,21 +48,20 @@ export default function Metrics({ D, meta, settings, update }) {
           Empezar un modelo en limpio
         </button>
         {used === 0 && <div className="hint" style={{ marginTop: 6 }}>Tu modelo personalizado no tiene métricas todavía: marca “En el modelo” en las que quieras usar. Sin métricas, todas las empresas tienen el mismo score y el ranking sale solo de la proyección fundamental.</div>}
-      </div>
+      </Panel>
 
       <input placeholder="Buscar métrica…" value={q} onChange={(e) => setQ(e.target.value)} style={{ width: 300, margin: "6px 0 14px" }} />
       {meta.categories.map((c) => {
         const ms = list.filter((m) => m.cat === c);
         if (!ms.length) return null;
         return (
-          <div className="catblock" key={c}>
-            <h3>{c}</h3>
+          <Block key={c} id={"metrics.cat." + c} title={c} n={ms.length} found={!!q}>
             <table className="mtable">
               <thead><tr><th style={{ width: "26%" }}>Métrica</th><th>Qué mide</th><th className="c" style={{ width: 70 }}>Columna</th><th className="c" style={{ width: 90 }}>En el modelo</th><th className="c" style={{ width: 90 }}>Peso</th><th className="c" style={{ width: 80 }}>Dirección</th></tr></thead>
               <tbody>
                 {ms.map((m) => (
                   <tr key={m.id}>
-                    <td><b>{m.label}</b><div className="small">{m.src}</div></td>
+                    <td><button className="lab-go" title="Ver su distribución" onClick={() => look(m.id)}>{m.label}</button><div className="small">{m.src}</div></td>
                     <td className="d">{m.desc}</td>
                     <td className="c"><input type="checkbox" checked={settings.columns.includes(m.id)} onChange={(e) => toggleCol(m.id, e.target.checked)} /></td>
                     <td className="c"><input type="checkbox" checked={W[m.id] > 0} onChange={(e) => toggleModel(m.id, e.target.checked)} /></td>
@@ -69,11 +71,17 @@ export default function Metrics({ D, meta, settings, update }) {
                 ))}
               </tbody>
             </table>
-          </div>
+          </Block>
         );
       })}
     </div>
   );
+}
+
+// Con una búsqueda activa los grupos se muestran abiertos, sin cambiar cómo los dejaste
+function Block({ id, title, n, found, children }) {
+  const note = n + (n === 1 ? " métrica" : " métricas");
+  return found ? <section className="pn open"><div className="pn-head"><h3 style={{ margin: "0 8px", fontSize: 15 }}>{title}</h3><span className="pn-note">{note}</span></div><div className="pn-body">{children}</div></section> : <Panel id={id} title={title} note={note}>{children}</Panel>;
 }
 
 // Campo de peso con borrador local: se puede borrar el número y escribir otro sin que la métrica salga del modelo.

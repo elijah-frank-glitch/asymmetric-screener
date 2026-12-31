@@ -53,3 +53,4 @@ export function fmtMetric(x, id, unit) {
   if (id === "founder") return ok(x) ? (x >= 0.5 ? "Sí" : "No") : "—";
   return fmtByUnit(x, unit);
 }
+export const money = (x, cur) => (ok(x) ? x.toLocaleString("es", { maximumFractionDigits: x >= 1000 ? 0 : x < 1 ? 4 : 2 }) + " " + (cur || "") : "—");

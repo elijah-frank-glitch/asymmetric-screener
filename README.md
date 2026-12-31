@@ -10,6 +10,8 @@ La pestaña Screener mantiene los escenarios por acción. Empieza en el modelo a
 
 **[Auditoría del corte del 23 de noviembre de 2026](docs/AUDITORIA.md)** · 49.403 símbolos, 121 métricas, 12.156 candidatas tras los controles adaptativos. Los números cambian al actualizar el universo.
 
+- **Terminal desplegable** en todas las pestañas (Ctrl J): empresas, filtros, distribuciones, correlaciones, comprobación histórica, riesgo y calculadoras, con exportación a CSV.
+- **Mis posiciones**: valor, concentración, diversificación real, tormentas y reglas propias. Se guarda solo en el navegador.
 - Vista rápida por empresa: resumen en lenguaje simple, 100 desenlaces posibles, constructor de escenarios, lista de verificación, precio frente al S&P 500 y empresas parecidas.
 - Fichas de pantalla completa con negocio, riesgos, escenarios, ponderaciones por modelo y gráficos de comparación por industria, país o tamaño.
 - Cartera con matriz de correlación histórica, simulación Monte Carlo y prueba de pérdidas conjuntas.
@@ -26,6 +28,8 @@ Con Node 22 o posterior ejecutar **npm ci** y **npm run fetch** para el universo
 
 ## Estructura
 
+Las capas y cómo ampliarlas están en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+
 ```
 scripts/fetch-universe.mjs   descarga todas las acciones (TradingView scanner)
 scripts/fetch-profiles.mjs   descripciones de negocio (Yahoo Finance), reanudable
@@ -36,6 +40,10 @@ scripts/build-excel.mjs      genera public/Universo_Global_Multibagger.xlsx
 src/model.js                 motor: proyección, escenarios, Kelly, portafolio
 src/engine.js                score, confianza de datos, filtros sobre todo el universo
 src/components/              UI (React)
+src/sections/                instrumentos de cada pestaña
+src/investor/                posiciones, reglas, avisos y meta del inversor
+src/terminal/                terminal de órdenes (Ctrl J)
+src/vista/, src/cover/       paisajes por capas, paneles y gráficos
 ```
 
 ## Actualización opcional desde la red

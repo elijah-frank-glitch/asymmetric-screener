@@ -7,7 +7,8 @@ import { monthLabel } from "../correlations.js";
 import { priceHistory } from "../priceHistory.js";
 import { useWatch, toggleWatch } from "../watch.js";
 import { Choice } from "./MLStudy.jsx";
-import { money } from "./Home.jsx";
+import { money } from "../format.js";
+import { JournalBox } from "./Journal.jsx";
 
 // Resumen visual de la ficha. Solo muestra datos y proyecciones que ya calcula la aplicación; no añade ningún modelo.
 const ok = Number.isFinite, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -149,6 +150,7 @@ export default function Overview({ D, meta, i, co, ev, H, onOpen, openTab }) {
     <div className="ov-hero"><div><div className="ov-price">{ok(v("price")) ? <>{money(v("price"), "").trim()}<small>{D.cur[i]}</small></> : co ? "Sin precio" : "…"}</div>
       <p>{ok(m) && <><b className={tone(m)}>{signed(m)}</b> en un mes</>}{ok(y) && <> · <b className={tone(y)}>{signed(y)}</b> en un año</>} · datos al {new Date(meta.fetchedAt).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" })}{t > Date.now() && <> · próximo reporte: {new Date(t).toLocaleDateString("es", { day: "numeric", month: "short" })}</>}</p></div>
       <div className="ov-follow">{watch.lists.slice(1).map((l) => { const has = l.syms.includes(sym); return <button key={l.id} className={"btn" + (has ? " on" : "")} aria-pressed={has} onClick={() => toggleWatch(sym, l.id)}>{has ? "✓ " : "+ "}{l.name}</button>; })}<button className={"btn" + (on ? " on" : " primary")} aria-pressed={on} onClick={() => toggleWatch(sym)}>{on ? "♥ Siguiendo" : "♡ Seguir"}</button></div></div>
+    <JournalBox key={sym} sym={sym} price={v("price")} cur={D.cur[i]} />
     {ev && <Scenarios ev={ev} H={H} openTab={openTab} />}
     {co && <><PriceFan D={D} i={i} v={v} meta={meta} ready={!!co} /><Numbers v={v} fin={fin} />
       <div className="ov-grid"><Balance v={v} fin={fin} />{!fin && <CashFlow v={v} />}</div>{!fin && <Returned v={v} />}</>}

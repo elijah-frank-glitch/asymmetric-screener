@@ -1,5 +1,8 @@
 import React from "react";
 import { PRESETS } from "../model.js";
+import Vista, { Panel } from "../vista/Vista.jsx";
+import Route from "../sections/Route.jsx";
+import "../sections/sections.css";
 
 const CASES = [
   { n: "NVIDIA", y: "inicio 2016", pts: ["Cap. ≈ $17B, ingresos ≈ $5B creciendo ~7% y acelerando a +38% el año siguiente.", "Margen bruto ~56% y subiendo; I+D ≈ 25% de ventas; caja neta.", "La tesis: las GPU pasan de videojuegos a centros de datos e IA (deep learning).", "Resultado: más de 100x en ~8 años."], f: "Aceleración de ventas · margen bruto · I+D · caja neta" },
@@ -12,24 +15,23 @@ const CASES = [
   { n: "Tesla", y: "mediados 2019", pts: ["Cap. ≈ $35B en el pesimismo máximo por la producción del Model 3.", "Inflexión a rentabilidad sostenida en 2020.", "Resultado: ~30x en ~2.5 años."], f: "Inflexión de márgenes · crecimiento · cerca de mínimos" },
 ];
 
-export default function Method({ meta, settings }) {
+export default function Method({ D, R, meta, settings, ranked, rankPos, portfolio, setSel }) {
   const P = PRESETS.adn;
   const tot = Object.values(P.weights).reduce((a, b) => a + b, 0);
   const cat = Object.fromEntries(meta.catalog.map((m) => [m.id, m]));
   return (
-    <div className="page">
+    <div className="page has-vista">
+      <Vista id="method" title="Metodología" lead={<>El ranking ordena hipótesis de inversión. Cada empresa debe justificar el crecimiento de su valor por acción y resistir un escenario adverso. El múltiplo compara el capital al final del plazo con el capital de entrada.</>} />
+      {R && <Panel id="method.route" title="La ruta: del universo a la cartera"><Route {...{ D, R, meta, settings, ranked, rankPos, portfolio, setSel }} /></Panel>}
       <div style={{ maxWidth: 1050 }}>
-        <h2>Metodología</h2>
-        <p className="lead">El ranking ordena hipótesis de inversión. Cada empresa debe justificar el crecimiento de su valor por acción y resistir un escenario adverso. El múltiplo compara el capital al final del plazo con el capital de entrada.</p>
+
         <div className="warnbox"><b>El score no indica la probabilidad de duplicar.</b> En Backtest se contrastan las selecciones históricas con el mercado y con el mismo motor sin aprendizaje. Una simulación con los supuestos de hoy no sustituye esa prueba.</div>
-        <div className="box prose">
-          <h4>1 · Universo y controles previos</h4>
+        <Panel className="prose" id="method.p1" title="Universo y controles previos">
           Hay {meta.n.toLocaleString("es")} valores en {meta.exchanges.length} bolsas y {meta.countries.length} países, con corte al {new Date(meta.fetchedAt).toLocaleDateString("es")}. Las cifras fundamentales son de TradingView, con importes en USD y cotización en la moneda indicada. La señal de precio objetivo se restringe a cotizaciones USD.
           <p>Los filtros iniciales exigen capitalización desde USD 100 millones, liquidez diaria desde USD 100.000, ventas, títulos comunes e integridad de al menos 50 puntos sobre 100. El indicador de integridad es una comprobación parcial de datos.</p>
           <p>«En revisión» separa, entre otros casos, balances incompletos, beneficios extraordinarios, emisión de acciones, deuda con debilidad financiera y tasas de crecimiento extremas. Los intermediarios financieros necesitan otro modelo de capital. Una alerta no implica una quiebra. La búsqueda conserva las fichas para revisar los motivos.</p>
-        </div>
-        <div className="box prose">
-          <h4>2 · Qué aprende la combinación adaptativa</h4>
+        </Panel>
+        <Panel className="prose" id="method.p2" title="Qué aprende la combinación adaptativa">
           <ol>
             <li>Cada teoría puntúa los factores disponibles por percentiles. Los empates comparten puesto. Los datos ausentes reciben el percentil 35 y reducen la cobertura.</li>
             <li>Se agrupan las empresas por presión financiera, expansión, rentabilidad o transición. Para cada grupo se mide la correlación de rangos de Spearman entre la señal de cada teoría y el retorno que se observó después en EE. UU.</li>
@@ -37,19 +39,17 @@ export default function Method({ meta, settings }) {
             <li>Se reajustan los pesos con la cobertura de cada teoría, el ciclo, el crecimiento, la rentabilidad y el estrés de la empresa. Se combinan los parámetros de los cinco modelos por separado para el escenario alcista, base y bajista. Las reglas, umbrales y penalizaciones son supuestos de diseño. No se ha probado que sean óptimos.</li>
           </ol>
           Los factores de valor, rentabilidad e inversión tienen antecedentes en <a href="https://www.sciencedirect.com/science/article/pii/S0304405X14002323" target="_blank" rel="noreferrer">Fama y French</a> y en el <a href="https://www.nber.org/papers/w15940" target="_blank" rel="noreferrer">trabajo de Novy-Marx</a>. Los cinco modelos son implementaciones propias. La ventaja competitiva se plantea como hipótesis que requiere comprobar duración y retorno sobre el coste de capital.
-        </div>
-        <div className="box prose">
-          <h4>3 · Del precio inicial al score</h4>
+        </Panel>
+        <Panel className="prose" id="method.p3" title="Del precio inicial al score">
           La proyección combina ventas, margen, dilución, dividendos y múltiplo de salida. En empresas cíclicas se modera la extrapolación del margen y del crecimiento. El caso bajista aplica una pérdida mínima de estrés por construcción. La rama de ruina conserva 10% del capital, aunque en la realidad puede perderse todo.
           <p>La media ponderada de los cuatro múltiplos es el valor esperado bajo esos supuestos. El score toma un 70% de la media de sus logaritmos y un 30% del logaritmo de la media. Tras dividir por los años resta ln(1,03), 0,06 por la tensión financiera y 0,12 por la fracción de integridad perdida. Se transforma la diferencia d a 100 / (1 + exp(−10d)). Un 50 es el punto neutro de esa fórmula.</p>
           <p>En la ficha puedes cambiar la demanda y observar el efecto sobre los pesos y el múltiplo sin alterar el ranking global. La teoría clásica ADN emplea directamente los siguientes pesos para su score de factores.</p>
           <div className="mgrid">{Object.entries(P.weights).sort((a,b)=>b[1]-a[1]).map(([k,w])=><div key={k} className="mrow"><span>{cat[k]?.label || k}</span><b>{(100*w/tot).toFixed(1)}%</b></div>)}</div>
-        </div>
-        <div className="box prose">
-          <h4>4 · Cómo leer los riesgos</h4>
+        </Panel>
+        <Panel className="prose" id="method.p4" title="Cómo leer los riesgos">
           La cartera inicial limita cada posición al 40% y admite hasta dos empresas por industria. Kelly busca maximizar el crecimiento logarítmico bajo los supuestos elegidos. El efectivo rinde un 3% anual supuesto. Las 6.000 réplicas de Monte Carlo comparten factores de mercado, sector e industria con correlaciones latentes de 0,15, 0,30 y 0,60. La matriz histórica mide retornos mensuales en USD con al menos 24 meses comunes. Es un contraste independiente. No alimenta la simulación.
           <p>El modelo adaptativo carece de calibración de probabilidades. En los modelos clásicos compatibles la distribución histórica de EE. UU. agrupa valores por posición en el ranking. Las bajas se aproximan mediante supuestos y los datos pueden incluir revisiones posteriores. El backtest temporal aproximado usa carteras equiponderadas de 20 acciones. El registro prospectivo solo permite medir el resultado final una vez transcurrido el plazo.</p>
-        </div>
+        </Panel>
         <h3 style={{ margin: "22px 0 8px" }}>Cómo se veían las grandes apuestas antes de explotar</h3>
         <p className="lead">Casos elegidos por su éxito a posteriori. Sirven como ejemplos históricos y no miden la probabilidad de repetirlo.</p>
         <div className="cases">

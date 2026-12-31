@@ -6,6 +6,9 @@ import {horizons,targets} from "../ml/features.js";
 import {countryEs} from "../countries.js";
 import {adjusted} from "../ml/calibrate.js";
 import {riskScore} from "../ml/robust.js";
+import Vista from "../vista/Vista.jsx";
+import Peaks from "../sections/Peaks.jsx";
+import "../sections/sections.css";
 import MLStudy,{Choice,Picker,MLReturns} from "./MLStudy.jsx";
 import {MLPortfolio,MLTrack} from "./MLPortfolio.jsx";
 
@@ -86,25 +89,22 @@ export default function MLResearch({D,meta,state,patch,setSel,cmpSet,toggleCmp,f
   const changeGoal=j=>{setSort("goal");patch({j})};
   const reset=()=>{setQ("");setSort("goal");patch({country:"",size:"all",coverage:""})};
   return <main className="main ml-main">
-    <div className={"ml-wrap ml-view-"+view}>
-      <div className="ml-hero">
-        <section>
-          <div className="ml-cap"><i/> ML EXPERIMENTAL <span>·</span> {num(list.length)} EMPRESAS <span>·</span> {ml.countries} PAÍSES</div>
-          <h2>Probabilidad de <strong>{goal}×</strong> en {duration(h)}</h2>
-          <p>Probabilidad estimada de convertir 1 USD en al menos {goal} USD al finalizar el plazo.</p>
-          <div className="ml-toolbar">
+      <Vista id="ml" title="Probabilidades" lead={<><b>Probabilidad de {goal}× en {duration(h)}.</b> Es la probabilidad estimada de convertir 1 USD en al menos {goal} USD al finalizar el plazo. Modelo experimental, {num(list.length)} empresas de {ml.countries} países.</>}
+        short={<span>Meta <b>{goal}×</b> en <b>{duration(h)}</b></span>}
+        tools={<>
             <Choice title="Múltiplo objetivo" choices={targets.map((t,k)=>[k,t+"×"])} value={j} set={changeGoal}/>
             <Choice title="Plazo en años" choices={horizons.map(y=>[y,duration(y)])} value={h} set={h=>patch({h})}/>
-          </div>
-        </section>
-        <section className="ml-summary">
+        </>}
+        deck={<section className="ml-summary">
           <div className="ml-row"><span>S&amp;P 500 histórico · retorno anual neto</span>
             <button className="ml-link" onClick={()=>patch({view:"study",market:"US",studySize:"all",method:"target"})}>Ver prueba ↗</button>
           </div>
           <MLReturns result={test} method={metric} compact/>
           <p>Top 20 · {test.periods.length} ventanas · {pct(summary.expected[j])} previsto y <b>{pct(summary.hits[j])} observado</b> para {goal}×.</p>
-        </section>
-      </div>
+        </section>}>
+        <Peaks rows={rows} j={j} h={h} onPick={changeGoal}/>
+      </Vista>
+    <div className={"ml-wrap ml-view-"+view}>
       <nav className="ml-nav" aria-label="Investigación ML">
         {tabs.map(([id,label])=><button key={id} aria-pressed={id===view} onClick={()=>patch({view:id})}>{label}</button>)}
       </nav>

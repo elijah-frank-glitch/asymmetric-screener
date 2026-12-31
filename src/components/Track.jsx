@@ -1,4 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
+import Vista, { Panel, Readouts } from "../vista/Vista.jsx";
+import Pace from "../sections/Pace.jsx";
+import "../sections/sections.css";
 import { fmtPct, cagrClass } from "../format.js";
 import { evaluateSnapshot, maturity } from "../trackEvidence.js";
 import "../evidence.css";
@@ -96,6 +99,12 @@ export default function Track() {
   return <TrackView T={T} />;
 }
 
+// Resumen del registro más antiguo, el que más camino lleva
+function trackReadouts(s, theories, spy, n) {
+  const best = theories.map((t) => ({ name: t.name, r: s.theories?.[t.id]?.portfolio?.ret })).filter((x) => ok(x.r)).sort((a, b) => b.r - a.r)[0], ref = s.bench?.[spy], m = Math.round(365.25 * (s.horizon || 5));
+  return [["Registros guardados", n, "no se modifican después"], ["Días del más antiguo", s.days, `de ${m.toLocaleString("es", { useGrouping: "always" })} que dura el plazo`], ["SPY desde entonces", ok(ref) ? pct(ref).replace(".", ",") : "—", "sin dividendos"], best && ["La que va mejor", pct(best.r).replace(".", ","), best.name]];
+}
+
 export function TrackView({ T }) {
   const snaps = T.snapshots || [];
   const benches = useMemo(() => {
@@ -121,13 +130,12 @@ export function TrackView({ T }) {
   const clock = snap ? maturity(snap.date, snap.horizon, T.evaluatedAt) : null;
 
   return (
-    <div className="page evidence-page">
-      <h2>Track record · registro de predicciones</h2>
-      <p className="lead">
+    <div className="page evidence-page has-vista">
+      <Vista id="track" title="Track record" lead={<>
         El <a href={LOG_URL} target="_blank" rel="noreferrer">archivo de predicciones</a> conserva la selección, los pesos y los precios de entrada de cada estrategia.
         {" "}Las comparaciones usan variaciones de precio en USD sin dividendos, a diferencia del backtest histórico.
         {!theories.some((t) => t.id === "adaptive") && <> <b>El archivo todavía no incluye predicciones del modelo adaptativo.</b></>}
-      </p>
+      </>} deck={oldest && <Readouts items={trackReadouts(oldest, theories, spy, snaps.length)} />} />
       {T.error && (
         <div className="warnbox" style={{ marginBottom: 12 }}>
           <b>Sin valoración de mercado.</b> {String(T.error)}
@@ -164,6 +172,7 @@ export function TrackView({ T }) {
               Los retornos, cuando existen, llegan hasta el último corte y se pueden solapar entre registros. No representan una serie de inversiones consecutivas ni necesariamente el precio exacto al vencimiento.
             </p>
           </div>
+          {observed && oldest && <Panel id="track.pace" title="Ritmo de ascenso" note={"Registro más antiguo, del " + fmtDate(oldest.date)}><Pace snap={oldest} theories={theories} spy={oldest.bench?.[spy]} /></Panel>}
           {observed && <>
           <div className="tcards">
             {theories.map((t, k) => (

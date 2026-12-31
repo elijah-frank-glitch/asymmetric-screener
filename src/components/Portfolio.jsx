@@ -9,6 +9,10 @@ import { calOutcomes, RF_ANNUAL } from "../calcore.js";
 import { commonShock, simulatedRisk, simulationMatrix } from "../correlations.js";
 import CorrelationMatrix from "./CorrelationMatrix.jsx";
 import { useFile } from "../ml/research.js";
+import Vista, { Panel, Readouts } from "../vista/Vista.jsx";
+import { readView, saveView } from "../vista/prefs.js";
+import Lens from "../sections/Lens.jsx";
+import Positions, { bookReadouts } from "../sections/Positions.jsx";
 
 const PAL = ["var(--s-green)", "var(--s-cyan)", "var(--s-blue)", "var(--s-violet)", "var(--s-pink)", "var(--s-amber)", "var(--s-orange)", "var(--s-lime)", "var(--s-sky)", "var(--s-magenta)"];
 // Lo que pasó de verdad con carteras del modelo adaptativo (docs/PRUEBA-HISTORICA.md). Solo existe a 1, 3 y 5 años.
@@ -18,7 +22,17 @@ function useDoubleRecord(active, H) {
 }
 const chance = (p, test) => Math.round(100 * p.outcomes.reduce((s, [prob, x]) => s + (test(x) ? prob : 0), 0)) + "%";
 
-export default function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, cal }) {
+// Dos carteras en la misma pestaña: la que arma el modelo y la que tienes tú
+export default function PortfolioPage(props) {
+  const { state, D, meta, R, rankPos, portfolio, setSel } = props, [mine, setMine] = useState(() => readView("portfolio.mine", false)), n = state.investor.positions.length;
+  const pick = (v) => { setMine(v); saveView("portfolio.mine", v); };
+  const choice = <div className="chips" role="group" aria-label="Qué cartera ver">{[[false, "Cartera del modelo"], [true, `Mis posiciones${n ? ` (${n})` : ""}`]].map(([v, l]) => <button key={l} className={"chip" + (mine === v ? " on" : "")} aria-pressed={mine === v} onClick={() => pick(v)}>{l}</button>)}</div>;
+  if (!mine) return <Portfolio {...props} choice={choice} />;
+  return <div className="page has-vista"><Vista id="portfolio" title="Portafolio" lead={<><b>Lo que tienes tú,</b> con sus riesgos a la vista. Se guarda solo en este navegador.</>} tools={choice} deck={state.book && <Readouts items={bookReadouts(state)} />} />
+    {R && <Positions D={D} R={R} meta={meta} state={state} rankPos={rankPos} portfolio={portfolio} setSel={setSel} />}</div>;
+}
+
+function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, cal , choice }) {
   const [report, setReport] = useState(null); // null | "print" (abre e imprime) | "preview" (solo vista previa)
   const closeReport = useCallback(() => setReport(null), []);
   const H = settings.horizon;
@@ -45,7 +59,7 @@ export default function Portfolio({ D, meta, R, portfolio, settings, update, set
     return Math.pow(simulated.median, 1 / H) - 1;
   }, [portfolio, H, isAdaptive]);
   if (!R) return <div className="loading">Calculando…</div>;
-  if (!portfolio?.picks.length) return <div className="page"><h2>Sin acciones elegibles</h2>
+  if (!portfolio?.picks.length) return <div className="page has-vista"><Vista id="portfolio" title="Portafolio" tools={choice} lead={<b>Sin acciones elegibles.</b>} />
     <p className="lead">Los filtros y exclusiones actuales no dejan empresas con una proyección válida.</p>
     {settings.excluded.length > 0 && <button className="btn" onClick={() => update({ excluded: [] })}>Restablecer exclusiones</button>}
   </div>;
@@ -64,15 +78,20 @@ export default function Portfolio({ D, meta, R, portfolio, settings, update, set
   const modelCagr = Math.pow(modelE, 1 / H) - 1;
 
   return (
-    <div className="page portfolio-page">
-      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", justifyContent: "space-between" }}>
-        <h2>Portafolio de {picks.length} {picks.length === 1 ? "empresa" : "empresas"} · {H} {H === 1 ? "año" : "años"}</h2>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+    <div className="page portfolio-page has-vista">
+      <Vista id="portfolio" title="Portafolio" lead={<><b>{picks.length} {picks.length === 1 ? "empresa" : "empresas"} a {H} {H === 1 ? "año" : "años"},</b> elegidas por el modelo con tus filtros. Es un ejercicio cuantitativo, no una recomendación.</>}
+        short={<><span>Mediana <b>{fmtX(dist.median)}</b></span><span>Pierde <b>{(dist.pLoss * 100).toFixed(1).replace(".", ",")} %</b></span></>}
+        tools={<>{choice}
           {picks.length >= 2 && <button className="btn" onClick={() => matrixRef.current?.focus()}>Ver correlaciones ↓</button>}
           <button className="btn primary" onClick={() => setReport("print")} disabled={!picks.length} title="Genera un reporte para imprimir; en el diálogo elige “Guardar como PDF”">⬇ Descargar reporte PDF</button>
           <button className="btn" onClick={() => setReport("preview")} disabled={!picks.length} title="Ver el reporte en pantalla sin abrir el diálogo de impresión">Vista previa</button>
-        </div>
-      </div>
+        </>}
+        deck={<div className="kpis">
+            <div className="card"><small>Mediana simulada</small><b className={cagrClass(medCagr)}>{fmtUsd(cap * dist.median)}</b><em>{fmtX(dist.median)} · {fmtPct(medCagr * 100)} anual</em></div>
+            <div className="card"><small>Valor esperado (media) en {H}a</small><b className={cagrClass(cagr)}>{fmtUsd(cap * E)}</b><em>{fmtX(E)} · {fmtPct(cagr * 100)} anual · geométrico {fmtPct(geoCagr * 100)}</em></div>
+            <div className="card"><small>Rango 10%–90%</small><b style={{ fontSize: 15 }}>{fmtX(dist.p10)} – {fmtX(dist.p90)}</b><em>{fmtUsd(cap * dist.p10)} a {fmtUsd(cap * dist.p90)}</em></div>
+            <div className="card"><small>Simulaciones con pérdida</small><b className={dist.pLoss > 0.25 ? "neg" : ""}>{(dist.pLoss * 100).toFixed(1)}%</b><em>{isCal ? <>≥2× {(dist.p2x * 100).toFixed(1)}% · ≥5× {(dist.p5x * 100).toFixed(1)}%</> : record ? <>Duplicaron en la prueba histórica: {record.doubles} de {record.n} carteras</> : "Sin prueba histórica de cuántas carteras se duplican"}</em></div>
+          </div>} />
       {report && (
         <PrintReport D={D} meta={meta} portfolio={portfolio} settings={settings} calC={calC} calPort={calPort} results={results} record={record}
           autoPrint={report === "print"} onClose={closeReport} />
@@ -82,7 +101,7 @@ export default function Portfolio({ D, meta, R, portfolio, settings, update, set
         {" · "}Selección por {settings.rankBy === "score" ? (isAdaptive ? "puntuación adaptativa" : "puntuación") : settings.rankBy === "kelly" ? "asimetría" : settings.rankBy === "elog" ? "crecimiento geométrico" : "retorno esperado"}.
         {" "}La simulación mantiene las posiciones hasta el final del plazo. Los pesos se calculan con <b>{WEIGHTING[settings.weighting]?.label || settings.weighting}</b>.
       </p>
-      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", margin: "4px 0 10px" }}>
+      <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap", marginBlock: "4px 10px" }}>
         <span className="small">Distribución</span>
         <div className="modetoggle" role="group" aria-label="Distribución usada">
           <button className={isCal ? "on" : ""} disabled={!cal || !hasCal} onClick={() => update({ distMode: "cal" })} title={hasCal ? "" : "Sin calibración compatible para esta selección"}>Calibración de EE. UU.</button>
@@ -136,12 +155,6 @@ export default function Portfolio({ D, meta, R, portfolio, settings, update, set
         </div>
 
         <div>
-          <div className="kpis">
-            <div className="card"><small>Mediana simulada</small><b className={cagrClass(medCagr)}>{fmtUsd(cap * dist.median)}</b><em>{fmtX(dist.median)} · {fmtPct(medCagr * 100)} anual</em></div>
-            <div className="card"><small>Valor esperado (media) en {H}a</small><b className={cagrClass(cagr)}>{fmtUsd(cap * E)}</b><em>{fmtX(E)} · {fmtPct(cagr * 100)} anual · geométrico {fmtPct(geoCagr * 100)}</em></div>
-            <div className="card"><small>Rango 10%–90%</small><b style={{ fontSize: 15 }}>{fmtX(dist.p10)} – {fmtX(dist.p90)}</b><em>{fmtUsd(cap * dist.p10)} a {fmtUsd(cap * dist.p90)}</em></div>
-            <div className="card"><small>Simulaciones con pérdida</small><b className={dist.pLoss > 0.25 ? "neg" : ""}>{(dist.pLoss * 100).toFixed(1)}%</b><em>{isCal ? <>≥2× {(dist.p2x * 100).toFixed(1)}% · ≥5× {(dist.p5x * 100).toFixed(1)}%</> : record ? <>Duplicaron en la prueba histórica: {record.doubles} de {record.n} carteras</> : "Sin prueba histórica de cuántas carteras se duplican"}</em></div>
-          </div>
 
           {isAdaptive && results?.shock && <div className="warnbox">
             <b>Estas simulaciones no sirven para saber si la cartera se duplicará.</b> {record && <>De {record.n} carteras de 20 acciones compradas entre {record.from} y {record.to} y mantenidas {H} {H === 1 ? "año" : "años"}, {record.doubles === 0 ? "ninguna se duplicó" : record.doubles === 1 ? "se duplicó una" : `se duplicaron ${record.doubles}`}. Son grandes empresas de EE. UU., pocas pruebas y con años compartidos. </>}Con estos mismos resultados por acción, si las peores caídas coincidieran, la frecuencia de pérdida cambiaría de {(dist.pLoss*100).toFixed(1)}% a {(results.shock.pLoss*100).toFixed(1)}%. Revisa la cobertura de la matriz antes de interpretar la diversificación.
@@ -209,6 +222,7 @@ export default function Portfolio({ D, meta, R, portfolio, settings, update, set
           </div>
 
           <CorrelationMatrix D={D} picks={picks} results={results} matrixRef={matrixRef} horizon={H} capital={cap} />
+          <Panel id="port.lens" title="Quién sostiene la cartera" open={false}><Lens D={D} portfolio={portfolio} H={H} setSel={setSel} /></Panel>
           <div className="box">
             <h4>Valor del portafolio año por año</h4>
             <PathChart H={H} capital={cap} height={240} series={isCal ? [

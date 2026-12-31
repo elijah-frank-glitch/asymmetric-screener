@@ -6,18 +6,21 @@ import { useFile, useResearch } from "../ml/research.js";
 import { region, unpack } from "../ml/live.js";
 import { adjusted, calibrator } from "../ml/calibrate.js";
 import { priceHistory } from "../priceHistory.js";
-import { fmtUsd, fmtX } from "../format.js";
+import { fmtUsd, fmtX, money } from "../format.js";
+import Vista, { Readouts } from "../vista/Vista.jsx";
+import Refuge from "../sections/Refuge.jsx";
+import { bookReadouts } from "../sections/Positions.jsx";
 import { countryEs } from "../countries.js";
 import { avColor } from "./Screener.jsx";
 import { Choice } from "./MLStudy.jsx";
 import TopSearch from "./TopSearch.jsx";
+import { JournalCard, Backup } from "./Journal.jsx";
 
 const ok = Number.isFinite, DAY = 864e5, H = 5;
 const num = (x, d = 1) => Math.abs(x).toLocaleString("es", { minimumFractionDigits: d, maximumFractionDigits: d });
 const signed = (x, d = 1) => (ok(x) ? (x > 0 ? "+" : x < 0 ? "−" : "") + num(x, Math.abs(x) >= 100 ? 0 : d) + " %" : "—");
 const tone = (x) => (!ok(x) || x === 0 ? "" : x > 0 ? "good" : "bad");
 const prob = (p) => (ok(p) ? Math.round(100 * p) + " %" : "—");
-export const money = (x, cur) => (ok(x) ? x.toLocaleString("es", { maximumFractionDigits: x >= 1000 ? 0 : x < 1 ? 4 : 2 }) + " " + (cur || "") : "—");
 const PERIODS = [["perf_1m", "1M"], ["perf_6m", "6M"], ["perf_ytd", "Año"], ["perf_1y", "1A"], ["perf_3y", "3A"], ["perf_5y", "5A"]];
 const RANKED = "ranking", ALL = "all", TOP = 50;
 
@@ -154,7 +157,7 @@ function ListBar({ D, meta, watch, id, setId }) {
   </>;
 }
 
-export default function Home({ D, meta, R, ranked, rankPos, setSel, openTab, cmpSet, toggleCmp, full }) {
+export default function Home({ D, meta, R, ranked, rankPos, setSel, openTab, cmpSet, toggleCmp, full, state, vigil }) {
   const watch = useWatch();
   const [chosen, setId] = useState(() => (watch.lists[0].syms.length ? "main" : RANKED)), [ready, setReady] = useState(false), [, setLong] = useState(false);
   const id = chosen === RANKED || chosen === ALL || watch.lists.some((l) => l.id === chosen) ? chosen : RANKED;
@@ -171,17 +174,24 @@ export default function Home({ D, meta, R, ranked, rankPos, setSel, openTab, cmp
     return m;
   }, [ml, study, list, D]);
   if (!R) return <main className="main hm"><div className="loading">Calculando el ranking…</div></main>;
-  const isRank = id === RANKED;
+  const isRank = id === RANKED, personal = vigil.at.size > 0;
   return (
-    <main className="main hm"><div className="hm-wrap">
+    <main className="main hm">
+      <Vista id="home" title="Mi panel" lead={<>Lo que sigues, lo que tienes y lo que cambió desde la última vez. {vigil.hits > 0 ? <b>{vigil.hits === 1 ? "Un aviso se cumple" : `${vigil.hits} avisos se cumplen`} con este corte de datos.</b> : "Todo se guarda solo en este navegador."}</>}
+        tools={<><button className="btn primary" onClick={() => openTab("portfolio")}>{state.book ? "Ver mis posiciones" : "Añadir mis posiciones"}</button><button className="btn" onClick={() => openTab("ideas")}>Buscar ideas</button></>} deck={state.book && <Readouts items={bookReadouts(state)} />} />
+      <div className="hm-wrap">
+      {personal && <Refuge D={D} meta={meta} vigil={vigil} book={state.book} setSel={setSel} />}
       {recent.length > 0 && <div className="hm-recent"><span>Vistas hace poco</span>{recent.map((i) => <button key={i} title={D.name[i]} onClick={() => setSel(i)}><Avatar D={D} i={i} />{D.ticker[i]}</button>)}</div>}
       <div className="hm-title"><h2>{isRank ? "Lo mejor del ranking" : "Mis acciones"}</h2><p>{isRank ? `Las ${Math.min(TOP, ranked.length)} primeras de ${ranked.length.toLocaleString("es")} que pasan tus filtros, según el modelo activo.` : "Tus listas se guardan solo en este navegador."}</p></div>
       <ListBar D={D} meta={meta} watch={watch} id={id} setId={setId} />
+      <JournalCard D={D} ready={ready} bySym={bySym} onOpen={setSel} />
       {!list.length ? <section className="hm-card hm-start"><h3>Esta lista está vacía</h3><p>Escribe una empresa en el campo de arriba, o pulsa el corazón en cualquier ficha o tabla.</p><div><button className="btn primary" onClick={() => openTab("ideas")}>Buscar ideas</button><button className="btn" onClick={() => openTab("screener")}>Abrir el Screener</button></div></section> : <>
         <div className="hm-grid"><Watchful D={D} R={R} list={list} ready={ready} onOpen={setSel} /><Upcoming D={D} list={list} ready={ready} onOpen={setSel} /></div>
         <Rows {...{ D, meta, R, list, rankPos, odds, returns, ready, watch, setSel, cmpSet, toggleCmp, full }} />
         <div className="hm-grid even"><Movers D={D} R={R} list={isRank ? ranked : list} scope={isRank ? "Entre todas las que pasan tus filtros." : "Entre las de esta lista."} onOpen={setSel} /><ModelPicks usRate={study ? calibrator(study, "US", H, 0)?.base : null} list={list} odds={odds} D={D} onOpen={setSel} openTab={openTab} /></div>
       </>}
+      {!personal && <Refuge D={D} meta={meta} vigil={vigil} book={state.book} setSel={setSel} />}
+      <Backup />
       <p className="hm-fine">Datos al {new Date(meta.fetchedAt).toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" })}; no son precios en vivo. Herramienta de investigación, no asesoría financiera.</p>
     </div></main>
   );

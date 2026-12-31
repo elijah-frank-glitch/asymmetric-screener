@@ -17,10 +17,6 @@
 .idea-examples{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:900px;margin:18px auto 0}
 .idea-examples button,.idea-relax button{background:light-dark(#f3f6f8,#122034);border:1px solid light-dark(#cdd6dd,#2a3e57);border-radius:20px;color:light-dark(#546a83,#c2d3e6);padding:7px 14px;font-size:13px}
 .idea-examples button:hover,.idea-relax button:hover{border-color:var(--accent);color:light-dark(#3b3b3b,#fff)}
-.idea-how{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:44px auto 26px;text-align:left}
-.idea-how div{display:flex;gap:13px;padding:17px;background:light-dark(#ffffff,#0f1a2a);border:1px solid light-dark(#e0e6eb,#22334a);border-radius:12px;color:var(--muted);font-size:13px;line-height:1.55}
-.idea-how b{display:grid;place-items:center;flex:none;width:27px;height:27px;border-radius:50%;background:light-dark(#e0f4f5,#17393a);color:light-dark(#137c5e,#7cebcb)}
-.idea-how strong{display:block;color:var(--text);font-size:15px;font-weight:600}
 .idea-fine,.ideas .idea-fine{font-size:12px!important;color:light-dark(#546983,#93a6bd)!important;line-height:1.6;margin-top:12px!important}
 .idea-understood{padding:15px 0 13px;display:flex;flex-wrap:wrap;gap:12px 26px;justify-content:space-between;align-items:flex-start}
 .idea-chips{display:flex;flex-wrap:wrap;gap:7px;align-items:center;flex:1;min-width:280px}
@@ -99,7 +95,7 @@ figcaption i.up{background:light-dark(#2fa27c,#43c99d)}figcaption i.line{height:
 .top-search .av{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;color:#06101c;font-size:10.5px;font-weight:700;flex:none}
 @media(max-width:860px){
   .idea-hero{padding-top:28px;text-align:left}.idea-hero .ml-cap,.idea-examples{justify-content:flex-start}
-  .idea-how{grid-template-columns:1fr;margin:26px 0 18px}.idea-evidence{grid-template-columns:1fr;padding:16px;gap:18px}
+  .idea-evidence{grid-template-columns:1fr;padding:16px;gap:18px}
   .idea-form input{font-size:15px;padding:8px}.idea-form .btn{padding:8px 14px}.idea-gen{padding:16px}
   .top-search{order:5;flex-basis:100%}.top-search input{width:100%}.top-search ul{left:0;right:0;width:auto}
 }
