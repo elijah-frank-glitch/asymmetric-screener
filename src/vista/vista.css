@@ -64,7 +64,7 @@
 @media(max-width:900px){
   .vs-stage{height:auto;min-height:270px;display:grid;align-content:end;padding-top:min(24vw,130px)}
   .vs-photo{left:-55%;right:-10%}
-  .vs-word{font-size:clamp(38px,12.6vw,64px)!important;top:16px;z-index:3}
+  .vs-word{font-size:min(clamp(38px,12.6vw,64px),calc((100vw - 84px)/(var(--n)*.5)))!important;top:16px;z-index:3}
   .vs-body{position:relative;inset:auto;flex-direction:column;align-items:stretch;gap:14px;padding-bottom:16px}
   .vs-copy{max-width:none}
   .decked .vs-stage{height:auto}.decked .vs-body{padding-bottom:28px}
