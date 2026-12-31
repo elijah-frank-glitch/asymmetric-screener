@@ -1,7 +1,8 @@
 // Comprobación histórica de una idea: qué pasó con las acciones de EE. UU. que cumplían las mismas condiciones numéricas.
 import { meaningless } from "../ratios.js";
 export const HISTORY_COLS = ["mcap", "revenue", "rev_g", "rev_cagr5", "gm", "nm", "fcf_m", "ebitda_m", "roic", "roe", "roa", "rd_rev", "net_cash_pct",
-  "div_yield", "buyback", "ps", "pe", "bm", "fcf_yield", "ev_ebitda", "de", "gp_assets", "payout", "altman", "runway", "off_low", "cr", "shares_g1", "shares_g3"];
+  "div_yield", "buyback", "ps", "pe", "bm", "fcf_yield", "ev_ebitda", "de", "gp_assets", "payout", "altman", "runway", "off_low", "cr", "shares_g1", "shares_g3",
+  "rev_min3", "rev_min5", "rev_min10", "gm_sd5", "fcf_pos5", "ni_pos5"];
 const has = new Set(HISTORY_COLS);
 export const inHistory = (id) => has.has(id);
 const ok = Number.isFinite;

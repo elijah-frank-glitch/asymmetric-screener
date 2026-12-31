@@ -2,9 +2,10 @@
 // No usa un modelo de lenguaje: es una gramática determinista. Lo que no entiende se devuelve en `unknown`, nunca se inventa.
 import { fold } from "./text.js";
 import { THEMES } from "./themes.js";
+import { CONCEPTS } from "./concepts.js";
 import { countryEs } from "../countries.js";
 
-export const MAX_QUERY = 240;
+export const MAX_QUERY = 600;
 const num = "(-?\\d{1,3}(?:[.,]\\d{3})+(?![\\d])|-?\\d+(?:[.,]\\d+)?)";
 export function toNumber(s) {
   if (/^-?\d{1,3}(?:[.,]\d{3})+$/.test(s)) return Number(s.replace(/[.,]/g, ""));
@@ -14,23 +15,41 @@ const money = (x) => (x >= 1e12 ? `$${+(x / 1e12).toFixed(2)}T` : x >= 1e9 ? `$$
 
 // ---------- métricas con número: [id, unidad, etiqueta, alias, escala]
 export const METRICS = [
+  ["rev_min5", "%", "Ventas: peor de los últimos 5 años", "peor ano (?:de|en) ventas"],
+  ["rev_min3", "%", "Ventas: peor de los últimos 3 años", "(?!)"],
+  ["rev_min10", "%", "Ventas: peor de los últimos 10 años", "(?!)"],
+  ["fcf_pos5", "%", "Años con caja libre positiva", "(?!)"],
+  ["ni_pos5", "%", "Años con utilidad", "(?!)"],
+  ["rev_streak", "", "Años seguidos vendiendo más", "anos (?:seguidos )?(?:creciendo|de crecimiento)"],
+  ["rev_fwd_g", "%", "Crecimiento esperado de ventas", "crecimiento (?:esperado|estimado|proyectado|futuro)(?: de(?: las)? ventas)?"],
+  ["ni_g", "%", "Crecimiento de la utilidad", "crecimiento (?:de|del|en)(?: la| las| los)? (?:utilidad(?:es)?|beneficios?|ganancias?)(?: netas?)?"],
+  ["fcf_g", "%", "Crecimiento de la caja libre", "crecimiento (?:de|del|en)(?: la| el)? (?:flujo(?: de caja)?|caja)(?: libre)?"],
   ["rev_cagr5", "%", "Crecimiento de ventas a 5 años", "crecimiento (?:de (?:las )?)?ventas (?:a|de|en) (?:5|cinco) anos|ventas a (?:5|cinco) anos|cagr"],
   ["rev_g", "%", "Crecimiento de ventas", "crecimiento(?: anual)?(?: de(?: las| los)? (?:ventas|ingresos))?|(?:ventas|ingresos) crec(?:en|iendo)|cre(?:cen|ciendo|cer|ce|zcan)"],
   ["gm", "%", "Margen bruto", "margen(?:es)? brutos?"],
   ["om", "%", "Margen operativo", "margen(?:es)? operativos?"],
   ["fcf_m", "%", "Margen de flujo libre", "margen(?:es)? (?:de )?(?:fcf|flujo(?: de caja)? libre|caja libre)"],
+  ["ebitda_m", "%", "Margen EBITDA", "margen(?:es)? ebitda"],
   ["nm", "%", "Margen neto", "margen(?:es)? netos?|rentabilidad neta"],
   ["roic", "%", "ROIC", "roic|retorno sobre (?:el )?capital(?: invertido)?"],
+  ["roce", "%", "ROCE", "roce"],
   ["roe", "%", "ROE", "roe|retorno sobre (?:el )?patrimonio"],
   ["roa", "%", "ROA", "roa|retorno sobre activos"],
   ["fcf_yield", "%", "Rendimiento de flujo libre", "fcf yield|(?:rendimiento|yield) (?:de |del )?(?:fcf|flujo(?: de caja)? libre)"],
   ["div_yield", "%", "Dividendo", "(?:rendimiento (?:por|de|del) )?dividendos?|dividend yield"],
+  ["nd_ebitda", "x", "Deuda neta / EBITDA", "deuda(?: neta)? ?(?:/|sobre|a) ?ebitda"],
   ["ev_ebitda", "x", "EV/EBITDA", "ev ?/? ?ebitda"],
   ["ps", "x", "Precio / ventas", "p ?/ ?s|ps|precio ?(?:/|sobre|a) ?ventas"],
+  ["pfcf", "x", "Precio / caja libre", "p ?/ ?fcf|precio ?(?:/|sobre|a) ?(?:caja|flujo(?: de caja)?) libre"],
   ["pe", "x", "P/E", "p ?/ ?e|pe|per|precio ?(?:/|sobre|a) ?(?:beneficios?|utilidad(?:es)?|ganancias?)"],
   ["pb", "x", "Precio / valor en libros", "p ?/ ?(?:b|vl)|pb|precio ?(?:/|sobre|a) ?(?:valor en )?libros"],
   ["peg", "x", "PEG", "peg"],
   ["de", "x", "Deuda / patrimonio", "deuda ?(?:/|sobre|a) ?(?:patrimonio|capital)|apalancamiento"],
+  ["cr", "x", "Liquidez a corto plazo", "liquidez corriente|current ratio|razon corriente"],
+  ["capex_rev", "%", "Inversión / ventas", "capex(?: ?(?:/|sobre) ?ventas)?"],
+  ["payout", "%", "Reparto de utilidad", "payout"],
+  ["div_growth_years", "", "Años subiendo el dividendo", "anos (?:aumentando|subiendo|incrementando)(?: el| su)? dividendo"],
+  ["employees", "", "Empleados", "empleados|trabajadores"],
   ["rd_rev", "%", "I+D / ventas", "i ?\\+ ?d|investigacion y desarrollo|r ?& ?d"],
   ["insider_pct", "%", "Insiders", "insiders?|directivos"],
   ["inst_pct", "%", "Institucionales", "institucionales|fondos institucionales"],
@@ -70,6 +89,7 @@ const QUAL = [
   ["(?:crecimiento|cre(?:cen|cer|ciendo|ce|zcan)) (?:a |de |en )?(?:un )?(?:ritmo de )?dos digitos|(?:crecimiento|cre(?:cen|cer|ciendo|ce|zcan)) (?:a |de |en )?(?:un )?(?:ritmo de )?doble digito", [c("rev_g", ">=", 10)], "Crecimiento de doble dígito"],
   ["(?:alto|fuerte|gran|buen) crecimiento|crecimiento (?:alto|fuerte|elevado)|cre(?:cen|cer|ciendo|ce|zcan) (?:rapid[ao](?:mente)?|mucho|bien|fuerte)|de crecimiento|growth", [c("rev_g", ">=", 15)], "Crecimiento alto"],
   ["crecimiento (?:estable|constante|sostenido)|cre(?:cen|cer|ciendo|ce|zcan) (?:de forma )?(?:estable|constante|sostenid[ao])(?:mente)?", [c("rev_cagr5", ">=", 8), c("rev_g", ">=", 5)], "Crecimiento sostenido", null],
+  ["(?:que )?(?:hayan?|han) crecido(?: (?:en|sus|las|de))*(?: (?:ventas|ingresos))?|(?:que )?(?:aument|increment)(?:en|an|ado|ando) (?:sus |las )?(?:ventas|ingresos)|(?:hayan?|han) (?:aumentado|incrementado|subido) (?:sus |las )?(?:ventas|ingresos)", [c("rev_g", ">=", 5)], "En crecimiento"],
   ["en crecimiento|(?:que )?(?:crezcan|crecen)(?! (?:mas|menos|muy|a |al |entre|por|un ))", [c("rev_g", ">=", 5)], "En crecimiento"],
   ["(?:bajo|bajos|poco|escaso) margen(?:es)?(?: brutos?)?|margen(?:es)? (?:brutos? )?(?:bajo|escaso)s?", [c("gm", "<=", 20)], "Margen bruto bajo"],
   ["(?:(?:alto|altos|buen|buenos|gran|grandes) margen(?:es)?(?: brutos?)?|margen(?:es)? (?:brutos? )?(?:alto|elevado|bueno)s?)", [c("gm", ">=", 50)], "Margen bruto alto"],
@@ -77,6 +97,10 @@ const QUAL = [
   ["(?:alta|buena|gran) rentabilidad|muy rentables?|alta calidad|(?:de )?calidad|compounders?", [c("roic", ">=", 15)], "Alta rentabilidad sobre capital"],
   ["sin perdidas|rentables?|con (?:ganancias|utilidades|beneficios)|(?:que )?(?:gan(?:en|an|ando|ar)) dinero", [c("nm", ">=", 0)], "Con utilidad neta"],
   ["(?:con|en|tengan?|tienen?|den|dan|registren|registran) perdidas|(?<=ni )perdidas|(?:que )?(?:pierd(?:en|an)|perd(?:iendo|er|ido)) dinero", [c("nm", "<=", 0)], "Con pérdidas"],
+  ["(?:que )?gener(?:an|en|adoras? de|ando|a|e|ar) (?:caja|efectivo|flujo(?: de caja)?)(?: libre)? positiv[ao]s?|(?:caja|efectivo)(?: libre)? positiv[ao]s?", [c("fcf_m", ">=", 0)], "Caja libre positiva"],
+  ["(?:cumpl\\w+ )?(?:con )?(?:la )?regla del (?:40|cuarenta)|rule of 40", [c("rule40", ">=", 40)], "Regla del 40"],
+  ["dividendos? (?:creciente|que (?:crec|sub)\\w+)s?|(?:que )?(?:aument|sub|increment)\\w+ (?:el |su |sus )?dividendos?", [c("div_growth_years", ">=", 5)], "Dividendo creciente (5 años o más)"],
+  ["(?:(?:que )?(?:esten? |se esten? )?aceler\\w+(?: (?:sus?|las|el) (?:ventas|crecimiento))?|crecimiento acelerad[ao])", [c("accel", ">=", 0)], "Ventas acelerando"],
   ["(?:que )?gener(?:an|en|adoras? de|ando|a|e|ar) (?:mucha |buena )?(?:caja|efectivo|flujo(?: de caja)?)(?: libre)?|flujo(?: de caja)?(?: libre)? positivo", [c("fcf_m", ">=", 5)], "Generan caja", [c("fcf_m", "<=", 0)]],
   ["(?:que )?quem(?:an|en|a|e|ar|ando) (?:caja|efectivo|dinero)|flujo(?: de caja)?(?: libre)? negativo", [c("fcf_m", "<=", 0)], "Queman caja"],
   ["(?:decrec\\w+|crecimiento (?:de ventas )?negativo|(?:ventas|ingresos) (?:cayendo|en caida|a la baja|decrecientes))", [c("rev_g", "<=", 0)], "Ventas en caída"],
@@ -162,6 +186,7 @@ const INDUSTRIES = [
 const FILL = new Set(("a al algo algun alguna algunas acciones accion alto alta altos asi aunque buen buena buenas buenos busca buscame buscar busco cada casi como con compania companias cosas cual cuales cuando cuya cuyas cuyo cuyos dame de del " +
   "desde donde el ella ellas ellos empresa empresas en encuentra encuentrame entre es esa esas ese eso esos esta estan estas este esten esto estos fabrican fabriquen fabricantes haga hagan hacen hacer hay idea ideas invertir inversion la las le les lo los " +
   "lista listame mas me mercado mercados mejor mejores mis mucha muchas mucho muchos muestra muestrame mundo mundial muy necesito negocio negocios ni no nos o otra otras otro otros para pero pequeno poder podria podrian pueda puedan pueden por porque " +
+  "aparezcan aparezca salgan muestren positivo positiva positivos positivas anual anuales anualmente mensual vigente vigentes rescatar actual actuales ademas tambien tipo estilo etc entonces quisiera gustaria deseo deberian debe deben gente dias epoca era ante frente " +
   "posible potencial presencia probabilidad proximo proximas proxima productoras productores que quiero relacionadas relacionados sea sean sector ser si sin sobre solo son su sus tal tambien tan te tenga tengan tienen tiene tipo toda todas todo todos trabajen trabajan " +
   "un una unas uno unos vea vendan venden vende y ya yo e u se expuestas expuestos dedicadas dedicadan dedican dediquen dedicados cotizan cotizadas cotice coticen bolsa bolsas horizonte plazo largo corto medio relacion relaciones exposicion vinculo vinculos contacto anos ano ganar dinero dolares usd nivel niveles industria industrias").split(" "));
 // Una negación alcanza a la condición si entre ambas solo hay palabras de enlace: "que no | paguen | dividendo".
@@ -201,13 +226,32 @@ const compiled = {
   industries: INDUSTRIES.map(([p, label, industries, sectors]) => ({ re: rx(p), label, industries, sectors })),
 };
 
+const concepts = CONCEPTS.map((x) => ({ ...x, re: rx(x.es.join("|")) }));
+
 export function conditionLabel(x) {
-  const m = byId[x.id], u = m?.unit ?? (["net_cash_pct","off_low","eps_rev30"].includes(x.id) ? "%" : "");
+  const m = byId[x.id], u = m?.unit ?? (["net_cash_pct","off_low","eps_rev30","rule40","accel"].includes(x.id) ? "%" : "");
   const f = (v) => (u === "$" ? money(v) : `${+(+v).toFixed(2)}${u === "%" ? "%" : u === "x" ? "×" : ""}`);
-  const name = x.name ?? m?.label ?? ({ net_cash_pct: "Caja neta / capitalización", founder: "Fundador al mando", off_low: "Sobre su mínimo de 52 semanas", eps_rev30: "Revisión de estimados a 30 días" })[x.id] ?? x.id;
+  const name = x.name ?? m?.label ?? ({ net_cash_pct: "Caja neta / capitalización", founder: "Fundador al mando", off_low: "Sobre su mínimo de 52 semanas", rule40: "Crecimiento + margen de caja", accel: "Aceleración de ventas", eps_rev30: "Revisión de estimados a 30 días" })[x.id] ?? x.id;
+  if (x.kind === "rel") return `${name} ${x.op === ">=" ? "por encima" : "por debajo"} de su industria`;
+  if (/^(?:fcf|ni)_pos5$/.test(x.id) && x.op === ">=" && x.a === 100) return x.id === "fcf_pos5" ? "Caja libre positiva cada año (últimos 5)" : "Con utilidad cada año (últimos 5)";
+  if (/^rev_min/.test(x.id) && x.op === ">=") return `Ventas ${x.a > 0 ? `+${f(x.a)} o más` : x.a === 0 ? "al alza" : `${f(x.a)} o mejor`} en cada uno de los últimos ${x.id.slice(7)} años`;
+  if (x.op === ">=" && x.a === 0 && x.id === "fcf_m") return "Genera caja libre";
   if (x.id === "founder") return x.op === "<=" ? "Sin fundador al mando" : name;
   return `${name} ${x.op === "between" ? `${f(x.a)} – ${f(x.b)}` : `${x.op === ">=" ? "≥" : "≤"} ${f(x.a)}`}`;
 }
+
+// nombre corto de cualquier criterio
+export const criterionLabel = (c) => (c.kind === "metric" || c.kind === "rel" ? conditionLabel(c) : c.label);
+
+const N = `(\\d{1,2}|${Object.keys(YEARS).join("|")})`;
+const TAIL = "(?: (?:vigentes|disponibles|recientes|seguidos|consecutivos|posibles|pasados|que (?:haya|hay|existan?|tengan?|se (?:pued[ae]n?|logren?) \\w+)(?: (?:de )?(?:datos?|registros?|informacion|historial|disponibles?))?))*";
+// "cada año": exige que se cumpla en todos, no en promedio
+const EVERY = rx(`(?:(?:en|durante|por|de) )?(?:(?:todos(?: y cada uno de)?|cada uno de)(?: los| sus| esos)?(?: ultimos)?(?: ${N})? (?:anos|ejercicios)|cada (?:ano|ejercicio)|ano (?:tras|con|a) ano|(?:los |sus )?(?:ultimos )?${N} (?:anos|ejercicios) (?:seguidos|consecutivos)|(?:los|sus) (?:ultimos )?(?:${N} )?(?:anos|ejercicios) (?:vigentes|disponibles|recientes))${TAIL}`);
+const LATEST = rx(`(?:(?:en|durante|de) )?(?:los |sus )?ultimos ${N} (?:anos|ejercicios)`);
+const VS = "(?: (?:de|del|que|a|al))*(?: (?:la|el|los|las))?(?: (?:media|mediana|promedio|resto|de|del|la|el|los))*(?: su| sus)? (?:industria|sector|rivales|competidores|competencia|pares)";
+const UP = "(?:mas alt[ao]s?|mayor(?:es)?|superior(?:es)?|mejor(?:es)?|(?:por )?encima|mas)", DOWN = "(?:mas baj[ao]s?|menor(?:es)?|inferior(?:es)?|(?:por )?debajo|menos)";
+const MORE = [["rentables?", "roic", ">="], ["barat[ao]s?", "ps", "<="], ["endeudad[ao]s?", "de", ">="], ["eficientes?", "gp_assets", ">="], ["rapid[ao]s?", "rev_g", ">="]];
+const TOP = [["grandes", "mcap", -1, "más grandes"], ["pequen[ao]s|chic[ao]s", "mcap", 1, "más pequeñas"], ["barat[ao]s", "ps", 1, "más baratas por ventas"], ["rentables", "roic", -1, "más rentables"], ["(?:crecen|crecieron|rapid[ao]s)", "rev_g", -1, "que más crecen"], ["(?:generan caja|caja generan)", "fcf_m", -1, "con más caja libre"], ["(?:pagan dividendos?|dividendos? pagan)", "div_yield", -1, "con más dividendo"], ["recompran", "buyback", -1, "que más recompran"]];
 
 // D y meta son opcionales (solo hacen falta para "parecidas a X", bolsas y nombres de empresa).
 export function parseIdea(input, D, meta) {
@@ -224,15 +268,30 @@ export function parseIdea(input, D, meta) {
     return !!n;
   };
   const add = (x) => { const k = JSON.stringify([x.kind, x.id, x.op, x.a, x.b, x.label, !!x.neg]); if (!out.criteria.some((y) => y.key === k)) out.criteria.push({ ...x, key: k }); };
-  const metric = (x, label, src) => {
+  const metric = (x, label, src, at, end) => {
     const prev = out.criteria.findIndex((y) => y.kind === "metric" && y.id === x.id && (y.op === x.op || y.op === "between" || x.op === "between"));
     if (prev >= 0) return; // lo primero que se dijo manda
-    add({ kind: "metric", ...x, label: label ?? null, src });
+    add({ kind: "metric", ...x, label: label ?? null, src, at, end });
   };
   const unclear = (src) => note(`No apliqué «${src}» porque no sé qué quieres excluir exactamente. Escríbelo con un número, por ejemplo «margen neto mayor a 5%».`);
   // "no quiero empresas chinas que paguen dividendo": no se sabe si el rechazo alcanza también a lo segundo
   const doubtful = (start) => REJECT.test(said.slice(0, start).split(/ , | pero | aunque | sino | y /).at(-1));
   let m;
+  // "las 10 más baratas": orden y límite, no una condición
+  for (const [p, id, dir, label] of TOP) if ((m = s.match(rx(`(?:las |los )?(\\d{1,3}) (?:empresas |acciones |companias )?(?:que )?mas (?:${p})`)))) { out.order = { id, dir, label, n: Math.min(500, Math.max(1, +m[1])) }; eat(m); break; }
+  // ideas abstractas: antes que nada, porque "resistente a la IA" no es "de inteligencia artificial"
+  for (const x of concepts) if ((m = s.match(x.re))) {
+    const src = m[0].trim(), start = m.index, end = start + m[0].length, no = negated(m); eat(m);
+    if (no || doubtful(start)) { unclear(src); continue; }
+    add({ kind: "concept", id: x.id, need: x.need, label: x.label, src, at: start, end });
+  }
+  // "margen bruto por encima de su industria", "más baratas que sus rivales"
+  const versus = (id, op, re) => { if (!(m = s.match(re))) return; const start = m.index, src = m[0].trim(), no = negated(m); eat(m); add({ kind: "rel", id, op: no ? FLIP[op] : op, src, at: start, end: start + src.length + 1 }); };
+  for (const d of METRICS) { versus(d.id, ">=", new RegExp(`${B}(?:${d.alias}) (?:(?:sea|es|esta|este) )?${UP}${VS}${E}`)); versus(d.id, "<=", new RegExp(`${B}(?:${d.alias}) (?:(?:sea|es|esta|este) )?${DOWN}${VS}${E}`)); }
+  for (const [p, id, op] of MORE) { versus(id, op, rx(`mas ${p} que${VS}`)); versus(id, FLIP[op], rx(`menos ${p} que${VS}`)); }
+  const every = [];
+  while ((m = s.match(EVERY))) { const w = m.slice(1).find(Boolean); every.push({ at: m.index, n: w ? YEARS[w] ?? +w : 0 }); eat(m); }
+  while ((m = s.match(LATEST))) { const n = YEARS[m[1]] ?? +m[1]; if (every.length && !every.at(-1).n) every.at(-1).n = n; else every.push({ at: m.index, n, loose: true }); eat(m); }
   // horizonte
   if ((m = s.match(new RegExp(`${B}(?:en|a|dentro de|plazo de|horizonte de) (?:los proximos )?(\\d{1,2}|${Object.keys(YEARS).join("|")}) anos?${E}`)))) {
     const before = s.slice(Math.max(0, m.index - 30), m.index), asked = YEARS[m[1]] ?? +m[1];
@@ -258,9 +317,9 @@ export function parseIdea(input, D, meta) {
     if (op === "between") { let a = read(g[0], g[1] || g[3]), b = read(g[2], g[3]); if (a > b) [a, b] = [b, a]; x = c(def.id, "between", a, b); }
     else x = c(def.id, op, read(g[0], g[1]));
     if (!Number.isFinite(x.a) || (op === "between" && !Number.isFinite(x.b))) continue;
-    const src = m[0].trim(), neg = negated(m); eat(m);
+    const src = m[0].trim(), end = m.index + m[0].length, neg = negated(m); eat(m);
     if ((neg && op === "between") || (!neg && doubtful(m.index))) unclear(src);
-    else metric(neg ? { ...x, op: FLIP[x.op] } : x, null, src);
+    else metric(neg ? { ...x, op: FLIP[x.op] } : x, null, src, m.index, end);
     break;
   }
   // objetivo (después de las métricas: el "8x" de "EV/EBITDA menor a 8x" no es una meta)
@@ -306,10 +365,10 @@ export function parseIdea(input, D, meta) {
     else if (run[0].group !== "qual") note(`No sé si también quieres excluir «${run.filter((x) => !x.neg).map((x) => x.src).join(", ")}». Por ahora lo busco. Para excluirlo, escribe «sin ${run[0].src} ni ${run.find((x) => !x.neg).src}».`);
   }
 
-  for (const { x, neg, src, start } of items.filter((i) => i.group === "qual")) {
+  for (const { x, neg, src, start, end } of items.filter((i) => i.group === "qual")) {
     const conds = neg ? x.opposite : x.conds;
     if (!conds?.length || (!neg && doubtful(start))) unclear((neg ? "no " : "") + src);
-    else conds.forEach((y) => metric(y, conds.length === 1 && !neg ? x.label : null, (neg ? "no " : "") + src));
+    else conds.forEach((y) => metric(y, conds.length === 1 && !neg ? x.label : null, (neg ? "no " : "") + src, start, end));
   }
   // tamaño: varias menciones se unen ("small y mid caps")
   const all = items.filter((i) => i.group === "size"), sizes = all.filter((i) => !i.neg).map((i) => i.x);
@@ -351,6 +410,28 @@ export function parseIdea(input, D, meta) {
   items.splice(0, items.length, ...items.filter((it) => !either.has(it)));
   join("industry", linked, (xs, neg, label) => ({ kind: "industry", industries: flat(xs, "industries"), sectors: flat(xs, "sectors"), neg, label }));
   join("place", (a, b) => linked(a, b) || (!a.region && !b.region), (xs, neg, label) => ({ kind: "place", list: flat(xs, "list"), neg, label }));
+
+  // "cada año" transforma la condición más cercana: crecimiento, caja o utilidad
+  for (const e of every) {
+    const near = out.criteria.filter((x) => x.kind === "metric" && ["rev_g", "rev_cagr5", "fcf_m", "nm"].includes(x.id) && x.op === ">=" && x.at != null)
+      .sort((x, y) => (x.at > e.at) - (y.at > e.at) || Math.abs(x.at - e.at) - Math.abs(y.at - e.at))[0];
+    if (!near) { note("Leí «cada año», pero no sé a qué dato aplicarlo. Prueba con «ventas creciendo más de 10% cada año» o «caja positiva cada año»."); continue; }
+    if (e.loose && e.n === 5 && near.id.startsWith("rev")) { near.id = "rev_cagr5"; near.label = null; }
+    else if (near.id.startsWith("rev")) {
+      if (e.loose) note(`Leí «en los últimos ${e.n} años» como una condición para cada año, no para el promedio.`);
+      if (near.label === "En crecimiento") near.a = 0;
+      near.id = e.n >= 7 ? "rev_min10" : e.n && e.n <= 3 ? "rev_min3" : "rev_min5"; near.label = null;
+      if (e.n && ![3, 5, 10].includes(e.n)) note(`Pediste ${e.n} años. Lo compruebo con ${near.id.slice(7)}, que es lo más cercano que tengo calculado.`);
+    } else { near.id = near.id === "nm" ? "ni_pos5" : "fcf_pos5"; near.a = 100; near.label = null; }
+    near.key = JSON.stringify([near.kind, near.id, near.op, near.a, near.b, near.label, false]);
+  }
+  // "ROIC mayor a 20 o margen bruto mayor a 60": basta con una
+  const placed = out.criteria.filter((x) => x.kind === "metric" && x.at != null).sort((a, b) => a.at - b.at);
+  for (let k = placed.length - 1; k > 0; k--) {
+    const a = placed[k - 1], b = placed[k]; if (a.at === b.at || !/^\s*,?\s*o\s+(?:(?:con|que|tengan?|sean?|un|una)\s+)*$/.test(said.slice(a.end, b.at))) continue;
+    const parts = [a, ...(b.parts ?? [b])], any = { kind: "any", id: parts.map((x) => x.key).join("|"), parts, neg: false, label: parts.map((x) => conditionLabel(x)).join(" o "), at: a.at, end: a.end };
+    out.criteria = out.criteria.filter((x) => x !== a && x !== b); add(any); placed[k - 1] = { ...any, key: any.id };
+  }
 
   // resto: palabras libres para el índice de texto. Tras un "sin…" se marcan para excluir, nunca para buscar.
   let off = null;

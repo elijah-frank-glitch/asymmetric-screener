@@ -1,3 +1,4 @@
+import { SpreadGuide } from "../guide/Guide.jsx";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { WEIGHTING, portfolioDistribution } from "../model.js";
 import { strategies as PRESETS } from "../adaptive.js";
@@ -28,7 +29,7 @@ export default function PortfolioPage(props) {
   const pick = (v) => { setMine(v); saveView("portfolio.mine", v); };
   const choice = <div className="chips" role="group" aria-label="Qué cartera ver">{[[false, "Cartera del modelo"], [true, `Mis posiciones${n ? ` (${n})` : ""}`]].map(([v, l]) => <button key={l} className={"chip" + (mine === v ? " on" : "")} aria-pressed={mine === v} onClick={() => pick(v)}>{l}</button>)}</div>;
   if (!mine) return <Portfolio {...props} choice={choice} />;
-  return <div className="page has-vista"><Vista id="portfolio" title="Portafolio" lead={<><b>Lo que tienes tú,</b> con sus riesgos a la vista. Se guarda solo en este navegador.</>} tools={choice} deck={state.book && <Readouts items={bookReadouts(state)} />} />
+  return <div className="page has-vista"><Vista id="portfolio" title="Armar cartera" lead={<><b>Lo que tienes tú,</b> con sus riesgos a la vista. Se guarda solo en este navegador.</>} tools={choice} deck={state.book && <Readouts items={bookReadouts(state)} />} />
     {R && <Positions D={D} R={R} meta={meta} state={state} rankPos={rankPos} portfolio={portfolio} setSel={setSel} />}</div>;
 }
 
@@ -59,7 +60,7 @@ function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, c
     return Math.pow(simulated.median, 1 / H) - 1;
   }, [portfolio, H, isAdaptive]);
   if (!R) return <div className="loading">Calculando…</div>;
-  if (!portfolio?.picks.length) return <div className="page has-vista"><Vista id="portfolio" title="Portafolio" tools={choice} lead={<b>Sin acciones elegibles.</b>} />
+  if (!portfolio?.picks.length) return <div className="page has-vista"><Vista id="portfolio" title="Armar cartera" tools={choice} lead={<b>Sin acciones elegibles.</b>} />
     <p className="lead">Los filtros y exclusiones actuales no dejan empresas con una proyección válida.</p>
     {settings.excluded.length > 0 && <button className="btn" onClick={() => update({ excluded: [] })}>Restablecer exclusiones</button>}
   </div>;
@@ -79,7 +80,7 @@ function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, c
 
   return (
     <div className="page portfolio-page has-vista">
-      <Vista id="portfolio" title="Portafolio" lead={<><b>{picks.length} {picks.length === 1 ? "empresa" : "empresas"} a {H} {H === 1 ? "año" : "años"},</b> elegidas por el modelo con tus filtros. Es un ejercicio cuantitativo, no una recomendación.</>}
+      <Vista id="portfolio" title="Armar cartera" lead={<><b>{picks.length} {picks.length === 1 ? "empresa" : "empresas"} a {H} {H === 1 ? "año" : "años"},</b> elegidas por el modelo con tus filtros. Es un ejercicio cuantitativo, no una recomendación.</>}
         short={<><span>Mediana <b>{fmtX(dist.median)}</b></span><span>Pierde <b>{(dist.pLoss * 100).toFixed(1).replace(".", ",")} %</b></span></>}
         tools={<>{choice}
           {picks.length >= 2 && <button className="btn" onClick={() => matrixRef.current?.focus()}>Ver correlaciones ↓</button>}
@@ -92,6 +93,7 @@ function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, c
             <div className="card"><small>Rango 10%–90%</small><b style={{ fontSize: 15 }}>{fmtX(dist.p10)} – {fmtX(dist.p90)}</b><em>{fmtUsd(cap * dist.p10)} a {fmtUsd(cap * dist.p90)}</em></div>
             <div className="card"><small>Simulaciones con pérdida</small><b className={dist.pLoss > 0.25 ? "neg" : ""}>{(dist.pLoss * 100).toFixed(1)}%</b><em>{isCal ? <>≥2× {(dist.p2x * 100).toFixed(1)}% · ≥5× {(dist.p5x * 100).toFixed(1)}%</> : record ? <>Duplicaron en la prueba histórica: {record.doubles} de {record.n} carteras</> : "Sin prueba histórica de cuántas carteras se duplican"}</em></div>
           </div>} />
+      <SpreadGuide />
       {report && (
         <PrintReport D={D} meta={meta} portfolio={portfolio} settings={settings} calC={calC} calPort={calPort} results={results} record={record}
           autoPrint={report === "print"} onClose={closeReport} />
@@ -171,7 +173,7 @@ function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, c
           {!isCal && calPort != null && (
             <div className="box" style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
               <div style={{ minWidth: 160 }}>
-                <div className="small">Retorno calibrado con el backtest de EE.UU.</div>
+                <div className="small">Retorno calibrado con la prueba histórica de EE.UU.</div>
                 <b className={cagrClass(calPort)} style={{ fontSize: 20, fontFamily: "var(--mono)" }}>{fmtPct(calPort * 100)}</b>
                 <span className="small"> anual · modelo: {fmtPct(cagr * 100)}</span>
               </div>
@@ -215,7 +217,7 @@ function Portfolio({ D, meta, R, portfolio, settings, update, setSel, rankPos, c
                     </tr>
                   ))}
                   {cash > 1e-6 && <tr><td style={{ fontFamily: "var(--sans)" }}>Efectivo (3% anual)</td><td>{(cash * 100).toFixed(1)}%</td><td>{fmtUsd(cap * cash)}</td>{calC && <td>{fmtPct(3)}</td>}<td>0%</td>{isCal && <td>0%</td>}<td>{fmtPct(3)}</td>{!isCal && <><td>{fmtX(Math.pow(1.03, H))}</td><td></td><td>0%</td></>}<td>{fmtUsd(cap * cash * Math.pow(1.03, H))}</td></tr>}
-                  <tr className="tot"><td style={{ fontFamily: "var(--sans)" }}>Portafolio</td><td>100%</td><td>{fmtUsd(cap)}</td>{calC && <td className={cagrClass(calPort)}>{fmtPct(calPort * 100)}</td>}<td>{Math.round(dist.pLoss * 100)}%</td>{isCal && <td>{Math.round(dist.p2x * 100)}%</td>}<td className={cagrClass(modelCagr)}>{fmtPct(modelCagr * 100)}</td>{!isCal && <><td>{fmtX(E)}</td><td></td><td></td></>}<td>{fmtUsd(cap * E)}</td></tr>
+                  <tr className="tot"><td style={{ fontFamily: "var(--sans)" }}>Cartera</td><td>100%</td><td>{fmtUsd(cap)}</td>{calC && <td className={cagrClass(calPort)}>{fmtPct(calPort * 100)}</td>}<td>{Math.round(dist.pLoss * 100)}%</td>{isCal && <td>{Math.round(dist.p2x * 100)}%</td>}<td className={cagrClass(modelCagr)}>{fmtPct(modelCagr * 100)}</td>{!isCal && <><td>{fmtX(E)}</td><td></td><td></td></>}<td>{fmtUsd(cap * E)}</td></tr>
                 </tbody>
               </table>
             </div>

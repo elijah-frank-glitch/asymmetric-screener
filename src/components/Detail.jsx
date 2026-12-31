@@ -10,8 +10,9 @@ import { loadCompany } from "../data.js";
 import { detail, confidence, getRank } from "../engine.js";
 import { fmtUsd, fmtPct, fmtX, fmtMetric, cagrClass } from "../format.js";
 import PathChart from "./PathChart.jsx";
-import { avColor } from "./Screener.jsx";
-import Overview from "./Overview.jsx";
+import Overview, { Quote, Follow } from "./Overview.jsx";
+import CompanyWorld, { useReveal } from "./CompanyWorld.jsx";
+import { identityOf } from "../world/identity.js";
 import { useCalibration, theoryOf, calKelly } from "../calibration.js";
 import CalibratedBox from "./CalibratedBox.jsx";
 
@@ -24,12 +25,12 @@ export function CalibratedNote({ cagr, settings, label = "esta empresa" }) {
   return (
     <div className="box" style={{ display: "flex", gap: 14, alignItems: "center", flexWrap: "wrap" }}>
       <div style={{ minWidth: 150 }}>
-        <div className="small">Retorno calibrado con el backtest de EE.UU.</div>
+        <div className="small">Retorno calibrado con la prueba histórica de EE.UU.</div>
         <b className={cagrClass(real)} style={{ fontSize: 20, fontFamily: "var(--mono)" }}>{fmtPct(real * 100)}</b>
         <span className="small"> anual · modelo: {fmtPct(cagr * 100)}</span>
       </div>
       <div className="small" style={{ flex: 1, minWidth: 220 }}>
-        Es el retorno anual mediano a {C.H} años que realizaron en el backtest las acciones a las que el modelo les daba un retorno esperado parecido al de {label}
+        Es el retorno anual mediano a {C.H} años que realizaron en la prueba histórica las acciones a las que el modelo les daba un retorno esperado parecido al de {label}
         {flat ? <> (por encima de ~{fmtPct(C.cal.plateauFrom * 100)} esperado, el realizado histórico ya no subía)</> : null}.
         {" "}Ojo: se calibró solo con empresas de NYSE/Nasdaq que siguen cotizando hoy (sesgo de supervivencia){settings.horizon !== C.H ? <>, a {C.H} años aunque tu horizonte es {settings.horizon}</> : null}; en otros mercados puede no aplicar. No cambia el ranking.
       </div>
@@ -122,12 +123,12 @@ function SignalsBox({ co, isUS }) {
 export default function Detail({ D, mlState, meta, R, i, settings, rank, total, onClose, onOpen, openTab, inPortfolio, update, inCompare, cmpFull, onCompare, onShare, cal }) {
   const [co, setCo] = useState(null);
   const panel=React.useRef(null), headRef=React.useRef(null), navRef=React.useRef(null);
-  const [stuck,setStuck]=useState(false), [here,setHere]=useState("overview");
+  const [stuck,setStuck]=useState(false), [here,setHere]=useState("world");
   // al bajar, la cabecera se recoge y la navegación marca la sección que se está leyendo
   useEffect(()=>{
     const box=panel.current, head=headRef.current, nav=navRef.current; let raf=0;
     const read=()=>{
-      raf=0; const top=box.getBoundingClientRect().top+nav.offsetHeight+70; let now="overview", y=-Infinity;
+      raf=0; const top=box.getBoundingClientRect().top+nav.offsetHeight+70; let now="world", y=-Infinity;
       for(const b of nav.children){ const t=document.getElementById(b.dataset.to)?.getBoundingClientRect().top; if(t<=top&&t>=y){y=t;now=b.dataset.to;} }
       if(box.scrollTop+box.clientHeight>=box.scrollHeight-4) now=nav.lastElementChild.dataset.to;
       setHere(now); setStuck(box.scrollTop>head.offsetHeight-6);
@@ -143,7 +144,7 @@ export default function Detail({ D, mlState, meta, R, i, settings, rank, total, 
     loadCompany(i).then(x=>{if(active)setCo(x);}).catch(()=>{if(active)setCo({vals:{},desc:"Error de carga. Reabre la ficha para reintentar."});});
     const previous=document.activeElement;
     const dialog=panel.current;
-    dialog.showModal();
+    dialog.showModal(); dialog.focus({preventScroll:true});
     return ()=>{active=false;dialog.close(); previous?.focus?.({preventScroll:true});};
   },[i]);
   useEffect(() => {
@@ -167,44 +168,22 @@ export default function Detail({ D, mlState, meta, R, i, settings, rank, total, 
   const wTot = factors.reduce((s, f) => s + f.w, 0) || 1;
 
   const isUS = /^(NASDAQ|NYSE|AMEX|NYSEARCA|BATS):/i.test(D.sym[i]);
+  const id = useMemo(() => identityOf(D, i, co?.vals), [D, i, co]);
+  useReveal(panel);
   const chips = co ? signalChips(co.vals, isUS) : [];
   const tv = `https://www.tradingview.com/symbols/${D.sym[i].replace(":", "-")}/`;
   return (
-    <dialog ref={panel} className="drawer research" aria-label={D.name[i]}>
+    <dialog ref={panel} tabIndex={-1} className="drawer research alive" style={id.css} aria-label={D.name[i]}>
       <div className={"dh"+(stuck?" stuck":"")}><div className="research-head" ref={headRef}>
-        <button className="btn small close" onClick={onClose}>← Volver</button>
-        <div className="co" style={{ gap: 12 }}>
-          <div className="av" style={{ width: 40, height: 40, fontSize: 14, borderRadius: 9, background: avColor(D.ticker[i]) }}>{D.ticker[i].slice(0, 2)}</div>
-          <div>
-            <h2>{D.name[i]}</h2>
-            <div className="sub">
-              <b style={{ fontFamily: "var(--mono)", color: "var(--text)" }}>{D.ticker[i]}</b> · {meta.exchanges[D.exchange[i]]} · {countryEs(meta.countries[D.country[i]])} · {meta.sectorEs[D.sector[i]]} › {meta.industryEs[ind]}
-              {D.isin[i] ? <> · ISIN {D.isin[i]}</> : null}
-            </div>
-            {chips.length > 0 && (
-              <div className="sigchips" aria-label="Señales">
-                {chips.map((c) => <span key={c.t} className={`sigchip ${c.c}`} title={c.tip}>{c.t}</span>)}
-              </div>
-            )}
-            {(onShare || onCompare) && (
-              <div className="dactions">
-                {onShare && <button className="btn small" onClick={onShare} title="Copiar un link que abre esta ficha">🔗 Compartir esta empresa</button>}
-                {onCompare && (
-                  <button className={`btn small ${inCompare ? "on" : ""}`} onClick={onCompare} disabled={!inCompare && cmpFull}
-                    title={!inCompare && cmpFull ? "Ya hay 4 empresas en la comparación" : ""}>
-                    {inCompare ? "✓ En comparación" : "⚖ Comparar"}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+          <div className="rh-co"><h2><b>{D.ticker[i]}</b> {D.name[i]}</h2><p>{meta.industryEs[ind]}, {countryEs(meta.countries[D.country[i]])}. {meta.exchanges[D.exchange[i]]}{D.isin[i] ? <span className="rh-isin">, ISIN {D.isin[i]}</span> : null}</p></div>
+          <div className="rh-do">{onShare && <button className="btn small" onClick={onShare} title="Copiar un enlace que abre esta ficha">Compartir</button>}{onCompare && <button className={`btn small ${inCompare ? "on" : ""}`} onClick={onCompare} disabled={!inCompare && cmpFull} title={!inCompare && cmpFull ? "Ya hay 4 empresas en la comparación" : ""}>{inCompare ? "En comparación" : "Comparar"}</button>}<button className="btn small close" onClick={onClose}>Volver</button></div>
         </div>
-        </div>
-        <div className="rn-row"><div className="rn-co"><b>{D.ticker[i]}</b><span>{co?.vals?.price!=null&&`${co.vals.price.toLocaleString("es",{maximumFractionDigits:2})} ${D.cur[i]||""}`}</span></div><nav className="research-nav" ref={navRef} aria-label="Secciones de la ficha">{[["overview","Resumen"],["quick","Vista rápida"],["ql-builder","Tu escenario"],["ml-detail","Probabilidades"],["summary","Tesis"],...(ev?[["valuation","Valoración"]]:[]),...(ev?.adaptive?[["engine","Pesos y sensibilidad"]]:[]),["business","Negocio y señales"],["bench-metrics",meta.catalog.length+" métricas"],["bench-competition","Competencia y moat"]].map(([id,label])=><button key={id} data-to={id} aria-current={here===id||undefined} onClick={()=>document.getElementById(id)?.scrollIntoView({block:"start"})}>{label}</button>)}</nav><button className="btn small rn-close" onClick={onClose}>← Volver</button></div>
+        <div className="rn-row"><div className="rn-co"><b>{D.ticker[i]}</b><span>{co?.vals?.price!=null&&`${co.vals.price.toLocaleString("es",{maximumFractionDigits:2})} ${D.cur[i]||""}`}</span></div><nav className="research-nav" ref={navRef} aria-label="Secciones de la ficha">{[["world","Su mundo"],["overview","Resumen"],["quick","Vista rápida"],["ql-builder","Tu escenario"],["ml-detail","Probabilidades"],["summary","Tesis"],...(ev?[["valuation","Valoración"]]:[]),...(ev?.adaptive?[["engine","Pesos y sensibilidad"]]:[]),["business","Negocio y señales"],["bench-metrics",meta.catalog.length+" métricas"],["bench-competition","Competencia y moat"]].map(([id,label])=><button key={id} data-to={id} aria-current={here===id||undefined} onClick={()=>document.getElementById(id)?.scrollIntoView({block:"start"})}>{label}</button>)}</nav><button className="btn small rn-close" onClick={onClose}>← Volver</button></div>
       </div>
+      <CompanyWorld D={D} meta={meta} i={i} co={co} ev={ev} H={H} id={id} onOpen={onOpen} quote={<Quote D={D} meta={meta} i={i} co={co} />} actions={<Follow sym={D.sym[i]} />}
+        chips={chips.length > 0 && <div className="sigchips" aria-label="Señales">{chips.map((c) => <span key={c.t} className={`sigchip ${c.c}`} title={c.tip}>{c.t}</span>)}</div>} />
       <div className="db">
-        <div className="research-line"><span>ANÁLISIS DE EMPRESA · {new Date(meta.fetchedAt).toLocaleDateString("es")}</span><span>{co?.vals?.price!=null ? co.vals.price+" "+D.cur[i]+" · " : ""}Capitalización {fmtUsd(D.cols.mcap[i])}</span></div>
-        <Overview D={D} meta={meta} i={i} co={co} ev={ev} H={H} onOpen={onOpen} openTab={openTab} />
+        <Overview D={D} meta={meta} i={i} co={co} ev={ev} H={H} onOpen={onOpen} openTab={openTab} lens={id.catch.lens} />
         <div className="ql-divider">Vista rápida</div>
         <QuickLook D={D} meta={meta} i={i} co={co} onOpen={onOpen} h={mlState?.h} />
         <div className="ql-divider">Análisis en profundidad</div>
@@ -292,7 +271,7 @@ export default function Detail({ D, mlState, meta, R, i, settings, rank, total, 
         <Benchmark D={D} meta={meta} R={R} i={i} settings={settings} onOpen={onOpen} />
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button className="btn" disabled={!!R.flagged[i] && !excluded} onClick={() => update((s) => ({ excluded: excluded ? s.excluded.filter((x) => x !== D.sym[i]) : [...s.excluded, D.sym[i]] }))}>
-            {excluded ? "↺ Volver a permitir en el portafolio" : R.flagged[i] ? "En revisión · fuera del portafolio" : inPortfolio ? "✕ Sacar del portafolio" : "✕ Excluir del portafolio"}
+            {excluded ? "↺ Volver a permitir en la cartera" : R.flagged[i] ? "En revisión · fuera de la cartera" : inPortfolio ? "✕ Sacar de la cartera" : "✕ Excluir de la cartera"}
           </button>
           <a className="btn" href={tv} target="_blank" rel="noreferrer">Ver en TradingView ↗</a>
         </div>

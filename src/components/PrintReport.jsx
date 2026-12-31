@@ -73,7 +73,7 @@ export default function PrintReport({ D, meta, portfolio, settings, calC, calPor
   // Título del documento → nombre sugerido del PDF; bloquea el scroll de la app mientras está abierto
   useEffect(() => {
     const prevTitle = document.title;
-    document.title = `Asymmetric - Reporte de portafolio - ${dateIso}`;
+    document.title = `Asymmetric - Reporte de cartera - ${dateIso}`;
     document.documentElement.classList.add("pr-open");
     const k = (e) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", k);
@@ -95,7 +95,7 @@ export default function PrintReport({ D, meta, portfolio, settings, calC, calPor
 
   // Encabezado/pie de página impresos (cajas de margen de @page; Chrome/Edge 131+)
   const pageCss = `@page { margin: 16mm 13mm 17mm;
-    @top-left { content: "Asymmetric · Reporte de portafolio"; font: 600 8pt ${"system-ui, sans-serif"}; color: #475569; }
+    @top-left { content: "Asymmetric · Reporte de cartera"; font: 600 8pt ${"system-ui, sans-serif"}; color: #475569; }
     @top-right { content: "${dateLong}"; font: 8pt system-ui, sans-serif; color: #64748b; }
     @bottom-left { content: "asymmetric-screener.vercel.app · No es asesoría de inversión"; font: 7.5pt system-ui, sans-serif; color: #64748b; }
     @bottom-right { content: "Página " counter(page) " de " counter(pages); font: 7.5pt system-ui, sans-serif; color: #64748b; } }`;
@@ -112,7 +112,7 @@ export default function PrintReport({ D, meta, portfolio, settings, calC, calPor
           <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#0f172a" /><path d="M6 24 L13 15 L18 19 L26 8" stroke="#34d399" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" /></svg>
           <span>Asymmetric</span>
         </div>
-        <h1>Reporte de portafolio</h1>
+        <h1>Reporte de cartera</h1>
         <p className="pr-sub">Portafolio modelo de {picks.length} {picks.length === 1 ? "empresa" : "empresas"} a {yrs(H)} · generado el {dateLong}</p>
         <table className="pr-kv">
           <tbody>
@@ -185,7 +185,7 @@ export default function PrintReport({ D, meta, portfolio, settings, calC, calPor
               <td>Efectivo</td><td>{(cash * 100).toFixed(1)}%</td><td>{fmtUsd(cap * cash)}</td><td>{fmtPct(RF_ANNUAL * 100)}</td>
               <td>{calC ? fmtPct(RF_ANNUAL * 100) : "—"}</td>{[0, 1, 2].map(k => <td key={k}>{fmtX(Math.pow(1 + RF_ANNUAL, H), 1)}</td>)}<td>0%</td>
             </tr>}
-            <tr className="pr-tot"><td>Portafolio</td><td>100%</td><td>{fmtUsd(cap)}</td><td className={tone(modelCagr)}>{fmtPct(modelCagr * 100)}</td><td className={tone(calPort)}>{calPort != null ? fmtPct(calPort * 100) : "—"}</td><td style={{ color: COL.bull }}>{fmtX(weightedModel("bull"), 1)}</td><td style={{ color: COL.base }}>{fmtX(weightedModel("base"), 1)}</td><td style={{ color: COL.bear }}>{fmtX(weightedModel("bear"), 1)}</td><td></td></tr>
+            <tr className="pr-tot"><td>Cartera</td><td>100%</td><td>{fmtUsd(cap)}</td><td className={tone(modelCagr)}>{fmtPct(modelCagr * 100)}</td><td className={tone(calPort)}>{calPort != null ? fmtPct(calPort * 100) : "—"}</td><td style={{ color: COL.bull }}>{fmtX(weightedModel("bull"), 1)}</td><td style={{ color: COL.base }}>{fmtX(weightedModel("base"), 1)}</td><td style={{ color: COL.bear }}>{fmtX(weightedModel("bear"), 1)}</td><td></td></tr>
           </tbody>
         </table>
         <p className="pr-fine">Los tres escenarios y el riesgo de ruina (−90%) provienen del modelo sin calibrar. La columna calibrada, si existe, muestra la mediana anualizada. El efectivo supone 3% anual.</p>
@@ -246,7 +246,7 @@ export default function PrintReport({ D, meta, portfolio, settings, calC, calPor
           <li><b>Maldición del ganador:</b> elegir las mejores de miles de estimaciones con ruido sobreestima sistemáticamente el resultado. Estas cifras ordenan candidatos para investigar; no son una promesa.</li>
           <li><b>Alcance histórico.</b> La muestra de EE. UU. puede omitir empresas que dejaron de cotizar y sobrestimar rendimientos. La extrapolación a otros mercados implica incertidumbre.</li>
           <li><b>Datos públicos con errores:</b> los datos pueden estar incompletos, desactualizados o mal reportados (monedas, adquisiciones, partidas extraordinarias). Revisa las alertas de calidad de datos de cada empresa.</li>
-          <li><b>Señales cualitativas</b> (insiders, fundador, revisiones de analistas, short interest) solo existen con su valor de hoy y no están validadas en el backtest.</li>
+          <li><b>Señales cualitativas</b> (insiders, fundador, revisiones de analistas, short interest) solo existen con su valor de hoy y no están validadas en la prueba histórica.</li>
           <li><b>No incluye</b> impuestos, comisiones, tipo de cambio, liquidez real ni el riesgo de no poder comprar ciertas bolsas desde tu bróker.</li>
         </ul>
         <h3>Fuentes de datos</h3>
@@ -262,7 +262,7 @@ export default function PrintReport({ D, meta, portfolio, settings, calC, calPor
           </tbody>
         </table>
         <div className="pr-disclaimer">
-          <b>Aviso importante.</b> Este reporte es material educativo generado automáticamente por un modelo cuantitativo. <b>No es asesoría de inversión</b> ni una recomendación personalizada de comprar o vender valores. Invertir en acciones, especialmente pequeñas y de mercados emergentes, puede implicar la pérdida total del capital. Los retornos pasados y los resultados de un backtest no garantizan resultados futuros. Haz tu propia investigación y, si lo necesitas, consulta con un asesor financiero autorizado.
+          <b>Aviso importante.</b> Este reporte es material educativo generado automáticamente por un modelo cuantitativo. <b>No es asesoría de inversión</b> ni una recomendación personalizada de comprar o vender valores. Invertir en acciones, especialmente pequeñas y de mercados emergentes, puede implicar la pérdida total del capital. Los retornos pasados y los resultados de una prueba histórica no garantizan resultados futuros. Haz tu propia investigación y, si lo necesitas, consulta con un asesor financiero autorizado.
         </div>
         <p className="pr-p">Versión interactiva y metodología completa: <a href={SITE}>{SITE.replace("https://", "")}</a></p>
       </section>

@@ -9,6 +9,7 @@ import { useWatch, toggleWatch } from "../watch.js";
 import { Choice } from "./MLStudy.jsx";
 import { money } from "../format.js";
 import { JournalBox } from "./Journal.jsx";
+import { DollarFlow } from "./CompanyWorld.jsx";
 
 // Resumen visual de la ficha. Solo muestra datos y proyecciones que ya calcula la aplicación; no añade ningún modelo.
 const ok = Number.isFinite, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -30,7 +31,7 @@ function Scenarios({ ev, H, openTab }) {
   return <section className="ov-card" id="ov-value"><h3>¿Cuánto podrían valer $1.000?</h3>
     <div className="ov-value"><div><div className={"ov-big " + tone(up)}>{fmtX(ev.base)}</div><p>El escenario base del modelo a {H} años: {usd(ev.base)} por cada $1.000 de hoy.</p></div>
       <div className="ov-bars">{rows.map(([l, x, c]) => { const w = (100 * x) / max; return <div key={l}><span>{l}</span><div className="ov-bar"><i className={"ov-" + c} style={{ width: w + "%" }} /><b className={w > 35 ? "in" : ""} style={{ left: w + "%" }}>{usd(x)}</b></div></div>; })}</div></div>
-    <p className="ov-fine">Es una proyección con supuestos, no un valor intrínseco ni un precio objetivo. No está calibrada: en el pasado el modelo esperó más de lo que ocurrió. {openTab && <button className="hm-link" onClick={() => openTab("backtest")}>Ver el backtest</button>}</p>
+    <p className="ov-fine">Es una proyección con supuestos, no un valor intrínseco ni un precio objetivo. No está calibrada: en el pasado el modelo esperó más de lo que ocurrió. {openTab && <button className="hm-link" onClick={() => openTab("backtest")}>¿Habría funcionado?</button>}</p>
   </section>;
 }
 
@@ -143,17 +144,23 @@ function Rivals({ D, i, meta, onOpen, fin }) {
   </section>;
 }
 
-export default function Overview({ D, meta, i, co, ev, H, onOpen, openTab }) {
-  const watch = useWatch(), sym = D.sym[i], on = watch.lists[0].syms.includes(sym), fin = FIN.test(D.industries[D.industry[i]]);
-  const v = (id) => { const a = D.cols[id]?.[i]; return a ?? co?.vals?.[id] ?? NaN; }, m = v("perf_1m"), y = v("perf_1y"), t = v("next_earn") * 1000;
-  return <div className="ov" id="overview">
-    <div className="ov-hero"><div><div className="ov-price">{ok(v("price")) ? <>{money(v("price"), "").trim()}<small>{D.cur[i]}</small></> : co ? "Sin precio" : "…"}</div>
-      <p>{ok(m) && <><b className={tone(m)}>{signed(m)}</b> en un mes</>}{ok(y) && <> · <b className={tone(y)}>{signed(y)}</b> en un año</>} · datos al {new Date(meta.fetchedAt).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" })}{t > Date.now() && <> · próximo reporte: {new Date(t).toLocaleDateString("es", { day: "numeric", month: "short" })}</>}</p></div>
-      <div className="ov-follow">{watch.lists.slice(1).map((l) => { const has = l.syms.includes(sym); return <button key={l.id} className={"btn" + (has ? " on" : "")} aria-pressed={has} onClick={() => toggleWatch(sym, l.id)}>{has ? "✓ " : "+ "}{l.name}</button>; })}<button className={"btn" + (on ? " on" : " primary")} aria-pressed={on} onClick={() => toggleWatch(sym)}>{on ? "♥ Siguiendo" : "♡ Seguir"}</button></div></div>
-    <JournalBox key={sym} sym={sym} price={v("price")} cur={D.cur[i]} />
-    {ev && <Scenarios ev={ev} H={H} openTab={openTab} />}
-    {co && <><PriceFan D={D} i={i} v={v} meta={meta} ready={!!co} /><Numbers v={v} fin={fin} />
-      <div className="ov-grid"><Balance v={v} fin={fin} />{!fin && <CashFlow v={v} />}</div>{!fin && <Returned v={v} />}</>}
-    <Rivals D={D} i={i} meta={meta} onOpen={onOpen} fin={fin} />
-  </div>;
+// precio y seguimiento, dentro de la portada viva
+export function Quote({ D, meta, i, co }) {
+  const v = (id) => D.cols[id]?.[i] ?? co?.vals?.[id] ?? NaN, m = v("perf_1m"), y = v("perf_1y"), t = v("next_earn") * 1000;
+  return <div className="cw-quote"><b>{ok(v("price")) ? <>{money(v("price"), "").trim()} <small>{D.cur[i]}</small></> : co ? "Sin precio" : "…"}</b><p>{ok(m) && <><b className={tone(m)}>{signed(m)}</b> en un mes. </>}{ok(y) && <><b className={tone(y)}>{signed(y)}</b> en un año. </>}Vale {fmtUsd(D.cols.mcap[i])}. Datos al {new Date(meta.fetchedAt).toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" })}.{t > Date.now() && <> Próximo reporte: {new Date(t).toLocaleDateString("es", { day: "numeric", month: "short" })}.</>}</p></div>;
+}
+export function Follow({ sym }) {
+  const watch = useWatch(), on = watch.lists[0].syms.includes(sym);
+  return <><button className={"cw-btn main"} aria-pressed={on} onClick={() => toggleWatch(sym)}>{on ? "♥ Siguiendo" : "♡ Seguir"}</button>{watch.lists.slice(1).map((l) => { const has = l.syms.includes(sym); return <button key={l.id} className="cw-btn" aria-pressed={has} onClick={() => toggleWatch(sym, l.id)}>{has ? "✓ " : "+ "}{l.name}</button>; })}</>;
+}
+
+// El orden de los capítulos depende de lo que manda en cada empresa: su caja, su deuda, su crecimiento o su precio.
+const ORDER = { growth: ["nums", "dollar", "price", "value", "balance", "owner"], cash: ["dollar", "balance", "owner", "nums", "price", "value"], debt: ["balance", "dollar", "nums", "price", "value", "owner"], price: ["price", "value", "nums", "dollar", "balance", "owner"] };
+export default function Overview({ D, meta, i, co, ev, H, onOpen, openTab, lens }) {
+  const sym = D.sym[i], fin = FIN.test(D.industries[D.industry[i]]), v = (id) => D.cols[id]?.[i] ?? co?.vals?.[id] ?? NaN;
+  const part = {
+    value: ev && <Scenarios key="value" ev={ev} H={H} openTab={openTab} />, price: co && <PriceFan key="price" D={D} i={i} v={v} meta={meta} ready={!!co} />, nums: co && <Numbers key="nums" v={v} fin={fin} />, dollar: co && !fin && <DollarFlow key="dollar" D={D} i={i} v={v} />,
+    balance: co && <div key="balance" className="ov-grid"><Balance v={v} fin={fin} />{!fin && <CashFlow v={v} />}</div>, owner: co && !fin && <Returned key="owner" v={v} />,
+  };
+  return <div className="ov" id="overview">{(ORDER[lens] ?? ORDER.growth).map((k) => part[k])}<Rivals D={D} i={i} meta={meta} onOpen={onOpen} fin={fin} /><JournalBox key={sym} sym={sym} price={v("price")} cur={D.cur[i]} /></div>;
 }

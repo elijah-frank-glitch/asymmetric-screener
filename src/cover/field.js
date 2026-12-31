@@ -27,5 +27,11 @@ export function nearest(f, x, y, box, reach = 14, only = -1) {
   for (let k = 0; k < f.m; k++) { if (only >= 0 && f.sector[k] !== only) continue; const a = box.x + f.mx[k] * box.w - x, b = box.y + f.my[k] * box.h - y, q = a * a + b * b; if (q < d) { d = q; best = k; } }
   return best;
 }
+// lo mismo en el cielo de la portada, donde las estrellas aún no forman un mapa
+export function nearestSky(f, x, y, w, h, drift, reach = 20) {
+  let best = -1, d = reach * reach;
+  for (let k = 0; k < f.m; k++) { const a = f.sx[k] * w - x, b = (f.sy[k] * 1.05 + drift) * h - y, q = (a * a + b * b) * (1.5 - f.size[k]); if (q < d) { d = q; best = k; } }
+  return best;
+}
 export const clamp01 = (x) => (ok(x) ? Math.min(1, Math.max(0, x)) : 0);
 export const ramp = (p, a, b) => { const t = clamp01((p - a) / (b - a)); return t * t * (3 - 2 * t); };

@@ -4,9 +4,11 @@
 
 La portada es un **[buscador de ideas](docs/BUSCADOR.md)** en español: convierte una frase en condiciones editables, comprueba qué pasó con acciones así en el pasado y genera tesis que se examinan con años no vistos.
 
-La pestaña Probabilidades estima la probabilidad de acabar en 2×, 3× o 5× a uno, tres o cinco años. Permite investigar empresas pequeñas y medianas, pérdidas, desacuerdo entre modelos, solvencia y dilución. En la prueba principal a cinco años el ML obtuvo 5,88 % anual neto frente a 13,12 % de SPY, 8,99 % fijo y 8,38 % dinámico. Las cuatro ventanas se solapan. El resultado no acredita una ventaja de inversión.
+**Explorar** muestra el universo como una galaxia: cada estrella es una empresa, se puede recorrer, pulsar y viajar hasta su ficha. Cada ficha abre con un mundo dibujado con sus datos y una historia anual que se arrastra. [Cómo se construye](docs/ARQUITECTURA.md).
 
-La pestaña Screener mantiene los escenarios por acción. Empieza en el modelo adaptativo a cinco años. Su score ordena oportunidades por retorno y riesgo y debe leerse por separado de las probabilidades experimentales.
+La pestaña **Qué puede pasar** estima la probabilidad de acabar en 2×, 3× o 5× a uno, tres o cinco años. Permite investigar empresas pequeñas y medianas, pérdidas, desacuerdo entre modelos, solvencia y dilución. En la prueba principal a cinco años el ML obtuvo 5,88 % anual neto frente a 13,12 % de SPY, 8,99 % fijo y 8,38 % dinámico. Las cuatro ventanas se solapan. El resultado no acredita una ventaja de inversión.
+
+La pestaña **Filtrar** mantiene los escenarios por acción. Empieza en el modelo adaptativo a cinco años. Su score ordena oportunidades por retorno y riesgo y debe leerse por separado de las probabilidades experimentales.
 
 **[Auditoría del corte del 23 de noviembre de 2026](docs/AUDITORIA.md)** · 49.403 símbolos, 121 métricas, 12.156 candidatas tras los controles adaptativos. Los números cambian al actualizar el universo.
 
@@ -20,7 +22,7 @@ La pestaña Screener mantiene los escenarios por acción. Empieza en el modelo a
 
 ## Prueba con miembros históricos
 
-[Resultados, metodología y limitaciones](docs/PRUEBA-HISTORICA.md). La vista principal de Backtest utiliza el S&P 500 de cada fecha y estados financieros publicados. La prueba anterior y el ranking global se mantienen diferenciados. El estudio genera un CSV local con las selecciones y probabilidades.
+[Resultados, metodología y limitaciones](docs/PRUEBA-HISTORICA.md). La vista principal de **¿Habría funcionado?** utiliza el S&P 500 de cada fecha y estados financieros publicados. La prueba anterior y el ranking global se mantienen diferenciados. El estudio genera un CSV local con las selecciones y probabilidades.
 
 ## Desarrollo local
 

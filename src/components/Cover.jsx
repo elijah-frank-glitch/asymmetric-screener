@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import "./cover.css";
-import { buildField, nearest, ramp, clamp01, toX, toY, X as RX, Y as RY } from "../cover/field.js";
+import { buildField, nearest, nearestSky, ramp, clamp01, toX, toY, X as RX, Y as RY } from "../cover/field.js";
 import { fmtX } from "../format.js";
 import { useWatch } from "../watch.js";
 import { useJournal } from "../journal.js";
@@ -18,7 +18,7 @@ const beatOf = (p) => (p < 0.17 ? 0 : p < 0.47 ? 1 : p < 0.62 ? -1 : p < 0.875 ?
 // −1: la cámara cruza la cúpula y no hay texto encima
 const TONES = [[214, 122, 122], [136, 178, 232], [84, 224, 172]], STAR = [226, 236, 240];
 
-export default function Cover({ D, meta, R, ranked, progress, children, note, setSel, openTab }) {
+export default function Cover({ D, meta, R, ranked, progress, children, note, setSel, openTab, openGalaxy }) {
   const root = useRef(null), canvas = useRef(null), stage = useRef(null), L = useRef({}), view = useRef({ p: 0, at: 0, mx: 0, my: 0, tx: 0, ty: 0 });
   const [beat, setBeat] = useState(0), [tip, setTip] = useState(null), [sector, setSector] = useState(-1);
   const watch = useWatch(), journal = useJournal(), ready = !!(D && R && ranked?.length);
@@ -86,7 +86,7 @@ export default function Cover({ D, meta, R, ranked, progress, children, note, se
       put("crest", 46 * (1 - ramp(p, 0.86, 0.98)), mx * -0.9, 1.05, dawn > 0 ? 1 : 0);
       stage.current.style.setProperty("--map", ramp(p, 0.68, 0.74) * (1 - ramp(p, 0.84, 0.88)));
       stars(p);
-      const b = beatOf(p); if (b !== v.beat) { v.beat = b; setBeat(b); if (b !== 2) setTip(null); }
+      const b = beatOf(p); if (b !== v.beat) { v.beat = b; setBeat(b); setTip(null); }
     };
     const target = () => { const max = box.scrollHeight - box.clientHeight, p = max > 0 ? clamp01(box.scrollTop / max) : 0; return still.matches ? STOPS.reduce((a, b) => (Math.abs(b - p) < Math.abs(a - p) ? b : a)) : p; };
     // el suavizado depende del tiempo y no de los fotogramas: se siente igual en un equipo lento
@@ -110,11 +110,12 @@ export default function Cover({ D, meta, R, ranked, progress, children, note, se
 
   const goTo = (p) => { const el = root.current; el.focus({ preventScroll: true }); el.scrollTo({ top: p * (el.scrollHeight - el.clientHeight), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
   const point = (e) => {
-    if (beat !== 2 || !field || view.current.p < 0.7) return -1;
-    const r = stage.current.getBoundingClientRect(); return nearest(field, e.clientX - r.left, e.clientY - r.top, paint.current.chart(), e.pointerType === "touch" ? 26 : 13, sector);
+    if (!field) return -1; const r = stage.current.getBoundingClientRect();
+    if (beat === 1) return nearestSky(field, e.clientX - r.left, e.clientY - r.top, r.width, r.height, -0.05 * ramp(view.current.p, 0, 0.45), e.pointerType === "touch" ? 30 : 20);
+    if (beat !== 2 || view.current.p < 0.7) return -1; return nearest(field, e.clientX - r.left, e.clientY - r.top, paint.current.chart(), e.pointerType === "touch" ? 26 : 13, sector);
   };
   const hover = (e) => { if (e.pointerType === "touch") return; const k = point(e); setTip((t) => (k < 0 ? null : t?.k === k ? t : { k })); };
-  const tap = (e) => { const k = point(e); if (k < 0) return setTip(null); if (e.pointerType === "touch" && tip?.k !== k) return setTip({ k, touch: true }); setSel(field.id[k]); };
+  const tap = (e) => { const k = point(e); if (k < 0) return setTip(null); if (e.pointerType === "touch" && tip?.k !== k) return setTip({ k, touch: true }); if (beat === 1) openGalaxy({ i: field.id[k] }); else setSel(field.id[k]); };
   useEffect(() => { setTip(null); }, [field, sector]);
 
   const c = tip && field && paint.current.chart(), i = tip && field ? field.id[tip.k] : -1;
@@ -149,6 +150,8 @@ export default function Cover({ D, meta, R, ranked, progress, children, note, se
           <section className="cv-beat cv-sky" {...off(1)}>
             <h2>Cada estrella es una empresa en bolsa</h2>
             <p>Son {num(D.n)} acciones de {meta.countries.length} países. Se apagan las que no pasan tus filtros{field ? <> y quedan <b>{num(field.m)}</b>. Las verdes, <b>{num(field.doubles)}</b>, al menos se duplican en el caso base del modelo.</> : "."}</p>
+            <div className="cv-links"><button onClick={() => openGalaxy()}>Viajar entre ellas</button></div>
+            {best.length > 0 && <p className="cv-hint">Pasa el cursor por el cielo: cada punto tiene nombre. Púlsalo y vuelas hasta esa empresa.</p>}
           </section>
 
           <section className="cv-beat cv-map" {...off(2)}>
@@ -163,14 +166,15 @@ export default function Cover({ D, meta, R, ranked, progress, children, note, se
             {ticks(RX, [0.1, 0.25, 0.5, 1], toX).map(([v, t]) => <div key={v} className={"cv-x" + (v === 1 ? " one" : "")} style={{ left: t + "%" }}><span>{num(v)}×</span></div>)}
             <em className="cv-ly">Caso base</em><em className="cv-lx">Caso bajista</em>
           </div>
-          {tip && c && i >= 0 && <div className="cv-tip" style={{ left: c.x + field.mx[tip.k] * c.w, top: c.y + field.my[tip.k] * c.h }} data-side={field.mx[tip.k] > 0.6 ? "l" : "r"}><i /><div><b>{D.ticker[i]}</b> {D.name[i]}<span>Base {fmtX(R.base[i])} · Bajista {fmtX(R.bear[i])}</span>{tip.touch && <span>Toca otra vez para abrir</span>}</div></div>}
+          {tip && beat === 1 && i >= 0 && <div className="cv-tip" style={{ left: field.sx[tip.k] * stage.current.clientWidth, top: (field.sy[tip.k] * 1.05 - 0.05 * ramp(view.current.p, 0, 0.45)) * stage.current.clientHeight }} data-side={field.sx[tip.k] > 0.7 ? "l" : "r"}><i /><div><b>{D.ticker[i]}</b> {D.name[i]}<span>{meta.industryEs[D.industry[i]]}</span><span>{tip.touch ? "Toca otra vez para viajar" : "Pulsa para viajar"}</span></div></div>}
+          {tip && beat === 2 && c && i >= 0 && <div className="cv-tip" style={{ left: c.x + field.mx[tip.k] * c.w, top: c.y + field.my[tip.k] * c.h }} data-side={field.mx[tip.k] > 0.6 ? "l" : "r"}><i /><div><b>{D.ticker[i]}</b> {D.name[i]}<span>Base {fmtX(R.base[i])} · Bajista {fmtX(R.bear[i])}</span>{tip.touch && <span>Toca otra vez para abrir</span>}</div></div>}
 
           <section className="cv-beat cv-end" {...off(3)}>
             <h2>Sigue donde lo dejaste</h2>
             <div className="cv-card">
               {recent.length > 0 && <div className="cv-recent"><span>Vistas hace poco</span>{recent.map((k) => <button key={k} title={D.name[k]} onClick={() => setSel(k)}>{D.ticker[k]}<small>{D.name[k]}</small></button>)}</div>}
               <p>{following ? `Sigues ${num(following)} ${following === 1 ? "empresa" : "empresas"}` : "Aún no sigues ninguna empresa"}{journal.size ? ` y tienes ${num(journal.size)} ${journal.size === 1 ? "anotación" : "anotaciones"}.` : ". En cada ficha puedes guardar una nota y tu precio de compra."}</p>
-              <div className="cv-go"><button className="btn primary" onClick={() => openTab("home")}>Abrir Mi panel</button><button className="btn" onClick={() => openTab("screener")}>Ir al Screener</button><button className="btn" onClick={() => goTo(0)}>Buscar otra idea</button></div>
+              <div className="cv-go"><button className="btn primary" onClick={() => openTab("home")}>Abrir Mi panel</button><button className="btn" onClick={() => openTab("screener")}>Filtrar la lista completa</button><button className="btn" onClick={() => goTo(0)}>Buscar otra idea</button></div>
             </div>
           </section>
         </>}

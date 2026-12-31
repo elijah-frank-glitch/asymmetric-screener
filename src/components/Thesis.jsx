@@ -30,7 +30,7 @@ function ExternalCheck({sym}) {
     <summary>Contraste con Alpha Spread · valor intrínseco a {data.date} · {data.currency}</summary>
     <div className="explain-grid"><div className="scenario-bars">
       {labels.map((label,j)=><div key={label}><span>{label}</span><div><i style={{width:values[j]?values[j]/Math.max(...values)*100+"%":"0",background:["var(--muted)","var(--bear)","var(--base)","var(--bull)"][j]}}/></div><strong>{values[j]?.toFixed(2)??"s/d"}</strong></div>)}
-    </div><div><p>Estimación de valor actual por {({dcf:"flujos descontados",relative:"múltiplos comparables",blend:"flujos y comparables"})[data.method]}. El screener estima el capital futuro con otro precio de partida. Las fechas difieren y esta referencia externa queda fuera del score.</p>
+    </div><div><p>Estimación de valor actual por {({dcf:"flujos descontados",relative:"múltiplos comparables",blend:"flujos y comparables"})[data.method]}. Asymmetric estima el capital futuro con otro precio de partida. Las fechas difieren y esta referencia externa queda fuera del score.</p>
     <a href={data.link} target="_blank" rel="noreferrer">Consultar Alpha Spread ↗</a></div></div>
     {azul && <div className="shock"><label htmlFor="az-reinvest">Aporte positivo de inversión neta que se conserva <b>{scale}% · BRL {azulSensitivity(scale/100).toFixed(2)} por acción</b></label>
       <input id="az-reinvest" type="range" min="0" max="100" value={scale} onChange={e=>setScale(+e.target.value)}/>
@@ -102,7 +102,7 @@ export function AdaptivePanel({D,R,i,settings,ev}) {
     return {E:band("E"),score:band("score")};
   },[D,i,R,settings.horizon,settings.params,shock,iteration]);
   return <section className="box adapt-panel" id="engine">
-    <p className="small">Modelo experimental. La prueba con miembros históricos del S&P 500 no demuestra una mejora frente a pesos fijos. El ranking global conserva el ajuste anterior con sesgo de supervivencia. Consulta Backtest para ver el contraste independiente.</p>
+    <p className="small">Modelo experimental. La prueba con miembros históricos del S&P 500 no demuestra una mejora frente a pesos fijos. El ranking global conserva el ajuste anterior con sesgo de supervivencia. Consulta «¿Habría funcionado?» para ver el contraste independiente.</p>
     <div className="panel-title"><div><h4>05 · Cómo se forma el score</h4>
       <h3>{profileName} · {evidence.label}</h3></div>
       <div className="choice">{[["bear","Bajista"],["base","Base"],["bull","Alcista"]].map(([id,l])=><button className={scenario===id?"on":""} key={id} aria-pressed={scenario===id} onClick={()=>setScenario(id)}>{l}</button>)}</div>

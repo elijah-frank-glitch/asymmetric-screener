@@ -11,7 +11,22 @@ Todo se ejecuta en el navegador. No hay servidor propio ni cuentas: los datos se
 | Inversor | `src/investor/` | `store.js` valida y guarda, `risk.js` calcula, `hooks.js` lo conecta con React. |
 | Terminal | `src/terminal/` | `commands.js` interpreta y calcula sin tocar la pantalla. `Dock.jsx` y `Console.jsx` solo dibujan. |
 | Secciones | `src/sections/` | Un instrumento por pestaña. El cálculo vive en archivos `.js` que se prueban aparte. |
+| Mundos | `src/world/`, `src/annual.js` | `constellation.js` coloca cada empresa, `galaxy.js` y `planet.js` la dibujan en WebGL, `identity.js` deduce aspecto, titular y composición de sus datos. |
+| Guías | `src/guide/`, `src/tabs.js` | Cada pestaña tiene nombre, propósito y una explicación por pasos con sus propios datos. |
 | Paisajes | `src/vista/`, `src/cover/` | Imágenes por capas, paneles plegables y gráficos compartidos. |
+
+## Mundos: qué significa cada rasgo
+
+- El suelo sale del sector; el tamaño, de las ventas del año elegido frente a su mejor año; el aire, del margen bruto; los anillos, de la caja neta; las grietas, de la deuda; las luces, del ROIC; las nubes, de la beta.
+- **Un rasgo sin dato no se dibuja.** El azar, con semilla en el símbolo, solo decide matices.
+- Un banco no se agrieta por su deuda, y su titular no usa medidas de operación como el flujo libre o el ROIC.
+- `catchOf` elige como titular el dato más poco común y evita repetir lo que ya se buscó.
+- Los futuros se dibujan en contorno y con la palabra supuesto. El pasado, en sólido.
+- `planet.js` compila un programa por suelo. Un único programa con los nueve tardaba 19,7 s en Direct3D.
+
+## Historia anual
+
+`scripts/fetch-annual.mjs` obtiene hasta doce ejercicios por empresa. `scripts/build-data.mjs` los reparte en `public/data/years/` y calcula las métricas de constancia. Un año que falta corta la racha: nunca se salta. Si la descarga falla, se usa `data/annual.json.gz`.
 
 ## Añadir una orden a la terminal
 

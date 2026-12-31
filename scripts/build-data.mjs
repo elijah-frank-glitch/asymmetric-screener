@@ -12,6 +12,8 @@ import { encodeCore, decodeCore } from "../src/corebin.js";
 import {fiscalInput} from "../src/ml/live.js";
 import {publishML} from "./ml/publish.mjs";
 import { isDeepStrictEqual } from "node:util";
+import { gunzipSync } from "node:zlib";
+import { ANNUAL_IDS, annualMetrics } from "../src/annual.js";
 
 const root = new URL("../", import.meta.url);
 const uni = JSON.parse(readFileSync(new URL("data/universe.json", root)));
@@ -112,6 +114,10 @@ cols.eps_rev90 = pick(signals, 5);
 cols.rev_breadth = symAll.map((s) => { const up = num(signals[s]?.[6]), dn = num(signals[s]?.[7]); return up != null && dn != null && up + dn > 0 ? (up - dn) / (up + dn) : null; });
 cols.shares_g1 = pick(dilution, 0);
 cols.shares_g3 = pick(dilution, 1);
+// ---------- estados anuales (scripts/fetch-annual.mjs). Sin ese archivo la app funciona igual, pero sin historial por año.
+const annual = existsSync(new URL("data/annual.json.gz", root)) ? JSON.parse(gunzipSync(readFileSync(new URL("data/annual.json.gz", root)))).rows : {};
+const yearly = symAll.map((s) => annualMetrics(annual[s]));
+for (const id of ANNUAL_IDS) cols[id] = yearly.map((y) => y[id]);
 const covSig = { signals: Object.keys(signals).length, dilution: Object.keys(dilution).length };
 // net_cash es entrada del modelo (no está en el catálogo como métrica visible por separado)
 const allIds = [...METRICS.map((m) => m.id), "net_cash"];
@@ -145,6 +151,7 @@ const out = new URL("public/data/", root);
 // Actualiza los bloques generados sin borrar el directorio durante la lectura.
 mkdirSync(new URL("m/", out), { recursive: true });
 mkdirSync(new URL("rows/", out), { recursive: true });
+mkdirSync(new URL("years/", out), { recursive: true });
 
 const catalog = METRICS.map(({ tv, srcLabel, ...m }) => ({ ...m, src: tv ? "TradingView: " + tv : srcLabel || "Calculada", core: CORE_IDS.includes(m.id) }));
 const meta = {
@@ -156,6 +163,7 @@ const meta = {
   industryEs: industries.map((s) => INDUSTRY[s]?.[0] || s),
   industryModel: industries.map((s) => INDUSTRY[s]?.[1] || ""),
   indNM, indPE,
+  annual: symAll.filter((s) => annual[s]).length,
   descCoverage: Object.values(profiles).filter(Boolean).length,
 };
 
@@ -186,6 +194,8 @@ for (let k = 0; k * 500 < n; k++) {
   const vals = Object.fromEntries(allIds.map((id) => [id, cols[id].slice(a, b).map(r4)]));
   writeFileSync(new URL(`rows/${k}.json`, out), JSON.stringify({ desc: sym.slice(a, b).map((s) => profiles[s] || ""), vals }));
 }
+// Historial anual en los mismos bloques: solo se descarga al abrir una ficha
+for (let k = 0; k * 500 < n; k++) writeFileSync(new URL(`years/${k}.json`, out), JSON.stringify(symAll.slice(k * 500, k * 500 + 500).map((s) => annual[s] ?? null)));
 // Columnas completas para el Excel
 writeFileSync(new URL("data/derived.json", root), JSON.stringify({ cols: Object.fromEntries(allIds.map((id) => [id, cols[id].map(r4)])) }));
 console.log(`OK build-data: ${n} empresas, core ${coreIds.length} métricas, ${allIds.length - coreIds.length} métricas lazy, descripciones ${meta.descCoverage}, señales Yahoo ${covSig.signals}, dilución SEC ${covSig.dilution}`);

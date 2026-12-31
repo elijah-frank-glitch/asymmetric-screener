@@ -1,3 +1,4 @@
+import { ChanceGuide } from "../guide/Guide.jsx";
 import React,{useMemo,useState} from "react";
 import {fmtUsd} from "../format.js";
 import {useResearch,duration,num,pct,originNames,universeNames} from "../ml/research.js";
@@ -89,7 +90,7 @@ export default function MLResearch({D,meta,state,patch,setSel,cmpSet,toggleCmp,f
   const changeGoal=j=>{setSort("goal");patch({j})};
   const reset=()=>{setQ("");setSort("goal");patch({country:"",size:"all",coverage:""})};
   return <main className="main ml-main">
-      <Vista id="ml" title="Probabilidades" lead={<><b>Probabilidad de {goal}× en {duration(h)}.</b> Es la probabilidad estimada de convertir 1 USD en al menos {goal} USD al finalizar el plazo. Modelo experimental, {num(list.length)} empresas de {ml.countries} países.</>}
+      <Vista id="ml" title="Qué puede pasar" lead={<><b>Probabilidad de {goal}× en {duration(h)}.</b> Es la probabilidad estimada de convertir 1 USD en al menos {goal} USD al finalizar el plazo. Modelo experimental, {num(list.length)} empresas de {ml.countries} países.</>}
         short={<span>Meta <b>{goal}×</b> en <b>{duration(h)}</b></span>}
         tools={<>
             <Choice title="Múltiplo objetivo" choices={targets.map((t,k)=>[k,t+"×"])} value={j} set={changeGoal}/>
@@ -104,6 +105,7 @@ export default function MLResearch({D,meta,state,patch,setSel,cmpSet,toggleCmp,f
         </section>}>
         <Peaks rows={rows} j={j} h={h} onPick={changeGoal}/>
       </Vista>
+      <ChanceGuide study={study} h={h} j={j} goal={goal} dur={duration(h)} />
     <div className={"ml-wrap ml-view-"+view}>
       <nav className="ml-nav" aria-label="Investigación ML">
         {tabs.map(([id,label])=><button key={id} aria-pressed={id===view} onClick={()=>patch({view:id})}>{label}</button>)}

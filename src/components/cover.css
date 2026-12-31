@@ -30,7 +30,7 @@ main.main.cv{display:block;container-type:size;overflow:hidden auto;color-scheme
 .cv-start{bottom:clamp(14px,3.4cqh,38px);width:min(700px,calc(100cqw - 2*var(--pad)))}
 .cv-start h2{font-size:clamp(21px,min(2.5cqw,4.2cqh),36px)}
 .cv-start .idea-form{margin:clamp(12px,2.2cqh,20px) 0 0;max-width:none;background:#0a1524f0;border-color:#56708f;box-shadow:0 18px 50px #03080f80}
-.cv-start .idea-form input:focus-visible{outline:none}
+.cv-start .idea-form textarea:focus-visible{outline:none}
 .cv-start .idea-examples{justify-content:flex-start;margin:12px 0 0;gap:7px}
 .cv-start .idea-examples button{background:#0d1a2bd9;border-color:#48617f;color:#d5e0ea;padding:6px 13px}
 .cv-start .idea-examples button:hover{border-color:#6de9bf;color:#fbfdfd}
