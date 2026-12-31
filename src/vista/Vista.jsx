@@ -38,7 +38,7 @@ export default function Vista({ id, title, lead, children, tools, deck, short, s
       <div className="vs-stage">
         <div className="vs-photo" aria-hidden="true"><Layer ref={sky} id={id} kind="cielo" /></div>
         <div className="vs-dim" aria-hidden="true" />
-        <h2 className="vs-word"><span ref={word}>{title}</span></h2>
+        <h2 className="vs-word" style={{ "--n": String(title).length }}><span ref={word}>{title}</span></h2>
         <div className="vs-photo" aria-hidden="true"><Layer ref={land} id={id} kind="tierra" /></div>
         <div className="vs-shade" aria-hidden="true" />
         <div className="vs-body">
