@@ -1,4 +1,7 @@
 import React, { useMemo, useRef, useState, useEffect } from "react";
+import Vista from "../vista/Vista.jsx";
+import Ridges from "../sections/Ridges.jsx";
+import "../sections/sections.css";
 import { countryEs } from "../countries.js";
 import { useWatch, toggleWatch } from "../watch.js";
 import { fmtUsd, fmtPct, fmtX, fmtMetric, cagrClass } from "../format.js";
@@ -142,18 +145,15 @@ export default function Screener({ D, meta, R, ranked: input, held, universe, to
 
   return (
     <>
-      <section className="radar">
-        <div className="radar-title">
-          <div className="eyebrow">{settings.preset==="adaptive"?"MODELO ADAPTATIVO":"MODELO DE FACTORES"} · {H} {H===1?"AÑO":"AÑOS"}</div>
-          <h2>Oportunidades asimétricas</h2>
-          <div className="sub">Proyecciones sin calibrar · El score no es una probabilidad.</div>
-        </div>
-        <div className="universe-band">
+      <Vista id="screener" title="Screener" scroller={wrap} lead={<><b>Oportunidades asimétricas, {settings.preset==="adaptive"?"modelo adaptativo":"modelo de factores"} a {H} {H===1?"año":"años"}.</b> Proyecciones sin calibrar: el score no es una probabilidad.</>}
+        short={<><span>Base ≥ 2× <b>{total?((doubles.length/total)*100).toFixed(1).replace(".",","):"—"} %</b></span><span>Empresas <b>{total.toLocaleString("es")}</b></span></>}
+        tools={<div className="universe-band">
           <div className="band-label"><span>Caso base · múltiplo final</span><strong>{total?((doubles.length/total)*100).toFixed(1):"—"}% ≥ 2×</strong></div>
           <div className="band-track">{bins.map((n,j)=><i key={j} className={"bin-"+j} style={{width:(total?100*n/total:0)+"%"}}/>)}</div>
           <div className="band-caption">{["<1×","1–2×","2–3×","≥3×"].map((t,j)=><span key={t}><i className={"bin-"+j}/>{t} <b>{bins[j].toLocaleString("es")}</b></span>)}</div>
-        </div>
-      </section>
+        </div>}>
+        {R && <Ridges D={D} R={R} meta={meta} universe={universe} chosen={settings.filters.sectors} onPick={(s) => update((x) => ({ filters: { ...x.filters, sectors: x.filters.sectors.includes(s) ? x.filters.sectors.filter((y) => y !== s) : [...x.filters.sectors, s] } }))} />}
+      </Vista>
       <div className="watch-tabs">{[["all","Ranking",total],["double","Base ≥ 2×",doubles.length],["held","En revisión",held.length],["saved","★ Seguimiento",savedRows.length]].map(([k,l,n])=>
         <button key={k} className={view===k?"on":""} aria-pressed={view===k} onClick={()=>setView(k)}>{l} <b>{n.toLocaleString("es")}</b></button>)}</div>
       <div className="toolbar">

@@ -121,7 +121,23 @@ function SignalsBox({ co, isUS }) {
 
 export default function Detail({ D, mlState, meta, R, i, settings, rank, total, onClose, onOpen, openTab, inPortfolio, update, inCompare, cmpFull, onCompare, onShare, cal }) {
   const [co, setCo] = useState(null);
-  const panel=React.useRef(null);
+  const panel=React.useRef(null), headRef=React.useRef(null), navRef=React.useRef(null);
+  const [stuck,setStuck]=useState(false), [here,setHere]=useState("overview");
+  // al bajar, la cabecera se recoge y la navegación marca la sección que se está leyendo
+  useEffect(()=>{
+    const box=panel.current, head=headRef.current, nav=navRef.current; let raf=0;
+    const read=()=>{
+      raf=0; const top=box.getBoundingClientRect().top+nav.offsetHeight+70; let now="overview", y=-Infinity;
+      for(const b of nav.children){ const t=document.getElementById(b.dataset.to)?.getBoundingClientRect().top; if(t<=top&&t>=y){y=t;now=b.dataset.to;} }
+      if(box.scrollTop+box.clientHeight>=box.scrollHeight-4) now=nav.lastElementChild.dataset.to;
+      setHere(now); setStuck(box.scrollTop>head.offsetHeight-6);
+    };
+    const on=()=>{ if(!raf) raf=requestAnimationFrame(read); };
+    const size=new ResizeObserver(()=>{ box.style.setProperty("--head-h",head.offsetHeight); on(); });
+    size.observe(head); box.addEventListener("scroll",on,{passive:true});
+    return ()=>{ size.disconnect(); cancelAnimationFrame(raf); box.removeEventListener("scroll",on); };
+  },[]);
+  useEffect(()=>{ const nav=navRef.current, b=nav.querySelector("[aria-current]"); if(b) nav.scrollTo({left:b.offsetLeft-nav.offsetLeft-nav.clientWidth/2+b.offsetWidth/2}); },[here]);
   useEffect(() => {
     let active=true;
     loadCompany(i).then(x=>{if(active)setCo(x);}).catch(()=>{if(active)setCo({vals:{},desc:"Error de carga. Reabre la ficha para reintentar."});});
@@ -155,7 +171,7 @@ export default function Detail({ D, mlState, meta, R, i, settings, rank, total, 
   const tv = `https://www.tradingview.com/symbols/${D.sym[i].replace(":", "-")}/`;
   return (
     <dialog ref={panel} className="drawer research" aria-label={D.name[i]}>
-      <div className="dh"><div className="research-head">
+      <div className={"dh"+(stuck?" stuck":"")}><div className="research-head" ref={headRef}>
         <button className="btn small close" onClick={onClose}>← Volver</button>
         <div className="co" style={{ gap: 12 }}>
           <div className="av" style={{ width: 40, height: 40, fontSize: 14, borderRadius: 9, background: avColor(D.ticker[i]) }}>{D.ticker[i].slice(0, 2)}</div>
@@ -184,7 +200,7 @@ export default function Detail({ D, mlState, meta, R, i, settings, rank, total, 
           </div>
         </div>
         </div>
-        <nav className="research-nav">{[["overview","Resumen"],["quick","Vista rápida"],["ql-builder","Tu escenario"],["ml-detail","Probabilidades"],["summary","Tesis"],...(ev?[["valuation","Valoración"]]:[]),...(ev?.adaptive?[["engine","Pesos y sensibilidad"]]:[]),["business","Negocio y señales"],["bench-metrics",meta.catalog.length+" métricas"],["bench-competition","Competencia y moat"]].map(([id,label])=><button key={id} onClick={()=>document.getElementById(id)?.scrollIntoView({block:"start"})}>{label}</button>)}</nav>
+        <div className="rn-row"><div className="rn-co"><b>{D.ticker[i]}</b><span>{co?.vals?.price!=null&&`${co.vals.price.toLocaleString("es",{maximumFractionDigits:2})} ${D.cur[i]||""}`}</span></div><nav className="research-nav" ref={navRef} aria-label="Secciones de la ficha">{[["overview","Resumen"],["quick","Vista rápida"],["ql-builder","Tu escenario"],["ml-detail","Probabilidades"],["summary","Tesis"],...(ev?[["valuation","Valoración"]]:[]),...(ev?.adaptive?[["engine","Pesos y sensibilidad"]]:[]),["business","Negocio y señales"],["bench-metrics",meta.catalog.length+" métricas"],["bench-competition","Competencia y moat"]].map(([id,label])=><button key={id} data-to={id} aria-current={here===id||undefined} onClick={()=>document.getElementById(id)?.scrollIntoView({block:"start"})}>{label}</button>)}</nav><button className="btn small rn-close" onClick={onClose}>← Volver</button></div>
       </div>
       <div className="db">
         <div className="research-line"><span>ANÁLISIS DE EMPRESA · {new Date(meta.fetchedAt).toLocaleDateString("es")}</span><span>{co?.vals?.price!=null ? co.vals.price+" "+D.cur[i]+" · " : ""}Capitalización {fmtUsd(D.cols.mcap[i])}</span></div>

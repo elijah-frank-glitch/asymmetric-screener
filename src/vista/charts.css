@@ -1,0 +1,17 @@
+.hb{display:grid;gap:7px;margin-top:8px;container-type:inline-size}
+@container (max-width:560px){.hb>*{grid-template-columns:minmax(0,1fr) auto!important;gap:3px 12px!important}.hb .hb-track{grid-column:1/-1;order:3;height:7px}.hb>*>span:first-child{white-space:normal!important}}
+.hb>*{display:grid;grid-template-columns:minmax(90px,1.1fr) minmax(70px,1.6fr) minmax(52px,auto);gap:12px;align-items:center;font-size:13px;text-align:left;border:0;background:none;color:var(--text);padding:3px 0;min-width:0}
+.hb button{cursor:pointer;border-radius:6px}.hb button:hover{background:var(--soft)}
+.hb>*>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hb small{color:var(--muted);font-size:12px;margin-left:6px}
+.hb b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right;white-space:nowrap}.hb b.bad{color:var(--neg)}
+.hb-track{position:relative;height:9px;background:var(--panel2);border-radius:4px}
+.hb-track i{display:block;height:100%;min-width:2px;border-radius:0 4px 4px 0;background:var(--base)}.hb-track i.good{background:var(--accent)}.hb-track i.bad{background:var(--neg)}
+.hb-track em{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--text);margin-left:-1px}
+.ln svg,.rl svg{display:block;width:100%;height:auto;touch-action:pan-y}.ln text,.rl text{font:12px var(--sans);fill:var(--muted);font-variant-numeric:tabular-nums}
+.ln-grid{stroke:var(--line)}.ln-grid.base{stroke:var(--dim)}.ln-cross{stroke:var(--dim)}
+.ln-dot{stroke:var(--bg2);stroke-width:2}.ln .ln-name{fill:var(--text);font-weight:600}
+.ln-read{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);min-height:22px;font-variant-numeric:tabular-nums}.ln-read b{color:var(--text);font-weight:600}.ln-read i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.rl-land{fill:light-dark(#9db8c6,#29475d);stroke:light-dark(#4d7488,#7fb0c9);stroke-width:1.5;stroke-linejoin:round}
+.rl-mid{stroke:var(--text);stroke-width:1.5;stroke-dasharray:3 3}.rl-hit{fill:transparent;cursor:pointer}.rl-hit:hover{fill:light-dark(#15212c14,#ffffff1c)}.rl-pick{fill:light-dark(#0b7a5638,#34d39940)}
+.rl-mark line{stroke:var(--accent)}.rl-mark circle{fill:var(--accent);stroke:var(--bg2);stroke-width:2}.rl .rl-mark text{fill:var(--text);font-weight:600}
+@media(max-width:700px){.hb>*{grid-template-columns:minmax(80px,1.2fr) 1fr auto;gap:8px}}

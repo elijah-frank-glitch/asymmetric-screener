@@ -1,3 +1,5 @@
+import Vista, { Readouts } from "../vista/Vista.jsx";
+import { useFile } from "../ml/research.js";
 import CohortEvidence from "./CohortEvidence.jsx";
 import PitResearch from "./PitResearch.jsx";
 import AdaptiveWalk from "./AdaptiveWalk.jsx";
@@ -67,7 +69,7 @@ export default function Backtest() {
 }
 
 export function BacktestView({ B }) {
-  const [adaptive, setAdaptive] = useState("pit");
+  const [adaptive, setAdaptive] = useState("pit"), { data: pit } = useFile("/pit-study.json", "1");
   const theories = useMemo(() => {
     let th = arr(B.theories).filter((t) => t && t.id && B.byDate?.[t.id]).map(t => ({ ...t, name: t.name?.replace(" (default)", "") }));
     if (!th.length) th = Object.keys(B.byDate || {}).map((id) => ({ id, name: id }));
@@ -94,15 +96,14 @@ export function BacktestView({ B }) {
     !/^(Mismo motor|Ranking por CAGR|Se omiten las empresas|Los horizontes de 3)/.test(n));
 
   return (
-    <div className="page evidence-page">
-      <div className="proof-head" style={{ marginBottom: 12 }}>
-        <h2>Backtest histórico · Estados Unidos</h2>
-        <div className="chips">
+    <div className="page evidence-page has-vista">
+      <Vista id="backtest" title="Backtest" lead={<><b>Qué habría pasado en Estados Unidos</b> si el modelo hubiera elegido cada abril con lo que se sabía ese día. Los resultados no garantizan los futuros.</>}
+        deck={pit && <Readouts items={[1, 3, 5].map((x) => { const d = pit.byHorizon[x], a = d.summary.learned; return [`Modelo a ${hLabel(x)}`, pct(a.annual).replace(".", ",") + " anual", `SPY ${pct(d.spy).replace(".", ",")}: ${Math.abs(100 * (a.annual - d.spy)).toFixed(1).replace(".", ",")} puntos ${a.annual >= d.spy ? "por encima" : "por debajo"}. Se duplicó en ${a.doubles} de ${d.periods.length} fechas`]; })} />}
+        tools={<div className="chips">
           <button className={adaptive==="pit"?"chip on":"chip"} aria-pressed={adaptive==="pit"} onClick={()=>setAdaptive("pit")}>Miembros históricos</button>
           <button className={adaptive===true ? "chip on" : "chip"} aria-pressed={adaptive===true} onClick={() => setAdaptive(true)}>Prueba adaptativa anterior</button>
           <button className={!adaptive ? "chip on" : "chip"} aria-pressed={!adaptive} onClick={() => setAdaptive(false)}>Archivo de estrategias</button>
-        </div>
-      </div>
+        </div>} />
       {adaptive==="pit" ? <PitResearch /> : adaptive ? <AdaptiveWalk /> : <>
       <p className="lead">
         Carteras formadas cada 30 de abril de {yearOf(dates[0])} a {yearOf(dates.at(-1))}. Se ordenaron por crecimiento logarítmico esperado a {B.modelHorizon || 5} años.

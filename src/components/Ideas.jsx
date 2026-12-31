@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "./ideas.css";
+import "./journal.css";
 import { ensureMetrics } from "../data.js";
 import { DEFAULT_FILTERS, passesFilters, companyInputs } from "../engine.js";
 import { reviewFlags } from "../adaptive.js";
@@ -10,6 +11,7 @@ import { adjusted } from "../ml/calibrate.js";
 import { riskScore } from "../ml/robust.js";
 import { targets, horizons } from "../ml/features.js";
 import { parseIdea, conditionLabel, METRICS, MAX_QUERY } from "../search/parse.js";
+import { refine } from "../search/refine.js";
 import { runIdea, relevance, themesOf, textHits, similarTo } from "../search/run.js";
 import { loadHistory, historyMask, evaluate, inHistory } from "../search/history.js";
 import { generateTheses, hash } from "../search/generate.js";
@@ -17,6 +19,7 @@ import { shardOf } from "../search/text.js";
 import { toEnglish } from "../search/glossary.js";
 import { countryEs } from "../countries.js";
 import { Choice } from "./MLStudy.jsx";
+import Cover from "./Cover.jsx";
 import { avColor } from "./Screener.jsx";
 
 const EXAMPLES = [
@@ -153,21 +156,36 @@ function Generator({ D, H, pool, fixed, fixedCriteria, h, goal, onUse, setSel, s
   );
 }
 
-export default function Ideas({ D, meta, R, query, setQuery, setSel, cmpSet, toggleCmp, full, openTab }) {
+// ---------- barra fija para afinar la idea sin volver a escribirla
+const REFINE = ["Solo con ROIC mayor a 15%", "Sin deuda neta", "Que sean rentables", "Más pequeñas que 2 mil millones"];
+function RefineBar({ onRefine, onUndo, canUndo, count, busy }) {
+  const [q, setQ] = useState(""), [say, setSay] = useState(null);
+  const send = async (value) => { const v = value.trim(); if (!v || busy) return; const r = await onRefine(v); if (!r) return; setSay(r); if (r.ok) setQ(""); };
+  return (
+    <div className="refine" role="region" aria-label="Afinar la búsqueda">
+      <form onSubmit={(e) => { e.preventDefault(); send(q); }}>
+        <input type="text" value={q} maxLength={MAX_QUERY} onChange={(e) => { setQ(e.target.value); setSay(null); }} aria-label="Agregar o cambiar una condición" placeholder="Afina el resultado: solo con ROIC mayor a 15%" list="refine-ideas" />
+        <datalist id="refine-ideas">{REFINE.map((x) => <option key={x} value={x} />)}</datalist>
+        {canUndo && <button type="button" className="btn" onClick={() => { onUndo(); setSay(null); }}>Deshacer</button>}
+        <button className="btn primary" disabled={busy || !q.trim()}>{busy ? "Aplicando…" : "Afinar"}</button>
+      </form>
+      <p role="status">{say ? <span className={say.ok ? "" : "idea-warn"}>{say.text}</span> : null}{say?.ok !== false && <b> {num(count)} {count === 1 ? "empresa" : "empresas"}</b>}</p>
+    </div>
+  );
+}
+
+export default function Ideas({ D, meta, R, ranked, query, setQuery, setSel, cmpSet, toggleCmp, full, openTab }) {
   const [text, setText] = useState(query), [idea, setIdea] = useState(null), [revision, setRevision] = useState(0), [busy, setBusy] = useState(false);
   const [goal, setGoal] = useState(2), [h, setH] = useState(5), [sort, setSort] = useState("match"), [limit, setLimit] = useState(25);
   const { ml, study } = useResearch(meta), { themes, error: themeError } = useThemes(meta);
   const [H, setHist] = useState(null), [histError, setHistError] = useState(false);
   const input = useRef(null), job = useRef(0);
 
-  const submit = useCallback(async (value) => {
-    const q = value.trim().slice(0, MAX_QUERY), id = ++job.current;
-    setText(q); setQuery(q); setLimit(25);
-    if (!q) { setIdea(null); return; }
+  const [past, setPast] = useState([]); // versiones anteriores de la idea, para "Deshacer"
+
+  // frase → condiciones, incluidas las palabras que solo están en el índice de texto
+  const resolve = useCallback(async (q) => {
     const p = parseIdea(q, D, meta);
-    if (p.goal) setGoal(p.goal);
-    if (p.horizon) setH(p.horizon);
-    setBusy(true);
     // palabras que la gramática no conoce → índice de texto (traducidas si hace falta)
     const get = fetchShard(meta), left = [];
     for (const w of p.unknown.slice(0, 6)) {
@@ -176,12 +194,23 @@ export default function Ideas({ D, meta, R, query, setQuery, setSel, cmpSet, tog
     }
     p.unknown = [...left, ...p.unused];
     await ensureMetrics(D, [...new Set(p.criteria.filter((c) => c.kind === "metric").map((c) => c.id))]).catch(() => {});
+    return p;
+  }, [D, meta]);
+  const submit = useCallback(async (value) => {
+    const q = value.trim().slice(0, MAX_QUERY), id = ++job.current;
+    setText(q); setQuery(q); setLimit(25); setPast([]);
+    if (!q) { setIdea(null); setBusy(false); return; }
+    setBusy(true);
+    const p = await resolve(q);
     if (id !== job.current) return;
+    if (p.goal) setGoal(p.goal);
+    if (p.horizon) setH(p.horizon);
     setIdea(p); setRevision((r) => r + 1); setBusy(false);
     setSort(p.criteria.some((c) => c.kind === "theme" || c.kind === "text") || p.similar != null ? "match" : "balance");
-  }, [D, meta, setQuery]);
-  useEffect(() => { if (query) submit(query); else input.current?.focus({ preventScroll: true }); }, []); // consulta que llega por link o desde la cabecera
-  useEffect(() => { if (query && query !== text) submit(query); }, [query]);
+  }, [resolve, setQuery]);
+  useEffect(() => { if (query) submit(query); else if (matchMedia("(pointer: fine)").matches) input.current?.focus({ preventScroll: true }); }, []); // consulta que llega por link o desde la cabecera
+  const first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } if (query !== text) submit(query); }, [query]);
   useEffect(() => { if (idea && !H) loadHistory().then(setHist).catch(() => setHistError(true)); }, [idea, H]);
 
   const forecasts = useMemo(() => {
@@ -222,7 +251,23 @@ export default function Ideas({ D, meta, R, query, setQuery, setSel, cmpSet, tog
   const [genReady, setGenReady] = useState(false);
   useEffect(() => { if (idea) ensureMetrics(D, ["net_cash_pct"]).then(() => setGenReady(true)).catch(() => {}); }, [D, idea]);
 
-  const change = async (criteria) => { await ensureMetrics(D, criteria.filter((c) => c.kind === "metric").map((c) => c.id)).catch(() => {}); setIdea((x) => ({ ...x, criteria })); setLimit(25); };
+  const keep = () => setPast((x) => [...x.slice(-19), { idea, query, goal, h }]);
+  const undo = () => { const last = past.at(-1); if (!last) return; job.current++; setPast(past.slice(0, -1)); setIdea(last.idea); setGoal(last.goal); setH(last.h); setText(last.query); setQuery(last.query); setLimit(25); setBusy(false); };
+  const refineWith = async (value) => {
+    const q = value.slice(0, MAX_QUERY), id = ++job.current; setBusy(true);
+    const extra = await resolve(q); if (id !== job.current) return null;
+    setBusy(false);
+    const { idea: next, added, replaced, changed } = refine(idea, extra), meant = extra.goal || extra.horizon, lost = extra.unknown.length ? ` No encontré cómo usar: ${extra.unknown.join(", ")}.` : "";
+    if (!changed && !meant) return { ok: false, text: extra.criteria.length ? "Esa condición ya estaba." : lost.trim() || "No entendí ninguna condición nueva. Prueba con un dato, un país o un tema." };
+    keep(); if (extra.goal) setGoal(extra.goal); if (extra.horizon) setH(extra.horizon);
+    setIdea({ ...next, notes: [...new Set([...idea.notes, ...extra.notes])] }); setLimit(25);
+    // si la frase completa dice lo mismo, pasa a ser la consulta: así sobrevive a cambiar de pestaña y a compartir
+    const whole = query + ", " + q, plain = (x) => x.criteria.filter((c) => c.kind !== "text").map((c) => c.key).sort().join("|");
+    if (whole.length <= MAX_QUERY && !replaced.length && plain(parseIdea(whole, D, meta)) === plain(next)) { setText(whole); setQuery(whole); }
+    const name = (c) => (c.kind === "metric" ? conditionLabel(c) : c.label);
+    return { ok: true, text: [added.length ? `Agregué ${added.map(name).join(", ")}${replaced.length ? ` en lugar de ${replaced.map(name).join(", ")}` : ""}.` : "Actualicé la meta.", lost.trim()].filter(Boolean).join(" ") };
+  };
+  const change = async (criteria) => { keep(); await ensureMetrics(D, criteria.filter((c) => c.kind === "metric").map((c) => c.id)).catch(() => {}); setIdea((x) => ({ ...x, criteria })); setLimit(25); };
   const removeAt = (k) => change(idea.criteria.filter((_, n) => n !== k));
   const editAt = (k, a) => change(idea.criteria.map((c, n) => (n === k ? { ...c, a, label: null } : c)));
   const useThesis = (t) => { const ids = new Set(t.conds.map((c) => c.id)); change([...idea.criteria.filter((c) => !ids.has(c.id)), ...t.conds.map((c) => ({ kind: "metric", key: "g:" + c.id, ...c }))]); setSort("balance"); window.requestAnimationFrame(() => document.querySelector(".idea-results")?.scrollIntoView({ behavior: "smooth", block: "start" })); };
@@ -231,30 +276,31 @@ export default function Ideas({ D, meta, R, query, setQuery, setSel, cmpSet, tog
   const cat = useMemo(() => Object.fromEntries(meta.catalog.map((m) => [m.id, m])), [meta]);
   const empty = idea && !idea.criteria.length && idea.similar == null;
 
-  return (
-    <main className="main ml-main ideas">
-      <div className={"ml-wrap" + (idea ? " has-idea" : "")}>
-        <section className="idea-hero">
-          {!idea && <><div className="ml-cap"><i /> BUSCADOR DE IDEAS <span>·</span> {num(D.n)} ACCIONES <span>·</span> {meta.countries.length} PAÍSES</div>
-            <h2>¿Qué tipo de empresa <strong>estás buscando?</strong></h2>
-            <p>Escríbelo como se lo contarías a un amigo. Lo convierto en condiciones que puedes ver y cambiar, y compruebo si esa idea funcionó en el pasado.</p></>}
+  const form = (
           <form className="idea-form" role="search" onSubmit={(e) => { e.preventDefault(); submit(text); }}>
             <input ref={input} type="search" value={text} maxLength={MAX_QUERY} onChange={(e) => setText(e.target.value)} aria-label="Describe la empresa que buscas" placeholder="Ej.: small caps de robótica en Japón sin deuda y con margen bruto mayor a 40%" />
             <button className="btn primary" type="submit" disabled={busy}>{busy ? "Buscando…" : "Buscar"}</button>
           </form>
-          {!idea && <div className="idea-examples">{EXAMPLES.map((x) => <button key={x} onClick={() => submit(x)}>{x}</button>)}</div>}
-          {!idea && <div className="idea-how">
-            <div><b>1</b><span><strong>Describe</strong> Tamaño, país, tema, crecimiento, deuda, precio, o “parecidas a…”.</span></div>
-            <div><b>2</b><span><strong>Comprueba</strong> Qué pasó con acciones así en EE. UU. desde 2011, año por año.</span></div>
-            <div><b>3</b><span><strong>Genera</strong> Deja que un algoritmo proponga tesis y las examine con años que no vio.</span></div>
-          </div>}
-          {!idea && <p className="idea-fine">Funciona dentro de tu navegador, con reglas y no con un chat: lo que escribes no se envía a ningún servidor. Herramienta educativa, no es asesoría de inversión. <button className="ml-link" onClick={() => openTab("ml")}>Ver el ranking de probabilidades</button></p>}
+  );
+  if (!query) return (
+    <Cover D={D} meta={meta} R={R} ranked={ranked} setSel={setSel} openTab={openTab}
+      note={<p className="cv-note">Todo ocurre en tu navegador: lo que escribes no se envía a ningún servidor. Herramienta educativa, no es asesoría de inversión.</p>}>
+      {form}
+      <div className="idea-examples">{EXAMPLES.map((x) => <button key={x} onClick={() => submit(x)}>{x}</button>)}</div>
+    </Cover>
+  );
+  return (
+    <main className="main ml-main ideas">
+      <div className="ml-wrap has-idea">
+        <section className="idea-hero">
+          {form}
+          {!idea && <p className="idea-fine" role="status">Buscando entre {num(D.n)} acciones…</p>}
         </section>
 
         {idea && <>
           <section className="idea-understood" aria-live="polite">
             <div className="idea-chips"><span className="idea-label">Así lo entendí</span>
-              {idea.similar != null && <span className="idea-chip k-similar"><small>Parecidas a</small><button className="idea-edit" onClick={() => setSel(idea.similar)}>{D.name[idea.similar]}</button><button className="idea-x" aria-label="Quitar empresa de referencia" onClick={() => setIdea({ ...idea, similar: null })}>✕</button></span>}
+              {idea.similar != null && <span className="idea-chip k-similar"><small>Parecidas a</small><button className="idea-edit" onClick={() => setSel(idea.similar)}>{D.name[idea.similar]}</button><button className="idea-x" aria-label="Quitar empresa de referencia" onClick={() => { keep(); setIdea({ ...idea, similar: null }); }}>✕</button></span>}
               {idea.criteria.map((c, k) => <Chip key={c.key + k} c={c} onRemove={() => removeAt(k)} onEdit={(a) => editAt(k, a)} />)}
               {empty && <span className="idea-fine">Ninguna condición. Se muestran todas las empresas con liquidez y datos suficientes.</span>}
             </div>
@@ -293,6 +339,8 @@ export default function Ideas({ D, meta, R, query, setQuery, setSel, cmpSet, tog
             </div>}
             {rows.length > 0 && <p className="idea-fine">Las probabilidades están <b>ajustadas a lo que ocurrió</b> en las pruebas históricas. A 5 años el modelo casi no distingue qué empresa duplicará, pero sí distingue mejor el riesgo de pérdida. {originNames.other}: mercados sin prueba propia.</p>}
           </section>
+
+          <RefineBar onRefine={refineWith} onUndo={undo} canUndo={past.length > 0} count={rows.length} busy={busy} />
 
           <Generator key={revision} D={D} H={genReady ? H : null} pool={pool} fixed={conds} fixedCriteria={conds} h={h} goal={goal} onUse={useThesis} setSel={setSel} seedBase={idea.raw} />
         </>}

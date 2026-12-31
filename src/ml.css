@@ -1,4 +1,4 @@
-.ml-main{overflow:auto;scrollbar-gutter:stable;display:block!important;background:linear-gradient(165deg,light-dark(#ffffff,#0c1725) 0,light-dark(#f5f7f8,#080f1a) 590px)}
+.ml-main{overflow:auto;display:block!important;background:linear-gradient(165deg,light-dark(#ffffff,#0c1725) 0,light-dark(#f5f7f8,#080f1a) 590px)}
 .ml-wrap,.ml-detail,.ml-loader{font-size:14px;font-variant-numeric:tabular-nums;color:var(--text);line-height:1.5}
 .ml-wrap{max-width:1580px;padding:0 clamp(16px,3.2vw,56px) 96px;margin:auto}
 .ml-loader{display:grid;place-items:center;color:var(--muted)}

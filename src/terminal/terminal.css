@@ -1,0 +1,78 @@
+/* Terminal: siempre oscura, como la portada y los paisajes. Ocupa una fila propia, así nunca tapa el contenido. */
+.app.with-dock{grid-template-rows:auto minmax(0,1fr) auto;--dock:34px}
+.app.with-dock.on-cover{grid-template-rows:minmax(0,1fr) auto}
+.dock{color-scheme:dark;position:relative;z-index:31;min-width:0;background:#0a1320;color:var(--text);border-top:1px solid #24364f;font-variant-numeric:tabular-nums}
+.dock button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.dk-bar{display:flex;align-items:stretch;height:33px;font-size:12.5px;color:var(--muted);overflow-x:auto;scrollbar-width:none;white-space:nowrap}
+.dk-bar>button,.dk-date{display:flex;align-items:center;gap:7px;padding:0 13px;border-right:1px solid #1b2a40}
+.dk-bar>button:hover{background:#142338;color:var(--text)}
+.dk-bar b{color:var(--text);font-weight:600}.dock .good{color:var(--accent)}.dock .bad{color:var(--neg)}
+.dk-bar .lit b{color:var(--exp)}
+.dk-fill{flex:1}
+.dk-date{border:0}.dk-fill+button{border-left:1px solid #1b2a40}
+.dock .dk-open{background:#0f2b28;color:#a7f3d0;font-weight:600}.dock .dk-open:hover,.dock.open .dk-open{background:#134237;color:#d5fbe9}
+.dk-open svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dk-open kbd{font:11px var(--mono);color:#86d9bb;border:1px solid #2c6a58;border-radius:4px;padding:1px 5px;margin-left:3px}
+.dk-grip{height:9px;margin-top:-5px;position:relative;z-index:2;cursor:ns-resize;touch-action:none}
+.dk-grip::after{content:"";position:absolute;left:50%;top:5px;width:52px;height:3px;border-radius:2px;margin-left:-26px;background:#3a5272}
+.dk-grip:hover::after,.dk-grip:focus-visible::after{background:var(--accent)}
+.dk-body{border-bottom:1px solid #1b2a40;animation:dk-up .26s cubic-bezier(.2,.75,.2,1)}
+@keyframes dk-up{from{transform:translateY(24px);opacity:0}}
+.dk-wait{padding:20px;color:var(--muted)}
+.cmpbar{bottom:calc(var(--dock,0px) + 16px)}.toast{bottom:calc(var(--dock,0px) + 76px)}
+
+.tm{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font-size:13px}
+.tm-top{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 18px;color:var(--muted);font-size:12.5px;border-bottom:1px solid #1b2a40}
+.tm-top button{padding:5px 9px;border-radius:6px;color:var(--text)}.tm-top button:hover,.tm-acts button:hover{background:#1a2c44}
+.tm button svg,.tm-in svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.tm-panes{min-height:0;display:grid}.tm-panes.two{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.tm-flow,.tm-pins{overflow:auto;padding:10px 18px;min-width:0}.tm-pins{border-left:1px solid #1b2a40;background:#0c1726}
+.tm-start{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:14px 0}.tm-start p{margin:0 0 4px;width:100%;color:var(--muted)}
+.tm-start button{border:1px solid #2a3f5c;border-radius:8px;padding:8px 12px;background:#0f1c2e}.tm-start button:hover{border-color:var(--accent)}
+.tm code{font:13px var(--mono);color:#a7f3d0}
+.tm-out{container-type:inline-size}
+@container (max-width:640px){.tm-hist{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}}
+.tm-block{border:1px solid #1f3048;border-radius:10px;margin-bottom:10px;background:#0e1a2b;min-width:0}
+.tm-block>header{display:flex;align-items:center;gap:8px;padding:2px 6px}
+.tm-in{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:8px 6px!important;text-align:left}
+.tm-in svg{color:var(--muted)}.tm-in code{white-space:nowrap}.tm-in span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tm-in em{font-style:normal;color:var(--text);background:#1a2c44;border-radius:5px;padding:1px 7px;font-size:12px}
+.tm-acts{display:flex}.tm-acts button{padding:6px 8px;border-radius:6px;color:var(--muted);font-size:12px;font-weight:600}.tm-acts button.on{color:var(--accent)}
+.tm-out{padding:2px 14px 13px}
+.tm-block.quiet .tm-out{padding-left:34px}
+.tm p{margin:0}.tm-note{color:var(--muted);font-size:12.5px;line-height:1.5;padding-top:9px;max-width:110ch}
+.tm-ok>span{color:var(--accent)}.tm-ok button,.tm-err button,.tm-link{color:var(--accent)!important;padding:2px 6px!important;font-family:var(--mono)!important}.tm-link{font-family:inherit!important;padding:8px 0 0!important}
+.tm-ok button:hover,.tm-err button:hover,.tm-link:hover{text-decoration:underline;text-underline-offset:3px}
+.tm-err{color:#fbd38d;line-height:1.6}
+.tm-card{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px 18px;margin:4px 0 0}
+.tm-card dt{color:var(--muted);font-size:12px}.tm-card dd{margin:2px 0 0;font:600 15px var(--mono)}
+.tm-scroll{overflow-x:auto}
+.tm table{border-collapse:collapse;min-width:100%}
+.tm th{font-size:12px;font-weight:500;color:var(--muted);text-align:left;padding:5px 12px 5px 0;white-space:nowrap;border-bottom:1px solid #24364f}
+.tm td{padding:5px 12px 5px 0;border-bottom:1px solid #18263a;white-space:nowrap}.tm tbody tr:last-child td{border-bottom:0}
+.tm .n{text-align:right;font-family:var(--mono);padding:5px 0 5px 16px}.tm-table tbody tr:hover{background:#13233a}
+.tm-table td button{display:block;padding:0;text-align:left}.tm-table td small{display:inline-block;margin-left:9px;color:var(--muted);font-size:12px;max-width:240px;overflow:hidden;text-overflow:ellipsis;vertical-align:bottom}.tm-table td button:hover b,.tm th button:hover{color:var(--accent)}
+.tm-table td.good{color:var(--accent)}.tm-table td.bad{color:var(--neg)}
+.tm .tm-matrix{min-width:0;border-spacing:2px;border-collapse:separate}.tm .tm-matrix td{width:64px;text-align:center;font-family:var(--mono);padding:8px;border:0;border-radius:4px}.tm .tm-matrix th{border:0;padding:4px 10px 4px 0;color:var(--text)}.tm .tm-matrix thead th{text-align:center;padding:4px}
+.tm-hist{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:26px;align-items:center}
+.tm-help{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:0 24px}
+.tm-help button{display:grid;gap:1px;text-align:left;padding:7px 8px;border-radius:7px}.tm-help button:hover{background:#15263c}.tm-help span{color:var(--muted);font-size:12.5px}
+.tm-prompt{position:relative;display:flex;align-items:center;gap:10px;padding:7px 12px 7px 20px;border-top:1px solid #24364f;background:#0c1828}
+.tm-prompt label{font:600 16px var(--mono);color:var(--accent)}
+.dock .tm-prompt input{flex:1;min-width:0;background:none;border:0;font:14px var(--mono);color:var(--text);padding:8px 0}.tm-prompt input:focus{outline:none}.tm-prompt:focus-within{box-shadow:inset 0 2px 0 var(--accent)}
+.tm-prompt input::placeholder{color:#7f93ae}
+.dock .tm-run{background:#34d399;color:#04140d;font-weight:600;border-radius:7px;padding:7px 14px}.dock .tm-run:disabled{background:#1a2c44;color:var(--muted);cursor:default}
+.tm-prompt ul{position:absolute;left:36px;bottom:calc(100% + 4px);width:min(430px,calc(100vw - 50px));margin:0;padding:5px;list-style:none;background:#13233a;border:1px solid #3a5272;border-radius:10px;box-shadow:0 14px 40px #000a;z-index:3}
+.tm-prompt li button{display:flex;gap:12px;width:100%;padding:7px 10px;border-radius:7px;text-align:left}.tm-prompt li b{font-family:var(--mono);min-width:78px}.tm-prompt li span{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tm-prompt li[aria-selected=true] button,.tm-prompt li button:hover{background:#21395a}
+
+@media(max-width:1180px){.dk-wide{display:none!important}}
+@media(max-width:900px){
+  .dk-open kbd,.dk-date{display:none!important}.dk-bar>button{padding:0 11px}
+  .tm-panes.two{grid-template-columns:minmax(0,1fr);overflow:auto}.tm-panes.two>*{overflow:visible}.tm-pins{border-left:0;order:-1}
+  .tm-top>span:first-child{display:none}.tm-flow,.tm-pins{padding:10px 12px}.tm-hist{grid-template-columns:minmax(0,1fr);gap:10px}.tm-help{grid-template-columns:1fr}
+  .dock .tm-prompt input{font-size:16px}.tm-in span{display:none}
+}
+/* en el teléfono, media pantalla no alcanza: la terminal la ocupa entera */
+@media(max-width:700px){.dock.open{z-index:60}.dock.open .dk-body{position:fixed;inset:0 0 34px;height:auto!important;z-index:1;background:#0a1320}.dock.open .dk-grip,.tm-top button[aria-pressed]{display:none}}
+@media(prefers-reduced-motion:reduce){.dk-body{animation:none}}
+@media print{.dock{display:none}}

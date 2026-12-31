@@ -11,17 +11,21 @@ export function validML(a) {
   return b;
 }
 const requests=new Map();
+export const fileUrl=(path,version)=>path+"?v="+encodeURIComponent(version);
+export function getFile(url) {
+  if(!requests.has(url))requests.set(url,fetch(url,{cache:"no-cache"}).then(r=>{
+    if(!r.ok)throw Error("HTTP "+r.status);
+    return r.json();
+  }).catch(e=>{requests.delete(url);throw e}));
+  return requests.get(url);
+}
 export function useFile(path,version) {
-  const url=path&&path+"?v="+encodeURIComponent(version);
+  const url=path&&fileUrl(path,version);
   const [state,set]=useState(null);
   useEffect(()=>{
     if(!url)return;
-    if(!requests.has(url))requests.set(url,fetch(url,{cache:"no-cache"}).then(r=>{
-      if(!r.ok)throw Error("HTTP "+r.status);
-      return r.json();
-    }).catch(e=>{requests.delete(url);throw e}));
     let active=true;
-    requests.get(url).then(data=>active&&set({url,data})).catch(e=>active&&set({url,error:e.message}));
+    getFile(url).then(data=>active&&set({url,data})).catch(e=>active&&set({url,error:e.message}));
     return ()=>{active=false};
   },[url]);
   return state?.url===url?state:{};

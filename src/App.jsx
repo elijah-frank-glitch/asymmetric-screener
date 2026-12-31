@@ -6,8 +6,14 @@ import { buildWeights, portfolioDistribution } from "./model.js";
 import {defaultsML,validML} from "./ml/research.js";
 import Home from "./components/Home.jsx";
 import { visit } from "./watch.js";
+import { useBook, useVigil } from "./investor/hooks.js";
+import { addPosition, addAlert } from "./investor/store.js";
+import { getFile, fileUrl } from "./ml/research.js";
+import { loadHistory } from "./search/history.js";
+import Dock from "./terminal/Dock.jsx";
 import Ideas from "./components/Ideas.jsx";
 import TopSearch from "./components/TopSearch.jsx";
+import Cover from "./components/Cover.jsx";
 import { MAX_QUERY } from "./search/parse.js";
 import Sidebar from "./components/Sidebar.jsx";
 import Screener from "./components/Screener.jsx";
@@ -25,6 +31,7 @@ const Track = lazy(() => import("./components/Track.jsx"));
 const Backtest = lazy(() => import("./components/Backtest.jsx"));
 const Compare = lazy(() => import("./components/Compare.jsx"));
 
+const TABS = [["ideas", "Buscar ideas"], ["ml", "Probabilidades"], ["screener", "Screener"], ["portfolio", "Portafolio"], ["track", "Track record"], ["backtest", "Backtest"], ["metrics", "Métricas y modelo"], ["method", "Metodología"], ["home", "Mi panel"]];
 const STORE = "asymmetric-settings-v4";
 const defaultSettings = () => ({
   preset: "adaptive",
@@ -73,6 +80,7 @@ export default function App() {
   const [dataVer, setDataVer] = useState(0);
   const [tab, setTab] = useState("ideas");
   const [ideaQuery, setIdeaQuery] = useState("");
+  const cover = tab === "ideas" && !ideaQuery; // sin consulta, "Buscar ideas" muestra la portada
   const openIdea = useCallback((q) => { setIdeaQuery(q); setTab("ideas"); setSel(null); }, []);
   const [mlState,setMlState]=useState(defaultsML);
   const patchML=useCallback(p=>setMlState(s=>validML({...s,...p})),[]);
@@ -310,7 +318,20 @@ export default function App() {
   }, [D, R, ranked, cal, useCal, settings.nPicks, settings.weighting, settings.maxW, settings.excluded, settings.maxPerIndustry, settings.horizon, settings.params]);
   const pickSet = useMemo(() => new Set(portfolio?.picks.map((p) => p.i) || []), [portfolio]);
 
+  const state = useBook(D, R, meta), vigil = useVigil(D, R, meta, settings);
+  const leave = useCallback(() => { setSel(null); setCmpOpen(false); }, []);
+  // lo que la terminal puede leer y hacer; los archivos se piden solo cuando una orden los necesita
+  const terminal = useMemo(() => D && meta && ({ D, meta, R, ranked, rankPos, settings, tabs: TABS,
+    load: { metrics: (ids) => ensureMetrics(D, ids), returns: () => getFile(fileUrl("/returns-monthly.json", "2")), history: loadHistory, themes: () => getFile(fileUrl("/data/search/themes.json", meta.builtAt)).then((t) => { if (t.builtAt !== meta.builtAt) throw Error("versión"); return t; }) },
+    act: { open: setSel, goTab: (k) => { setSel(null); setTab(k); }, addPosition, addAlert } }), [D, meta, R, ranked, rankPos, settings]);
+
   if (err) return <div className="loading"><div>Error cargando datos: {err}</div></div>;
+  if ((!D || !meta) && !window.location.hash) return (
+    <div className="app on-cover">
+      <header className="top"><Brand /></header>
+      <Cover progress={progress} />
+    </div>
+  );
   if (!D || !meta) {
     return (
       <div className="loading">
@@ -327,23 +348,17 @@ export default function App() {
 
   const fetched = new Date(meta.fetchedAt);
   return (
-    <div className="app">
+    <div className={"app with-dock" + (cover ? " on-cover" : "")}>
       <header className="top">
-        <div className="brand">
-          <Logo />
-          <div>
-            <h1>Asymmetric</h1>
-            <small>Screener global de multibaggers</small>
-          </div>
-        </div>
+        <Brand />
         <nav className="tabs">
-          {[["ideas","Buscar ideas"],["ml","Probabilidades"],["screener", "Screener"], ["portfolio", `Portafolio (${portfolio?.picks.length ?? 0})`], ["track", "Track record"], ["backtest", "Backtest"],["metrics", "Métricas y modelo"], ["method", "Metodología"], ["home", "Mi panel"]].map(([k, l]) => (
-            <button key={k} className={tab === k ? "on" : ""} onClick={() => {setTab(k); setSideOpen(false);}}>{l}</button>
+          {TABS.map(([k, l]) => (
+            <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => {if (k === "ideas" && tab === "ideas") setIdeaQuery(""); setTab(k); setSideOpen(false);}}>{l}{k === "portfolio" && ` (${portfolio?.picks.length ?? 0})`}</button>
           ))}
         </nav>
         {["screener","portfolio"].includes(tab)&&<button className="btn small mobile-toggle" onClick={() => setSideOpen((o) => !o)}>⚙ Ajustes</button>}
         <div className="spacer" />
-        <TopSearch D={D} meta={meta} onOpen={setSel} onIdea={openIdea} />
+        <TopSearch D={D} meta={meta} onOpen={setSel} onIdea={openIdea} sections={TABS} onLeave={() => { setSel(null); setCmpOpen(false); }} onSection={(k) => { setSel(null); setTab(k); setSideOpen(false); }} />
         <div className="stat">
           <div><b>{D.n.toLocaleString("es")}</b> acciones · <b>{meta.countries.length}</b> países · <b>{meta.exchanges.length}</b> bolsas</div>
           <div>Datos al {fetched.toLocaleDateString("es", { day: "numeric", month: "short", year: "numeric" })} · {busy ? <span className="calc">calculando…</span> : <>modelo en {Math.round(R?.ms || 0)} ms</>}</div>
@@ -354,8 +369,8 @@ export default function App() {
       </header>
 
       <Suspense fallback={<main className="main"><div className="loading">Cargando…</div></main>}>
-      {tab === "home" && <Home D={D} meta={meta} R={R} ranked={ranked} rankPos={rankPos} setSel={setSel} openTab={setTab} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} />}
-      {tab === "ideas" && <Ideas D={D} meta={meta} R={R} query={ideaQuery} setQuery={setIdeaQuery} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} openTab={setTab} />}
+      {tab === "home" && <Home D={D} meta={meta} R={R} ranked={ranked} rankPos={rankPos} setSel={setSel} openTab={setTab} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} state={state} vigil={vigil} />}
+      {tab === "ideas" && <Ideas D={D} meta={meta} R={R} ranked={ranked} query={ideaQuery} setQuery={setIdeaQuery} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} openTab={setTab} />}
       {tab==="ml"&&<MLResearch D={D} meta={meta} state={mlState} patch={patchML} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length>=MAX_COMPARE}/>}
       {tab === "screener" && (
         <div className="layout screener-layout">
@@ -375,15 +390,16 @@ export default function App() {
             <Sidebar D={D} meta={meta} settings={settings} update={update} />
           </aside>
           <main className="main">
-            <Portfolio D={D} meta={meta} R={R} portfolio={portfolio} settings={settings} update={update} setSel={setSel} rankPos={rankPos} cal={cal} />
+            <Portfolio D={D} meta={meta} R={R} portfolio={portfolio} settings={settings} update={update} setSel={setSel} rankPos={rankPos} cal={cal} state={state} />
           </main>
         </div>
       )}
       {tab === "track" && <main className="main"><Track /></main>}
       {tab === "backtest" && <main className="main"><Backtest /></main>}
-      {tab === "metrics" && <main className="main"><Metrics D={D} meta={meta} settings={settings} update={update} /></main>}
-      {tab === "method" && <main className="main"><Method meta={meta} settings={settings} /></main>}
+      {tab === "metrics" && <main className="main"><Metrics D={D} meta={meta} settings={settings} update={update} ranked={ranked} setSel={setSel} /></main>}
+      {tab === "method" && <main className="main"><Method D={D} R={R} meta={meta} settings={settings} ranked={ranked} rankPos={rankPos} portfolio={portfolio} setSel={setSel} /></main>}
       </Suspense>
+      <Dock ctx={terminal} state={state} vigil={vigil} busy={busy || !R} tab={tab} goTab={terminal.act.goTab} onLeave={leave} />
       <Suspense fallback={null}>
 
       {sel != null && R && (
@@ -415,6 +431,18 @@ export default function App() {
       )}
       </Suspense>
       {toast && <div className="toast" role="status">{toast}</div>}
+    </div>
+  );
+}
+
+function Brand() {
+  return (
+    <div className="brand">
+      <Logo />
+      <div>
+        <h1>Asymmetric</h1>
+        <small>Screener global de multibaggers</small>
+      </div>
     </div>
   );
 }

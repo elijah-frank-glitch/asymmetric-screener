@@ -43,3 +43,18 @@ export function createList(name) {
   return "l" + k;
 }
 export const visit = (sym) => { const s = get(); if (s.recent[0] !== sym) set({ ...s, recent: syms([sym, ...s.recent], MAX_RECENT) }); };
+// ---------- copia de seguridad: se suma a lo guardado, nunca borra listas
+export const snapshotWatch = () => ({ main: get().lists[0].syms, lists: get().lists.slice(1).map(({ name, syms: s }) => ({ name, syms: s })), recent: get().recent });
+export function restoreWatch(x) {
+  const s = get(), lists = s.lists.map((l) => ({ ...l })); let skipped = 0;
+  lists[0].syms = syms([...lists[0].syms, ...syms(x?.main)]);
+  for (const l of Array.isArray(x?.lists) ? x.lists.slice(0, 50) : []) {
+    const name = cleanName(l?.name); if (!name) continue;
+    const same = lists.find((y) => y.id !== "main" && y.name === name);
+    if (same) same.syms = syms([...same.syms, ...syms(l.syms)]);
+    else if (lists.length < MAX_LISTS) { let k = 1; while (lists.some((y) => y.id === "l" + k)) k++; lists.push({ id: "l" + k, name, syms: syms(l.syms) }); }
+    else skipped++;
+  }
+  set({ ...s, lists, recent: syms([...s.recent, ...syms(x?.recent)], MAX_RECENT) });
+  return { lists: lists.length, skipped };
+}

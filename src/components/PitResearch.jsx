@@ -1,6 +1,9 @@
 import React,{useEffect,useState} from "react";
 import {sectorCase,sectorInput,sectorLabels} from "../sector.js";
 import "./pit.css";
+import "../sections/sections.css";
+import { Panel } from "../vista/Vista.jsx";
+import Strata from "../sections/Strata.jsx";
 const fmt=(x,n=2)=>Number.isFinite(x)?x.toLocaleString("es-ES",{minimumFractionDigits:n,maximumFractionDigits:n}):"—";
 const pct=x=>fmt(100*x)+"%";
 const pp=x=>(x>0?"+":"")+fmt(100*x)+" pp";
@@ -34,6 +37,7 @@ export function Study({data}){
  const dates=periods.length;
  const selectGroup=(items,v,fn)=><div className="chips">{items.map(([i,label])=><button key={i} className={i===v?"chip on":"chip"} aria-pressed={i===v} onClick={()=>fn(i)}>{label}</button>)}</div>;
  return <div className="pit">
+   <Panel id="pit.strata" title="Estratos: cada abril, una capa" note={h===1?"A 1 año":"A "+h+" años"}><Strata key={h} periods={periods} h={h}/></Panel>
    <section className="box proof">
     <div className="proof-head"><h3>¿Mejora el modelo al adaptar los pesos?</h3>{selectGroup([[1,"1 año"],[3,"3 años"],[5,"5 años"]],h,choose)}</div>
     <p>Miembros del S&P 500 de cada abril · {periods[0].year}–{periods.at(-1).year} · {dates} carteras de 20 acciones a partes iguales.</p>
