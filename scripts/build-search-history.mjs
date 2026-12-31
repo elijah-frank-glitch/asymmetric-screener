@@ -5,11 +5,18 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
 import { HISTORY_COLS } from "../src/search/history.js";
+import { runWorst, spreadOf, shareUp } from "../src/annual.js";
 
 const root = new URL("../", import.meta.url);
 const p = JSON.parse(gunzipSync(readFileSync(new URL("data/backtest/panel.json.gz", root))));
 const ok = Number.isFinite, r3 = (x) => (ok(x) ? +x.toPrecision(3) : null);
 const years = [], year = [], company = [], cols = Object.fromEntries(HISTORY_COLS.map((k) => [k, []])), m = { 1: [], 3: [], 5: [] }, spy = { 1: [], 3: [], 5: [] };
+// reglas de "cada año": solo miran fotos anteriores o de la misma fecha, nunca posteriores
+const back = (id, i, y, n) => Array.from({ length: Math.min(n, y + 1) }, (_, k) => p.snapshots[p.dates[y - k]].cols[id]?.[i] ?? null);
+const YEARLY = {
+  rev_min3: (i, y) => runWorst(back("rev_g", i, y, 3), 3), rev_min5: (i, y) => runWorst(back("rev_g", i, y, 5), 3), rev_min10: (i, y) => runWorst(back("rev_g", i, y, 10), 6),
+  gm_sd5: (i, y) => spreadOf(back("gm", i, y, 5), 4), fcf_pos5: (i, y) => shareUp(back("fcf_m", i, y, 5), 3), ni_pos5: (i, y) => shareUp(back("nm", i, y, 5), 3),
+};
 p.dates.forEach((date, y) => {
   const C = p.snapshots[date].cols, F = p.fwd[date], P = p.partial[date];
   years.push(+date.slice(0, 4));
@@ -18,7 +25,7 @@ p.dates.forEach((date, y) => {
     // mismos mínimos de entrada que la app; el resultado posterior no interviene en la selección
     if (!(C.mcap[i] >= 1e8 && C.liq_usd[i] >= 1e5 && C.revenue[i] > 1e6)) continue;
     year.push(y); company.push(i);
-    for (const k of HISTORY_COLS) cols[k].push(r3(k === "net_cash_pct" ? (100 * C.net_cash[i]) / C.mcap[i] : k === "mcap" || k === "revenue" ? C[k][i] / 1e6 : C[k]?.[i]));
+    for (const k of HISTORY_COLS) cols[k].push(r3(YEARLY[k] ? YEARLY[k](i, y) : k === "net_cash_pct" ? (100 * C.net_cash[i]) / C.mcap[i] : k === "mcap" || k === "revenue" ? C[k][i] / 1e6 : C[k]?.[i]));
     for (const h of [1, 3, 5]) m[h].push(P[h] || !ok(F[h][i]) ? null : Math.max(0, Math.round(1000 * (1 + F[h][i]))));
   }
 });

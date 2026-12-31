@@ -36,10 +36,12 @@ export const COMMANDS = [
   { id: "alerta", use: "alerta AAPL < 150", what: "Aviso de precio al abrir la página", alias: ["avisa"] },
   { id: "alertas", use: "alertas", what: "Tus avisos y cuáles se cumplen", alias: ["vigia"] },
   { id: "abrir", use: "abrir NVDA", what: "Abre la ficha completa", alias: ["ficha"] },
-  { id: "ir", use: "ir portafolio", what: "Cambia de sección", alias: ["seccion"] },
+  { id: "ir", use: "ir cartera", what: "Cambia de sección", alias: ["seccion"] },
   { id: "limpiar", use: "limpiar", what: "Vacía la pantalla de la terminal", alias: ["cls", "clear"] },
   { id: "ayuda", use: "ayuda", what: "Esta lista", alias: ["help", "?", "comandos"] },
 ];
+// nombres con los que también se conocen las secciones
+const SECTIONS = { portafolio: "portfolio", cartera: "portfolio", probabilidades: "ml", metodologia: "method", metricas: "metrics", modelo: "metrics", historial: "backtest", "track record": "track", registro: "track", galaxia: "galaxy", ideas: "ideas", panel: "home" };
 const byWord = new Map(COMMANDS.flatMap((c) => [c.id, ...c.alias].map((w) => [w, c.id])));
 const fail = (text, hint) => ({ kind: "error", text, hint });
 
@@ -199,7 +201,7 @@ const RUN = {
     return { kind: "table", title: "Tus avisos", cols: [{ l: "Empresa" }, { l: "Aviso" }, { l: "Ahora", n: 1 }, { l: "Estado", n: 1 }], rows: investor.alerts.map((a) => { const i = at.get(a.sym) ?? -1, c = checkAlert(D, R, i, a, ctx.now); return { i: i >= 0 ? i : undefined, sub: D.name[i], raw: [a.sym, a.kind, c.now, c.hit], cells: [D.ticker[i] ?? a.sym, ALERTS[a.kind].label + " " + es(a.value, a.value % 1 ? 2 : 0), ok(c.now) ? es(c.now, 2) : "—", c.hit ? "Se cumple" : "En espera"], tones: [null, null, null, c.hit ? "good" : ""] }; }), note: "Con el corte de datos cargado, no en tiempo real." };
   },
   abrir(ctx, words) { const i = company(ctx.D, words.join(" ")); if (i < 0) return fail("No encuentro «" + words.join(" ") + "»."); ctx.act.open(i); return { kind: "ok", text: "Ficha de " + ctx.D.name[i] + "." }; },
-  ir(ctx, words) { const t = fold(words.join(" ")).trim(), hit = t && ctx.tabs.find(([k, l]) => k === t || fold(l).startsWith(t) || fold(l).includes(" " + t)); if (!hit) return fail("No conozco esa sección.", "ir portafolio"); ctx.act.goTab(hit[0]); return { kind: "ok", text: hit[1] + "." }; },
+  ir(ctx, words) { const t = fold(words.join(" ")).trim(), plain = (l) => fold(l).replace(/[¿?]/g, ""), was = SECTIONS[t], hit = t && ctx.tabs.find(([k, l]) => k === t || k === was || plain(l).startsWith(t) || plain(l).includes(" " + t)); if (!hit) return fail("No conozco esa sección.", "ir cartera"); ctx.act.goTab(hit[0]); return { kind: "ok", text: hit[1] + "." }; },
   limpiar: () => ({ kind: "clear" }),
 };
 

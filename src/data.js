@@ -90,3 +90,10 @@ export async function loadCompany(i) {
   for (const [id, arr] of Object.entries(blk.vals)) vals[id] = arr[j];
   return { desc: blk.desc[j], vals };
 }
+
+// Historia anual de una empresa (hasta 12 ejercicios, en su moneda contable), o null si la fuente no la tiene
+export async function loadYears(i) {
+  const B = META.rowsBlock || 500, k = Math.floor(i / B), key = "y" + k;
+  if (!blockLoads.has(key)) blockLoads.set(key, cachedBytes(`/data/years/${k}.json`, META?.builtAt).then((b) => JSON.parse(new TextDecoder().decode(b))).catch((e) => { blockLoads.delete(key); throw e; }));
+  return (await blockLoads.get(key))[i - k * B] ?? null;
+}

@@ -1,3 +1,4 @@
+import { WeightGuide } from "../guide/Guide.jsx";
 import React, { useEffect, useState } from "react";
 import { strategies as PRESETS } from "../adaptive.js";
 import { PARAM_INFO } from "../model.js";
@@ -21,10 +22,11 @@ export default function Metrics({ D, meta, settings, update, ranked, setSel }) {
 
   return (
     <div className="page has-vista">
-      <Vista id="metrics" title="Métricas" lead={<>
-        {meta.catalog.length} métricas fundamentales y de mercado para {D.n.toLocaleString("es")} acciones. Marca <b>Columna</b> para verla en el screener y <b>En el modelo</b> para que cuente en el
+      <Vista id="metrics" title="Ajustar el modelo" lead={<>
+        {meta.catalog.length} métricas fundamentales y de mercado para {D.n.toLocaleString("es")} acciones. Marca <b>Columna</b> para verla en la tabla de Filtrar y <b>En el modelo</b> para que cuente en el
         modelo personalizado. {settings.preset==="adaptive" ? "En modo adaptativo los pesos de cinco teorías se calculan por empresa y escenario. Los controles inferiores desplazan los supuestos respecto a su valor inicial." : <>Pesos activos en {used} métricas.</>} Cambiar cualquier peso cambia la teoría a <i>Personalizado</i>.
       </>} />
+      <WeightGuide D={D} ranked={ranked} setSel={setSel} />
 
       <Panel id="metrics.lab" title="Laboratorio de métricas" note={`${ranked.length.toLocaleString("es")} empresas de tu ranking`}><MetricLab D={D} meta={meta} ranked={ranked} id={lab} setId={setLab} setSel={setSel} /></Panel>
       <Panel id="metrics.model" title="Supuestos de la proyección" note={"Teoría actual: " + (PRESETS[settings.preset]?.name ?? "Personalizado").replace(" (default)", "")}>

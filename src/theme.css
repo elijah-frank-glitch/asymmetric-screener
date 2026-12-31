@@ -25,4 +25,5 @@ header.top{box-shadow:var(--shadow)}
 .icon-btn:hover{color:var(--text);border-color:var(--accent)}
 .icon-btn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(min-width:901px) and (max-width:1480px){.top .brand small{display:none}.top .tabs button{padding-inline:7px}.top .tabs{flex-shrink:0}.top .top-search{flex:1 1 110px;max-width:200px}.top .top-search input{width:100%}}
+@media(min-width:901px) and (max-width:1430px){header.top{gap:9px;padding-inline:12px}.top .tabs{gap:0}.top .tabs button{padding-inline:6px;font-size:12.4px}.top .top-search{flex:1 1 90px;max-width:140px}.top .btn{padding-inline:8px;white-space:nowrap}}
 @media(min-width:901px) and (max-width:1240px){.top .tabs{flex:0 1 auto;overflow-x:auto;min-width:0}.top .tabs button{white-space:nowrap}}

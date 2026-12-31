@@ -15,6 +15,7 @@ import Ideas from "./components/Ideas.jsx";
 import TopSearch from "./components/TopSearch.jsx";
 import Cover from "./components/Cover.jsx";
 import { MAX_QUERY } from "./search/parse.js";
+import { TABS } from "./tabs.js";
 import Sidebar from "./components/Sidebar.jsx";
 import Screener from "./components/Screener.jsx";
 import { encodeState, decodeHash, applyShared, shareUrl, shareLink, MAX_COMPARE } from "./share.js";
@@ -29,9 +30,10 @@ const Metrics = lazy(() => import("./components/Metrics.jsx"));
 const Method = lazy(() => import("./components/Method.jsx"));
 const Track = lazy(() => import("./components/Track.jsx"));
 const Backtest = lazy(() => import("./components/Backtest.jsx"));
+const GalaxyTab = lazy(() => import("./components/Galaxy.jsx"));
 const Compare = lazy(() => import("./components/Compare.jsx"));
 
-const TABS = [["ideas", "Buscar ideas"], ["ml", "Probabilidades"], ["screener", "Screener"], ["portfolio", "Portafolio"], ["track", "Track record"], ["backtest", "Backtest"], ["metrics", "Métricas y modelo"], ["method", "Metodología"], ["home", "Mi panel"]];
+
 const STORE = "asymmetric-settings-v4";
 const defaultSettings = () => ({
   preset: "adaptive",
@@ -81,6 +83,8 @@ export default function App() {
   const [tab, setTab] = useState("ideas");
   const [ideaQuery, setIdeaQuery] = useState("");
   const cover = tab === "ideas" && !ideaQuery; // sin consulta, "Buscar ideas" muestra la portada
+  const [voyage, setVoyage] = useState(null); // destino al entrar en la galaxia: {i} o {ids, title}
+  const openGalaxy = useCallback((to) => { setVoyage(to ?? null); setSel(null); setTab("galaxy"); }, []);
   const openIdea = useCallback((q) => { setIdeaQuery(q); setTab("ideas"); setSel(null); }, []);
   const [mlState,setMlState]=useState(defaultsML);
   const patchML=useCallback(p=>setMlState(s=>validML({...s,...p})),[]);
@@ -348,12 +352,12 @@ export default function App() {
 
   const fetched = new Date(meta.fetchedAt);
   return (
-    <div className={"app with-dock" + (cover ? " on-cover" : "")}>
+    <div className={"app with-dock" + (cover || tab === "galaxy" ? " on-cover" : "")}>
       <header className="top">
         <Brand />
         <nav className="tabs">
-          {TABS.map(([k, l]) => (
-            <button key={k} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => {if (k === "ideas" && tab === "ideas") setIdeaQuery(""); setTab(k); setSideOpen(false);}}>{l}{k === "portfolio" && ` (${portfolio?.picks.length ?? 0})`}</button>
+          {TABS.map(([k, l, why]) => (
+            <button key={k} title={why} className={tab === k ? "on" : ""} aria-current={tab === k ? "page" : undefined} onClick={() => {if (k === "ideas" && tab === "ideas") setIdeaQuery(""); setTab(k); setSideOpen(false);}}>{l}</button>
           ))}
         </nav>
         {["screener","portfolio"].includes(tab)&&<button className="btn small mobile-toggle" onClick={() => setSideOpen((o) => !o)}>⚙ Ajustes</button>}
@@ -370,7 +374,8 @@ export default function App() {
 
       <Suspense fallback={<main className="main"><div className="loading">Cargando…</div></main>}>
       {tab === "home" && <Home D={D} meta={meta} R={R} ranked={ranked} rankPos={rankPos} setSel={setSel} openTab={setTab} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} state={state} vigil={vigil} />}
-      {tab === "ideas" && <Ideas D={D} meta={meta} R={R} ranked={ranked} query={ideaQuery} setQuery={setIdeaQuery} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} openTab={setTab} />}
+      {tab === "ideas" && <Ideas D={D} meta={meta} R={R} ranked={ranked} query={ideaQuery} setQuery={setIdeaQuery} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} openTab={setTab} openGalaxy={openGalaxy} />}
+      {tab === "galaxy" && <GalaxyTab D={D} meta={meta} R={R} goal={voyage} setGoal={setVoyage} setSel={setSel} openIdea={openIdea} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length >= MAX_COMPARE} />}
       {tab==="ml"&&<MLResearch D={D} meta={meta} state={mlState} patch={patchML} setSel={setSel} cmpSet={cmpSet} toggleCmp={toggleCmp} full={cmp.length>=MAX_COMPARE}/>}
       {tab === "screener" && (
         <div className="layout screener-layout">
@@ -380,7 +385,7 @@ export default function App() {
           <main className="main">
             <Screener D={D} meta={meta} R={R} ranked={shown.list} held={held} universe={ranked} total={ranked.length} outside={shown.outside} rankPos={rankPos} settings={settings} update={update} sel={sel} setSel={setSel}
               sort={sort} setSort={setSort} rankVal={rankVal} pickSet={pickSet} busy={busy} dataVer={dataVer} cal={cal}
-              cmpSet={cmpSet} toggleCmp={toggleCmp} cmpFull={cmp.length >= MAX_COMPARE} />
+              cmpSet={cmpSet} toggleCmp={toggleCmp} cmpFull={cmp.length >= MAX_COMPARE} openGalaxy={openGalaxy} />
           </main>
         </div>
       )}
@@ -441,7 +446,7 @@ function Brand() {
       <Logo />
       <div>
         <h1>Asymmetric</h1>
-        <small>Screener global de multibaggers</small>
+        <small>Empresas del mundo, a fondo</small>
       </div>
     </div>
   );

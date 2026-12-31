@@ -33,7 +33,7 @@ assert.deepEqual(kinds("crecimiento alto, sin China", "place"), ["-China"]);
 { const p = parseIdea("que puedan triplicar mi dinero en 3 años"); assert.equal(p.goal, 3); assert.equal(p.horizon, 3); assert.equal(p.criteria.length, 0); assert.deepEqual(p.unknown, []); }
 assert.equal(parseIdea("hacer 10x en 5 años").goal, 5);
 for (const q of ["", "   ", "???", null, undefined, 42, "a".repeat(5000)]) assert(Array.isArray(parseIdea(q).criteria));
-assert.equal(parseIdea("a".repeat(5000)).raw.length, 240);
+assert.equal(parseIdea("a".repeat(5000)).raw.length, 600);
 assert.equal(new Set(THEMES.map((t) => t.id)).size, THEMES.length, "ids de tema repetidos");
 for (const t of THEMES) { new RegExp(t.en.join("|")); assert.equal(t.es.join("").normalize("NFD").replace(/[\u0300-\u036f]/g, ""), t.es.join(""), "los alias no llevan acentos: " + t.id); }
 console.log("OK · intérprete: números, rangos, negaciones, tamaños, lugares, metas y entradas vacías");
@@ -167,6 +167,14 @@ console.log("OK · calibración monótona y coherente en 4 mercados y 3 plazos")
   const g = neededGrowth(start, s, 3); assert(Math.abs(build(start, { ...s, g }).multiple - 3) < 1e-9, "el crecimiento requerido alcanza la meta"); }
 console.log("OK · identidad del constructor de escenarios");
 
+// ---- frases largas, ideas abstractas y años seguidos
+{ const P = (q) => parseIdea(q), kinds = (r) => r.criteria.map((c) => c.kind + ":" + (c.id ?? c.label));
+  const r = P("quiero que aparezcan tecnologicas que sean resistentes a la IA que generen caja (positivo) que tengan un crecimiento mayor al 20% anual en los años vigentes que se puedan rescatar");
+  assert(r.criteria.some((c) => c.kind === "concept" && c.id === "ai_resist"), kinds(r).join()); assert(r.criteria.some((c) => c.id === "rev_min5" && c.op === ">=" && c.a === 20)); assert(r.criteria.some((c) => /^fcf/.test(c.id) && c.a === 0)); assert.deepEqual(r.unknown ?? [], []);
+  assert(P("negocios con poder de precios").criteria.some((c) => c.kind === "concept" && c.id === "pricing"));
+  assert(P("más baratas que su industria").criteria.some((c) => c.kind === "rel")); const o = P("las 10 más baratas de salud"); assert.equal(o.order?.n, 10); }
+console.log("OK · frases largas, conceptos, comparación con rivales y orden");
+
 // ---- universo actual (si está compilado)
 if (existsSync(new URL("../public/data/search/themes.json", import.meta.url))) {
   const { loadData } = await import("./load-node.mjs"), { runIdea, similarTo, textHits } = await import("../src/search/run.js"), { shardOf } = await import("../src/search/text.js"), { passesFilters, DEFAULT_FILTERS } = await import("../src/engine.js");
@@ -177,6 +185,9 @@ if (existsSync(new URL("../public/data/search/themes.json", import.meta.url))) {
   const idea = parseIdea("software en Japón con margen bruto mayor a 60%", D, meta), r = runIdea(D, meta, idea, base, themes);
   assert(r.hits.length > 0 && r.hits.every((i) => base[i] && D.cols.gm[i] >= 60 && meta.countries[D.country[i]] === "Japan"));
   for (const { k, gain } of r.relax) { const x = runIdea(D, meta, { ...idea, criteria: idea.criteria.filter((_, q) => q !== k) }, base, themes); assert.equal(x.hits.length, r.hits.length + gain, "el conteo al relajar es exacto"); }
+  { const { conceptOf, metricIds } = await import("../src/search/run.js"), q = parseIdea("tecnologicas resistentes a la IA que generen caja (positivo) con crecimiento mayor al 20% anual en los años vigentes", D, meta); for (const id of metricIds(q)) D.cols[id] ??= read("public/data/m/" + id + ".json");
+    const x = runIdea(D, meta, q, base, themes), c = q.criteria.find((c) => c.kind === "concept"); assert(x.hits.length >= 5 && x.hits.length < 200, "resultado útil: " + x.hits.length);
+    for (const i of x.hits) { assert(D.cols.rev_min5[i] >= 20 && conceptOf(D, c.id, i).pass >= c.need); } for (const [i, k] of x.near) assert(k < q.criteria.length && !x.hits.includes(i)); console.log("OK · consulta de referencia:", x.hits.length, "empresas,", x.near.length, "a una condición"); }
   const sim = similarTo(D, nv, base, themes, 12); assert(sim.length === 12 && !sim.some((x) => x.i === nv) && sim.filter((x) => D.sector[x.i] === D.sector[nv]).length >= 6);
   const shard = (k) => { const f = new URL(`../public/data/search/t/${k}.json`, import.meta.url); return existsSync(f) ? JSON.parse(readFileSync(f)) : null; };
   const t = await textHits("titanium", shard, shardOf); assert(t.hits.size > 5 && [...t.hits.keys()].every((i) => i >= 0 && i < D.n));

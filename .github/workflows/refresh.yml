@@ -17,6 +17,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - name: Descargar universo global
         run: node scripts/fetch-universe.mjs
+      - name: Historial anual (ventas, utilidad, caja, margen y deuda)
+        run: node scripts/fetch-annual.mjs || true
       - name: Construir datos de la app
         run: node scripts/build-data.mjs
       - name: Snapshot semanal de predicciones

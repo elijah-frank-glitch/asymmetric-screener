@@ -2,10 +2,16 @@ import React, { useMemo, useRef, useState, useEffect } from "react";
 import Vista from "../vista/Vista.jsx";
 import Ridges from "../sections/Ridges.jsx";
 import "../sections/sections.css";
+import { SieveGuide } from "../guide/Guide.jsx";
 import { countryEs } from "../countries.js";
 import { useWatch, toggleWatch } from "../watch.js";
 import { fmtUsd, fmtPct, fmtX, fmtMetric, cagrClass } from "../format.js";
 
+import { Worlds } from "./IdeaWorlds.jsx";
+import { IDENTITY_IDS } from "../world/identity.js";
+import { ensureMetrics } from "../data.js";
+
+const PLAIN = { criteria: [] };
 const ROW = 49;
 function Range({bear,base,bull}) {
   const pos=v=>Math.max(0,Math.min(100,(Math.log2(Math.max(.01,v))+2)*100/6));
@@ -16,7 +22,7 @@ function Range({bear,base,bull}) {
 const COLORS = ["#34d399", "#22d3ee", "#60a5fa", "#a78bfa", "#f472b6", "#fbbf24", "#fb923c", "#4ade80"];
 export const avColor = (s) => COLORS[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
 
-export default function Screener({ D, meta, R, ranked: input, held, universe, total, outside = 0, rankPos, settings, update, sel, setSel, sort, setSort, rankVal, pickSet, busy, dataVer, cmpSet, toggleCmp, cmpFull, cal }) {
+export default function Screener({ D, meta, R, ranked: input, held, universe, total, outside = 0, rankPos, settings, update, sel, setSel, sort, setSort, rankVal, pickSet, busy, dataVer, cmpSet, toggleCmp, cmpFull, cal, openGalaxy }) {
   const cat = useMemo(() => Object.fromEntries(meta.catalog.map((m) => [m.id, m])), [meta]);
   const [q, setQ] = useState(settings.filters.search || "");
   const [showAdd, setShowAdd] = useState(false);
@@ -56,11 +62,11 @@ export default function Screener({ D, meta, R, ranked: input, held, universe, to
       { k: "industry", l: "Industria", w: "170px", v: (i) => meta.industryEs[D.industry[i]] },
       { k: "mcap", l: "Cap. mercado", w: "100px", num: true, v: (i) => D.cols.mcap[i], f: fmtUsd },
       ...(cal ? [
-        { k: "calm", l: "Ret. calibrado", w: "112px", num: true, v: (i) => cal.med[i], tip: `Mediana anual estimada con el backtest de EE.UU. (bajas simuladas) para las acciones en el mismo percentil del ranking, a ${H} años.` },
+        { k: "calm", l: "Ret. calibrado", w: "112px", num: true, v: (i) => cal.med[i], tip: `Mediana anual estimada con la prueba histórica de EE.UU. (bajas simuladas) para las acciones en el mismo percentil del ranking, a ${H} años.` },
         { k: "p2x", l: `P(≥2x) ${H}a`, w: "90px", num: true, v: (i) => cal.p2x[i], tip: `Frecuencia estimada de duplicación a ${H} años para ese percentil de EE. UU. con bajas simuladas.` },
         { k: "ploss", l: "P(pérdida)", w: "90px", num: true, v: (i) => cal.pLoss[i], tip: `Probabilidad histórica de terminar con menos dinero del invertido a ${H} años.` },
       ] : []),
-      { k: "cagr", l: `Ret. modelo`, w: "112px", num: true, v: (i) => R.cagr[i], tip: "Retorno anual esperado por la proyección de escenarios del modelo. NO calibrado: en el backtest el decil superior del modelo esperaba mucho más de lo que realizó." },
+      { k: "cagr", l: `Ret. modelo`, w: "112px", num: true, v: (i) => R.cagr[i], tip: "Retorno anual esperado por la proyección de escenarios del modelo. NO calibrado: en la prueba histórica el decil superior del modelo esperaba mucho más de lo que realizó." },
       { k: "E", l: `Múltiplo ${H}a`, w: "100px", num: true, v: (i) => R.E[i], tip: "Múltiplo esperado por el modelo (no calibrado)." },
       { k: "scen", l: "Baja · Base · Alza", w: "220px", num: true, v: (i) => R.base[i], tip: "Escenarios del modelo (no calibrados)." },
       { k: "score", l: "Score", w: "102px", num: true, v: (i) => R.score[i] },
@@ -91,7 +97,9 @@ export default function Screener({ D, meta, R, ranked: input, held, universe, to
   }, [ranked, sort, cols]);
 
   // virtualización
-  const wrap = useRef(null);
+  const wrap = useRef(null), [mode, setMode] = useState("table"), [many, setMany] = useState(13), [faces, setFaces] = useState(false);
+  useEffect(() => { if (mode === "worlds" && !faces) ensureMetrics(D, IDENTITY_IDS).then(() => setFaces(true)).catch(() => {}); }, [mode, faces, D]);
+  useEffect(() => setMany(13), [view, settings.filters, sort, mode]);
   const [scroll, setScroll] = useState({ top: 0, h: 800 });
   useEffect(() => {
     const el = wrap.current; if (!el) return;
@@ -145,7 +153,7 @@ export default function Screener({ D, meta, R, ranked: input, held, universe, to
 
   return (
     <>
-      <Vista id="screener" title="Screener" scroller={wrap} lead={<><b>Oportunidades asimétricas, {settings.preset==="adaptive"?"modelo adaptativo":"modelo de factores"} a {H} {H===1?"año":"años"}.</b> Proyecciones sin calibrar: el score no es una probabilidad.</>}
+      <Vista id="screener" title="Filtrar" scroller={wrap} lead={<><b>Oportunidades asimétricas, {settings.preset==="adaptive"?"modelo adaptativo":"modelo de factores"} a {H} {H===1?"año":"años"}.</b> Proyecciones sin calibrar: el score no es una probabilidad.</>}
         short={<><span>Base ≥ 2× <b>{total?((doubles.length/total)*100).toFixed(1).replace(".",","):"—"} %</b></span><span>Empresas <b>{total.toLocaleString("es")}</b></span></>}
         tools={<div className="universe-band">
           <div className="band-label"><span>Caso base · múltiplo final</span><strong>{total?((doubles.length/total)*100).toFixed(1):"—"}% ≥ 2×</strong></div>
@@ -154,6 +162,7 @@ export default function Screener({ D, meta, R, ranked: input, held, universe, to
         </div>}>
         {R && <Ridges D={D} R={R} meta={meta} universe={universe} chosen={settings.filters.sectors} onPick={(s) => update((x) => ({ filters: { ...x.filters, sectors: x.filters.sectors.includes(s) ? x.filters.sectors.filter((y) => y !== s) : [...x.filters.sectors, s] } }))} />}
       </Vista>
+      {R && <SieveGuide D={D} />}
       <div className="watch-tabs">{[["all","Ranking",total],["double","Base ≥ 2×",doubles.length],["held","En revisión",held.length],["saved","★ Seguimiento",savedRows.length]].map(([k,l,n])=>
         <button key={k} className={view===k?"on":""} aria-pressed={view===k} onClick={()=>setView(k)}>{l} <b>{n.toLocaleString("es")}</b></button>)}</div>
       <div className="toolbar">
@@ -161,6 +170,7 @@ export default function Screener({ D, meta, R, ranked: input, held, universe, to
         <span className="info">{view==="held"?"Fuera de cartera por riesgo o datos insuficientes":view==="saved"?"Lista local, independiente de los filtros":view==="all"&&outside?outside+" coincidencias fuera del ranking":"◆ Caso base · línea vertical en 1×"}</span>
         {busy && <span className="calc">recalculando…</span>}
         <span style={{ flex: 1 }} />
+        <div className="iw-view" role="group" aria-label="Cómo ver la lista"><button aria-pressed={mode === "table"} onClick={() => setMode("table")}>Tabla</button><button aria-pressed={mode === "worlds"} onClick={() => setMode("worlds")}>Mundos</button><button onClick={() => openGalaxy({ ids: rows.slice(0, 1500), title: "Tu filtro" })}>En la galaxia</button></div>
         <button className="btn small" onClick={() => { setShowFilter((x) => !x); setShowAdd(false); }}>⧩ Filtro por métrica {ranges.length ? `(${ranges.length})` : ""}</button>
         <button className="btn small" onClick={() => { setShowAdd((x) => !x); setShowFilter(false); }}>＋ Columna</button>
       </div>
@@ -188,7 +198,7 @@ export default function Screener({ D, meta, R, ranked: input, held, universe, to
       )}
       <div className="tablewrap" ref={wrap}>
         {R && !rows.length && <div className="loading">{view==="saved"&&!savedRows.length?"Pulsa ☆ junto al nombre de una empresa para seguirla.":"Sin coincidencias. Prueba otro nombre o ajusta tus filtros."}</div>}
-        {!R ? <div className="loading">Calculando el modelo sobre {D.n.toLocaleString("es")} acciones…</div> : (
+        {!R ? <div className="loading">Calculando el modelo sobre {D.n.toLocaleString("es")} acciones…</div> : mode === "worlds" ? <div className="sc-worlds"><Worlds {...{ D, meta, R, cat, cmpSet, toggleCmp }} rows={rows.slice(0, many).map((i) => ({ i }))} limit={many} idea={PLAIN} full={cmpFull} ready={faces} open={setSel} travel={(i) => openGalaxy({ i })} note={(i) => rankPos[i] >= 0 ? `Puesto ${(rankPos[i] + 1).toLocaleString("es")} de ${total.toLocaleString("es")}` : "Fuera del ranking"} />{many < rows.length && <button className="ml-more" onClick={() => setMany(many + 12)}>Mostrar 12 más, van {many} de {rows.length.toLocaleString("es")}</button>}</div> : (
           <div className="tgrid" style={{ gridTemplateColumns: tpl }}>
             {cols.map((c) => (
               <div key={c.k} className={`th thead col-${c.k} ${c.num ? "num" : ""} ${c.k === "cmp" ? "cmpcol" : ""} ${sort.key === c.k ? "sorted" : ""}`} onClick={() => clickHead(c.k)} title={c.k === "cmp" ? "Seleccionar hasta 4 empresas para comparar" : c.k==="star"?"Guardar en seguimiento":c.tip || c.l}>

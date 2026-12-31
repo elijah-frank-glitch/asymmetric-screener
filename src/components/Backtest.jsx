@@ -1,3 +1,4 @@
+import { PastGuide } from "../guide/Guide.jsx";
 import Vista, { Readouts } from "../vista/Vista.jsx";
 import { useFile } from "../ml/research.js";
 import CohortEvidence from "./CohortEvidence.jsx";
@@ -52,19 +53,19 @@ export default function Backtest() {
   if (err) {
     return (
       <div className="page">
-        <h2>Backtest histórico</h2>
+        <h2>¿Habría funcionado?</h2>
         <div className="box" style={{ maxWidth: 720 }}>
-          <h4>{err === "notfound" ? "El backtest aún no se ha generado" : "No se pudo cargar el backtest"}</h4>
+          <h4>{err === "notfound" ? "La prueba histórica aún no se ha generado" : "No se pudo cargar la prueba histórica"}</h4>
           <div className="prose">
             {err === "notfound"
-              ? "Todavía no hay resultados del backtest en este despliegue. Cuando se ejecute la simulación histórica con los datos de la SEC, aquí verás cómo le habría ido al modelo desde 2011."
+              ? "Todavía no hay resultados de la prueba histórica en este despliegue. Cuando se ejecute la simulación histórica con los datos de la SEC, aquí verás cómo le habría ido al modelo desde 2011."
               : <>Ocurrió un error al leer los resultados ({err}). Intenta recargar la página en unos minutos.</>}
           </div>
         </div>
       </div>
     );
   }
-  if (!B) return <div className="loading">Cargando el backtest…</div>;
+  if (!B) return <div className="loading">Cargando la prueba histórica…</div>;
   return <BacktestView B={B} />;
 }
 
@@ -97,13 +98,14 @@ export function BacktestView({ B }) {
 
   return (
     <div className="page evidence-page has-vista">
-      <Vista id="backtest" title="Backtest" lead={<><b>Qué habría pasado en Estados Unidos</b> si el modelo hubiera elegido cada abril con lo que se sabía ese día. Los resultados no garantizan los futuros.</>}
+      <Vista id="backtest" title="¿Habría funcionado?" lead={<><b>Qué habría pasado en Estados Unidos</b> si el modelo hubiera elegido cada abril con lo que se sabía ese día. Los resultados no garantizan los futuros.</>}
         deck={pit && <Readouts items={[1, 3, 5].map((x) => { const d = pit.byHorizon[x], a = d.summary.learned; return [`Modelo a ${hLabel(x)}`, pct(a.annual).replace(".", ",") + " anual", `SPY ${pct(d.spy).replace(".", ",")}: ${Math.abs(100 * (a.annual - d.spy)).toFixed(1).replace(".", ",")} puntos ${a.annual >= d.spy ? "por encima" : "por debajo"}. Se duplicó en ${a.doubles} de ${d.periods.length} fechas`]; })} />}
         tools={<div className="chips">
           <button className={adaptive==="pit"?"chip on":"chip"} aria-pressed={adaptive==="pit"} onClick={()=>setAdaptive("pit")}>Miembros históricos</button>
           <button className={adaptive===true ? "chip on" : "chip"} aria-pressed={adaptive===true} onClick={() => setAdaptive(true)}>Prueba adaptativa anterior</button>
           <button className={!adaptive ? "chip on" : "chip"} aria-pressed={!adaptive} onClick={() => setAdaptive(false)}>Archivo de estrategias</button>
         </div>} />
+      {pit && <PastGuide pit={pit} />}
       {adaptive==="pit" ? <PitResearch /> : adaptive ? <AdaptiveWalk /> : <>
       <p className="lead">
         Carteras formadas cada 30 de abril de {yearOf(dates[0])} a {yearOf(dates.at(-1))}. Se ordenaron por crecimiento logarítmico esperado a {B.modelHorizon || 5} años.
@@ -132,7 +134,7 @@ export function BacktestView({ B }) {
       </div>
 
       {!th ? (
-        <div className="box" style={{ maxWidth: 720 }}><h4>Sin resultados</h4><div>El archivo del backtest no contiene teorías con datos.</div></div>
+        <div className="box" style={{ maxWidth: 720 }}><h4>Sin resultados</h4><div>El archivo de la prueba histórica no contiene teorías con datos.</div></div>
       ) : (
         <>
           <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap", marginBottom: 12 }}>
@@ -207,7 +209,7 @@ function Kpis({ sum, h }) {
         <div className="card"><small>Top 20 (igual peso)</small><b className={cagrClass(sum.top20Cagr)}>{pct(sum.top20Cagr)}</b><em>CAGR · {excTxt(sum.top20Cagr)}</em></div>
         <div className="card"><small>Universo filtrado</small><b className={cagrClass(sum.universeCagr)}>{pct(sum.universeCagr)}</b><em>CAGR · promedio igual peso</em></div>
         <div className="card"><small>S&amp;P 500 (SPY)</small><b className={cagrClass(sum.spyCagr)}>{pct(sum.spyCagr)}</b><em>CAGR · retorno total</em></div>
-        <div className="card"><small>Le gana a SPY</small><b>{pctPlain(sum.top20WinRateVsSpy)}</b><em>top 20 · portafolio de 5: {pctPlain(sum.top5WinRateVsSpy)}</em></div>
+        <div className="card"><small>Le gana a SPY</small><b>{pctPlain(sum.top20WinRateVsSpy)}</b><em>top 20 · cartera de 5: {pctPlain(sum.top5WinRateVsSpy)}</em></div>
         <div className="card"><small>Se volvieron 10x</small><b>{ok(sum.hitRate10x) ? `${(sum.hitRate10x * 100).toFixed(1)}%` : "—"}</b><em>de los nombres del top 20 en {hLabel(h)}</em></div>
       </div>
       <div className="small" style={{ margin: "-6px 0 12px" }}>
@@ -483,7 +485,7 @@ function PicksList({ rows, h, modelH }) {
                       </tr>
                     ))}
                     <tr className="tot">
-                      <td style={{ fontFamily: "var(--sans)" }}>Portafolio</td>
+                      <td style={{ fontFamily: "var(--sans)" }}>Cartera</td>
                       <td></td>
                       <td className={cagrClass(expected)}>{pct(expected)}</td>
                       <td className={rc(r.top5)}>{pct(r.top5)}</td>
@@ -491,7 +493,7 @@ function PicksList({ rows, h, modelH }) {
                   </tbody>
                 </table>
               </div>
-            ) : <div className="small" style={{ marginTop: 6 }}>Sin portafolio registrado en esta fecha.</div>}
+            ) : <div className="small" style={{ marginTop: 6 }}>Sin cartera registrada en esta fecha.</div>}
           </details>
         );
       })}

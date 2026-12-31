@@ -1,0 +1,9 @@
+.world{position:relative;display:grid;place-items:center;min-width:0;min-height:0}
+.world>canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+.world>canvas:active{cursor:grabbing}
+.world-flat{width:58%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,var(--w-c,#8fd8c2),var(--w-mid,#1d4a48) 58%,#050a12);box-shadow:0 0 60px -10px var(--w-glow,#6de9bf)}
+.stamp{display:inline-grid;place-items:center;flex:none}
+.stamp canvas{width:100%;height:100%;display:block}
+.world>canvas{opacity:0;transition:opacity .45s}
+.world.born>canvas{opacity:1}
+.world:not(.born)::before{content:"";width:34%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 28%,color-mix(in srgb,var(--w-c,#8fd8c2) 60%,transparent),transparent 72%)}

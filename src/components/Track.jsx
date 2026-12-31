@@ -1,3 +1,4 @@
+import { RecordGuide } from "../guide/Guide.jsx";
 import React, { useEffect, useMemo, useState } from "react";
 import Vista, { Panel, Readouts } from "../vista/Vista.jsx";
 import Pace from "../sections/Pace.jsx";
@@ -85,7 +86,7 @@ export default function Track() {
   if (err) {
     return (
       <div className="page">
-        <h2>Track record</h2>
+        <h2>Aciertos y fallos</h2>
         <div className="warnbox" style={{ maxWidth: 720 }}>
           {err === "notfound"
             ? "No hay registros de predicciones disponibles en este despliegue."
@@ -131,11 +132,12 @@ export function TrackView({ T }) {
 
   return (
     <div className="page evidence-page has-vista">
-      <Vista id="track" title="Track record" lead={<>
+      <Vista id="track" title="Aciertos y fallos" lead={<>
         El <a href={LOG_URL} target="_blank" rel="noreferrer">archivo de predicciones</a> conserva la selección, los pesos y los precios de entrada de cada estrategia.
-        {" "}Las comparaciones usan variaciones de precio en USD sin dividendos, a diferencia del backtest histórico.
+        {" "}Las comparaciones usan variaciones de precio en USD sin dividendos, a diferencia de la prueba histórica.
         {!theories.some((t) => t.id === "adaptive") && <> <b>El archivo todavía no incluye predicciones del modelo adaptativo.</b></>}
       </>} deck={oldest && <Readouts items={trackReadouts(oldest, theories, spy, snaps.length)} />} />
+      <RecordGuide snaps={snaps} theories={theories} spy={spy} />
       {T.error && (
         <div className="warnbox" style={{ marginBottom: 12 }}>
           <b>Sin valoración de mercado.</b> {String(T.error)}
@@ -386,7 +388,7 @@ function SnapshotDetail({ snap, th, benches, spy, archived, version }) {
             {picks.map((p, j) => <PickRow key={p.sym || j} p={p} weight={p.weight} />)}
             {cash > 0 && <tr><td>Efectivo · supuesto anual {pct(port.cashRate ?? 0.03)}</td><td></td><td>{(100 * cash).toFixed(1)}%</td><td></td><td></td><td>{pct(port.cashRet, 2)}</td><td>{pct(port.cashRate ?? 0.03)}</td></tr>}
             <tr className="tot">
-              <td style={{ fontFamily: "var(--sans)" }}>Portafolio{missP > 0 ? <span className="small"> ({missP} sin valoración)</span> : null}</td>
+              <td style={{ fontFamily: "var(--sans)" }}>Cartera{missP > 0 ? <span className="small"> ({missP} sin valoración)</span> : null}</td>
               <td></td>
               <td>{ok(wSum) ? `${((wSum + cash) * 100).toFixed(0)}%` : "—"}</td>
               <td></td><td></td>

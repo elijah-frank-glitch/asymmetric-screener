@@ -53,7 +53,7 @@ export default function Sidebar({ D, meta, settings, update }) {
       </div>
 
       <div className="sec">
-        <h3>Empresas en el portafolio</h3>
+        <h3>Empresas en la cartera</h3>
         <div className="field">
           <label>Número de empresas <b>{settings.nPicks}</b></label>
           <input type="range" min="1" max="30" step="1" value={settings.nPicks} onChange={(e) => update({ nPicks: Number(e.target.value) })} />

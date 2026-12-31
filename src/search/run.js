@@ -3,13 +3,31 @@ import { passes } from "./history.js";
 import { tokens } from "./text.js";
 import { themeById } from "./themes.js";
 import { getRank } from "../engine.js";
+import { checkConcept, conceptMetrics } from "./concepts.js";
 
 const ok = Number.isFinite;
-export const metricIds = (idea) => idea.criteria.filter((c) => c.kind === "metric").map((c) => c.id);
+const idsOf = (c) => (c.kind === "metric" || c.kind === "rel" ? [c.id] : c.kind === "concept" ? conceptMetrics(c.id) : c.kind === "any" ? c.parts.flatMap(idsOf) : []);
+// métricas que hay que descargar antes de evaluar la idea
+export const metricIds = (idea) => [...new Set([...idea.criteria.flatMap(idsOf), ...(idea.order ? [idea.order.id] : [])])];
+
+// mediana de una métrica dentro de cada industria, con empresas de más de 100 M (mínimo 8 con dato)
+const mids = new WeakMap();
+export function industryMedian(D, id, ind) {
+  let m = mids.get(D); if (!m) mids.set(D, (m = new Map()));
+  if (!m.has(id)) {
+    const col = D.cols[id], g = new Map(); if (!col) return NaN;
+    for (let i = 0; i < D.n; i++) if (ok(col[i]) && D.cols.mcap[i] >= 1e8) (g.get(D.industry[i]) ?? g.set(D.industry[i], []).get(D.industry[i])).push(col[i]);
+    m.set(id, new Map([...g].filter(([, a]) => a.length >= 8).map(([k, a]) => [k, a.sort((x, y) => x - y)[a.length >> 1]])));
+  }
+  return m.get(id).get(ind) ?? NaN;
+}
+export const conceptOf = (D, id, i) => checkConcept(id, D, i, (k, ind) => industryMedian(D, k, ind));
 
 export function criterionMask(D, meta, c, themes) {
   const n = D.n, out = new Uint8Array(n);
   if (c.kind === "metric") { const col = D.cols[c.id]; if (col) for (let i = 0; i < n; i++) out[i] = passes(col[i], c) ? 1 : 0; return out; }
+  if (c.kind === "concept") { const need = c.need; for (let i = 0; i < n; i++) { const r = conceptOf(D, c.id, i); out[i] = !r.blocked && r.pass >= need ? 1 : 0; } return out; }
+  if (c.kind === "rel") { const col = D.cols[c.id]; if (col) for (let i = 0; i < n; i++) { const m = industryMedian(D, c.id, D.industry[i]); out[i] = ok(m) && passes(col[i], { ...c, a: m }) && col[i] !== m ? 1 : 0; } return out; }
   if (c.kind === "place") { const s = new Set(c.list); for (let i = 0; i < n; i++) out[i] = s.has(meta.countries[D.country[i]]) ? 1 : 0; }
   else if (c.kind === "exchange") { const s = new Set(c.list); for (let i = 0; i < n; i++) out[i] = s.has(meta.exchanges[D.exchange[i]]) ? 1 : 0; }
   else if (c.kind === "industry") {
@@ -24,18 +42,20 @@ export function criterionMask(D, meta, c, themes) {
 
 // base: máscara de empresas admisibles (cotizadas, con liquidez y datos). Devuelve máscaras y conteos por criterio.
 export function runIdea(D, meta, idea, base, themes) {
-  const masks = idea.criteria.map((c) => criterionMask(D, meta, c, themes)), hits = [];
+  const masks = idea.criteria.map((c) => criterionMask(D, meta, c, themes)), hits = [], near = [];
   const without = idea.criteria.map(() => 0);
   for (let i = 0; i < D.n; i++) {
     if (!base[i]) continue;
     let fail = -1, many = false;
     for (let k = 0; k < masks.length; k++) if (!masks[k][i]) { if (fail >= 0) { many = true; break; } fail = k; }
     if (many) continue;
-    if (fail < 0) hits.push(i); else without[fail]++;
+    if (fail < 0) hits.push(i); else { without[fail]++; near.push([i, fail]); }
   }
   // relajar: cuántas empresas aparecerían si se quitara solo ese criterio
   const relax = idea.criteria.map((c, k) => ({ c, k, gain: without[k] })).filter((r) => r.gain > 0).sort((a, b) => b.gain - a.gain);
-  return { hits, masks, relax };
+  // empresas sin el dato: no cumplen, pero tampoco se sabe si cumplirían
+  const blind = idea.criteria.map((c) => { const col = c.kind === "metric" && D.cols[c.id]; if (!col) return 0; let k = 0; for (let i = 0; i < D.n; i++) if (base[i] && !ok(col[i])) k++; return k; });
+  return { hits, masks, relax, near, blind };
 }
 
 // Relevancia 0–1: qué tan central es el tema en la descripción y con cuánta holgura cumple cada condición numérica.
@@ -45,6 +65,7 @@ export function relevance(D, idea, i, themes) {
     if (c.neg) continue;
     if (c.kind === "theme") { sum += 1.5 * (weightOf(themes, c.id, i) / 10); n += 1.5; }
     else if (c.kind === "any") { const w = c.parts.filter((p) => p.kind === "theme").map((p) => weightOf(themes, p.id, i)); if (w.length) { sum += 1.5 * (Math.max(...w) / 10); n += 1.5; } }
+    else if (c.kind === "concept") { const r = conceptOf(D, c.id, i); sum += 1.5 * (r.pass / r.res.length); n += 1.5; }
     else if (c.kind === "text") { sum += 1.5 * ((c.hits?.get(i) || 0) / (c.max || 1)); n += 1.5; }
     else if (c.kind === "metric" && c.id !== "mcap") {
       const r = D.cols[c.id] ? getRank(D, c.id)[i] : NaN; // percentil orientado: 1 = lo favorable

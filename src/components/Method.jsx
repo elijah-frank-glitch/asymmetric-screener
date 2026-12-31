@@ -21,11 +21,11 @@ export default function Method({ D, R, meta, settings, ranked, rankPos, portfoli
   const cat = Object.fromEntries(meta.catalog.map((m) => [m.id, m]));
   return (
     <div className="page has-vista">
-      <Vista id="method" title="Metodología" lead={<>El ranking ordena hipótesis de inversión. Cada empresa debe justificar el crecimiento de su valor por acción y resistir un escenario adverso. El múltiplo compara el capital al final del plazo con el capital de entrada.</>} />
+      <Vista id="method" title="Cómo funciona" lead={<>El ranking ordena hipótesis de inversión. Cada empresa debe justificar el crecimiento de su valor por acción y resistir un escenario adverso. El múltiplo compara el capital al final del plazo con el capital de entrada.</>} />
       {R && <Panel id="method.route" title="La ruta: del universo a la cartera"><Route {...{ D, R, meta, settings, ranked, rankPos, portfolio, setSel }} /></Panel>}
       <div style={{ maxWidth: 1050 }}>
 
-        <div className="warnbox"><b>El score no indica la probabilidad de duplicar.</b> En Backtest se contrastan las selecciones históricas con el mercado y con el mismo motor sin aprendizaje. Una simulación con los supuestos de hoy no sustituye esa prueba.</div>
+        <div className="warnbox"><b>El score no indica la probabilidad de duplicar.</b> En «¿Habría funcionado?» se contrastan las selecciones históricas con el mercado y con el mismo motor sin aprendizaje. Una simulación con los supuestos de hoy no sustituye esa prueba.</div>
         <Panel className="prose" id="method.p1" title="Universo y controles previos">
           Hay {meta.n.toLocaleString("es")} valores en {meta.exchanges.length} bolsas y {meta.countries.length} países, con corte al {new Date(meta.fetchedAt).toLocaleDateString("es")}. Las cifras fundamentales son de TradingView, con importes en USD y cotización en la moneda indicada. La señal de precio objetivo se restringe a cotizaciones USD.
           <p>Los filtros iniciales exigen capitalización desde USD 100 millones, liquidez diaria desde USD 100.000, ventas, títulos comunes e integridad de al menos 50 puntos sobre 100. El indicador de integridad es una comprobación parcial de datos.</p>
@@ -48,7 +48,7 @@ export default function Method({ D, R, meta, settings, ranked, rankPos, portfoli
         </Panel>
         <Panel className="prose" id="method.p4" title="Cómo leer los riesgos">
           La cartera inicial limita cada posición al 40% y admite hasta dos empresas por industria. Kelly busca maximizar el crecimiento logarítmico bajo los supuestos elegidos. El efectivo rinde un 3% anual supuesto. Las 6.000 réplicas de Monte Carlo comparten factores de mercado, sector e industria con correlaciones latentes de 0,15, 0,30 y 0,60. La matriz histórica mide retornos mensuales en USD con al menos 24 meses comunes. Es un contraste independiente. No alimenta la simulación.
-          <p>El modelo adaptativo carece de calibración de probabilidades. En los modelos clásicos compatibles la distribución histórica de EE. UU. agrupa valores por posición en el ranking. Las bajas se aproximan mediante supuestos y los datos pueden incluir revisiones posteriores. El backtest temporal aproximado usa carteras equiponderadas de 20 acciones. El registro prospectivo solo permite medir el resultado final una vez transcurrido el plazo.</p>
+          <p>El modelo adaptativo carece de calibración de probabilidades. En los modelos clásicos compatibles la distribución histórica de EE. UU. agrupa valores por posición en el ranking. Las bajas se aproximan mediante supuestos y los datos pueden incluir revisiones posteriores. La prueba histórica aproximada usa carteras equiponderadas de 20 acciones. El registro prospectivo solo permite medir el resultado final una vez transcurrido el plazo.</p>
         </Panel>
         <h3 style={{ margin: "22px 0 8px" }}>Cómo se veían las grandes apuestas antes de explotar</h3>
         <p className="lead">Casos elegidos por su éxito a posteriori. Sirven como ejemplos históricos y no miden la probabilidad de repetirlo.</p>
@@ -67,7 +67,7 @@ export default function Method({ D, R, meta, settings, ranked, rankPos, portfoli
           <h4>Limitaciones (importante)</h4>
           <div className="prose">
             <ul>
-              <li><b>El backtest y la calibración son solo de EE.UU.</b> El panel local carece de cobertura histórica internacional. Aplicar sus resultados a otros mercados es un supuesto. Los frames XBRL de la SEC toman el último valor reportado de cada periodo (pueden incluir reexpresiones posteriores).</li>
+              <li><b>La prueba histórica y la calibración son solo de EE.UU.</b> El panel local carece de cobertura histórica internacional. Aplicar sus resultados a otros mercados es un supuesto. Los frames XBRL de la SEC toman el último valor reportado de cada periodo (pueden incluir reexpresiones posteriores).</li>
               <li><b>Calidad de datos.</b> En micro caps y mercados frontera hay errores frecuentes (unidades, ganancias extraordinarias, holdings con intereses minoritarios). El puntaje de <i>integridad de datos</i> (heurístico, no una probabilidad) y la reconciliación automática de la capitalización (precio × acciones, P/S × ventas, P/E × utilidad) mitigan esto, pero no lo eliminan. Verifica siempre los estados financieros originales.</li>
               <li><b>Lo cualitativo no está en los números:</b> la calidad de la gerencia, el foso competitivo real, la regulación y la tecnología. Las disrupciones casi nunca se ven completas en los datos antes de ocurrir; el modelo solo encuentra candidatos.</li>
               <li><b>Un mismo modelo para todas las industrias.</b> Bancos, aseguradoras, mineras y biotecnológicas necesitan modelos propios (P/B y ROE, NAV y AISC, probabilidades clínicas); aquí se aproximan con reglas generales.</li>

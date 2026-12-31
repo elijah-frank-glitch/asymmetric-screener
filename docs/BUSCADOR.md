@@ -5,6 +5,15 @@ Todo se ejecuta en el navegador. No hay modelo de lenguaje, claves ni envío de 
 ## Intérprete (`src/search/parse.js`)
 Gramática determinista en español: métricas con número, frases cualitativas con umbral visible ("poca deuda" → deuda/patrimonio ≤ 0,5), tamaño, países y regiones, industrias, 99 temas de negocio (`themes.js`), bolsas, exclusiones, meta (2×/3×/5×), plazo y "parecidas a X". Lo que no entiende se busca en un índice BM25 de las descripciones y, si tampoco aparece, se le dice al usuario. `scripts/build-search.mjs` genera el índice en cada despliegue.
 
+## Ideas abstractas (`src/search/concepts.js`)
+«Resistente a la IA», «poder de precios» o «aburrido» no son datos. Cada concepto se traduce en varias pruebas visibles y en cuántas hay que cumplir. El usuario ve qué empresa pasa cada una y puede cambiar el mínimo. Es un supuesto transparente, no un hecho: cada concepto declara por qué se eligió y qué no puede ver.
+
+## Años seguidos, rivales y orden
+- «Más de 20 % cada año» exige el mínimo en **cada** ejercicio (`rev_min3`, `rev_min5`, `rev_min10`), no el promedio. Quien no tiene los años suficientes queda fuera y se cuenta aparte.
+- «Más barata que su industria» compara con la mediana de su industria.
+- «Las 10 más baratas de salud» ordena y limita.
+- Las empresas a una sola condición se muestran con lo que les faltó.
+
 ## Comprobación histórica (`history.js`, `public/search-history.json`)
 25.053 observaciones de 3.042 empresas de EE. UU. (abril de 2011 a 2025) con los mismos mínimos de tamaño y liquidez. Se compara con la tasa base del **mismo año de compra**. Límites: solo empresas que aún cotizan (infla ambas cifras), ventanas solapadas, sin costos, y no permite probar temas, países ni industrias.
 

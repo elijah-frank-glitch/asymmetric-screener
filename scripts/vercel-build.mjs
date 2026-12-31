@@ -11,6 +11,8 @@ try {
   if (!existsSync("data/universe.json.gz")) throw e;
   writeFileSync("data/universe.json", gunzipSync(readFileSync("data/universe.json.gz")));
 }
+// Si falla, se usa el historial anual guardado en el repo
+try { run("node scripts/fetch-annual.mjs"); } catch { console.warn("⚠ No se pudo actualizar el historial anual; usando el del repo."); }
 run("node scripts/build-data.mjs");
 run("node scripts/build-search.mjs");
 // Registro de predicciones: evalúa snapshots contra precios actuales (nunca rompe el build)

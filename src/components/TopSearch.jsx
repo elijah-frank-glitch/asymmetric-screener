@@ -33,7 +33,7 @@ export default function TopSearch({ D, meta, onOpen, onIdea, sections, onSection
   useEffect(() => { setAt(first); }, [q, first]);
   return (
     <div className="top-search" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) { setOpen(false); setMenu(false); } }}>
-      <input ref={input} type="search" role="combobox" aria-expanded={open && items.length > 0} aria-controls={id} autoFocus={autoFocus} aria-label={label} placeholder={placeholder} value={q} maxLength={240}
+      <input ref={input} type="search" role="combobox" aria-expanded={open && items.length > 0} aria-controls={id} autoFocus={autoFocus} aria-label={label} placeholder={placeholder} value={q} maxLength={600}
         onFocus={() => setOpen(true)} onChange={(e) => { setQ(e.target.value); setOpen(true); }}
         onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); go(items[at]); } // sin preventDefault, el mismo Enter pulsaría «Volver» en la ficha recién abierta
           else if (e.key === "Escape") { setOpen(false); input.current.blur(); } else if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); setAt((at + (e.key === "ArrowDown" ? 1 : -1) + items.length) % (items.length || 1)); } }} />
